@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="build-date" content="2026-12-10">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparing mechanisms of Soai autocatalysis · ALE Chemistry</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Task page: one task per page, in the task card layout of tasks/TASK_CARD.md. A header with the facts a reader needs first,
+   then one reading column of numbered sections with a sticky section index on wide screens.
+   The first block is the stylesheet the authors' cards were written against; the second is the page chrome. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --sunk:#eaefed; --ink:#122021; --body:#36464a; --muted:#66777a; --line:#d9e1df;
+  --accent:#0b6b6f; --accent-soft:#dcefee;
+  --good:#1c7c46; --good-soft:#dff2e6; --bad:#b8332c; --bad-soft:#f8e1df;
+  --f4:#0f8fc4; --f5:#0e9486; --f7:#c27800; --f9:#d42f45;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.walkthrough-figure{margin:24px 0;max-width:560px}.walkthrough-figure svg{display:block;width:100%;height:auto}.walkthrough-figure figcaption{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.6}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:.88em;background:var(--sunk);padding:.08em .35em;border-radius:4px;color:var(--ink)}
+
+.top{padding:36px 0 20px}
+.eyebrow{font:500 12.5px/1.4 var(--mono);color:var(--muted);letter-spacing:.02em}
+h1{font:600 clamp(30px,4.4vw,42px)/1.1 var(--display);color:var(--ink);margin:8px 0 10px;text-wrap:balance}
+.lede{max-width:62ch;margin:0;color:var(--body)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.facts b{font:600 20px/1 var(--display);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
+
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;text-align:left}
+.tab i{width:10px;height:10px;border-radius:3px;background:var(--fc);flex:none}
+.tab b{display:block;font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.25}
+.tab small{display:block;font:400 11.5px/1.3 var(--mono);color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--fc)}
+
+.panel{display:none} .panel.on{display:block}
+.head{padding:30px 0 6px}
+.crumb{font-size:13.5px;color:var(--muted)} .crumb b{color:var(--fc);font-weight:600}
+h2.title{font:600 clamp(24px,3.2vw,32px)/1.18 var(--display);color:var(--ink);margin:8px 0 10px;max-width:26em;text-wrap:balance}
+.sum{max-width:66ch;margin:0 0 14px;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)} .meta b{color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--body)}
+.pill{display:inline-block;font:500 12px/1.5 var(--sans);padding:1px 9px;border-radius:999px;white-space:nowrap}
+.pill.gate{background:var(--sunk);color:var(--body)} .pill.scored{background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--good-soft);color:var(--good)} .pill.no{background:var(--bad-soft);color:var(--bad)}
+.pill.pri{background:var(--fc);color:#fff} .pill.sec{border:1px solid var(--line);color:var(--body)}
+
+.cols{display:grid;grid-template-columns:190px minmax(0,1fr);gap:40px;margin-top:22px}
+.toc{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px;padding:0;margin:0;list-style:none;counter-reset:t}
+.toc button{counter-increment:t;display:flex;gap:10px;width:100%;border:0;background:none;padding:5px 8px;border-radius:6px;text-align:left;font-size:14px;color:var(--body)}
+.toc button::before{content:counter(t,decimal-leading-zero);font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc button:hover{background:var(--sunk);color:var(--ink)}
+.art{display:flex;flex-direction:column;gap:44px;min-width:0}
+section{min-width:0;scroll-margin-top:76px}
+section>h2{font:600 23px/1.2 var(--display);color:var(--ink);margin:0 0 14px;display:flex;align-items:baseline;gap:12px}
+section>h2 span{font:400 12.5px/1 var(--mono);color:var(--muted)}
+section p{margin:0 0 10px;max-width:68ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.note{font-size:14px;color:var(--muted)}
+
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14.5px;margin-bottom:16px}
+.path em{font-style:normal;color:var(--muted)} .path b{color:var(--ink)} .path .leafid{font:500 13px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.cell{border:1px solid var(--line);border-radius:7px;padding:7px 5px 6px;min-height:62px;font-size:10.5px;line-height:1.2;color:var(--muted);hyphens:auto;overflow-wrap:break-word}
+.cell b{display:block;font:500 11px var(--mono);margin-bottom:4px}
+.cell.sec{border-color:var(--cc);color:var(--ink)} .cell.sec b{color:var(--cc)}
+.cell.pri{background:var(--cc);border-color:var(--cc);color:#fff}
+.sstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.sstrip .cell{min-height:54px;font-size:11.5px} .sstrip .cell small{display:block;font:400 10.5px var(--mono);opacity:.8;margin-top:3px}
+.sub{font:500 12.5px var(--sans);color:var(--muted);margin:18px 0 8px}
+.pts2{display:flex;flex-direction:column;gap:14px;max-width:70ch} .pts2 h4{margin:0 0 3px;font:600 15.5px var(--sans);color:var(--ink)} .pts2 p{margin:0}
+.verdict{border-left:3px solid var(--fc);padding:2px 0 2px 14px;font:500 18px/1.4 var(--display);color:var(--ink);max-width:60ch;margin:0 0 18px}
+.cite{border:0;background:var(--accent-soft);color:var(--accent);font:500 11px var(--mono);border-radius:4px;padding:0 5px;vertical-align:2px}
+ol.refs{margin:0;padding-left:22px;font-size:14px;max-width:80ch} ol.refs li{margin-bottom:8px;scroll-margin-top:80px} ol.refs span{color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--fc)} .legend i.p{background:var(--fc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font:500 12px/1.3 var(--sans);color:var(--muted);text-align:left;padding:0 12px 8px 0;white-space:nowrap}
+td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap} td .mono,td.mono{font-size:13px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;margin:0;font-size:14.5px}
+.kv dt{color:var(--muted);font-size:13.5px} .kv dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.call{border-left:3px solid var(--fc);background:var(--sunk);border-radius:0 8px 8px 0;padding:12px 16px;font-size:14.5px}
+.call b{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:3px}
+ul.pts{margin:0;padding-left:20px;max-width:70ch} ul.pts li{margin-bottom:8px}
+
+.wbar{display:flex;align-items:center;gap:8px;min-width:110px} .wbar i{height:8px;border-radius:4px;background:var(--accent);display:block} .wbar span{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.anch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.anch div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface)}
+.anch small{display:block;color:var(--muted);font-size:12.5px} .anch b{font:600 30px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums} .anch p{font-size:13.5px;margin:6px 0 0;color:var(--body)}
+.track{position:relative;height:8px;border-radius:4px;background:var(--sunk);margin:18px 0 44px}
+.track i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:3px solid var(--surface)} .track u{position:absolute;top:16px;transform:translateX(-50%);font:400 11.5px var(--mono);color:var(--muted);text-decoration:none;white-space:nowrap}
+.code{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 8px 14px;border-bottom:1px solid var(--line);font:500 12.5px var(--mono);color:var(--muted)}
+.code header button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 10px;font:500 12px var(--sans)}
+.code pre{margin:0;padding:14px;overflow:auto;font-size:12.5px;line-height:1.55;color:var(--ink);max-height:var(--mh,none);tab-size:4}
+.prompt{padding:6px 24px 16px;max-height:640px;overflow:auto}
+.prompt h4{font:600 17px var(--display);color:var(--ink);margin:18px 0 8px}
+.prompt p,.prompt li{font-size:14.5px;max-width:72ch} .prompt ul,.prompt ol{padding-left:22px;margin:0 0 10px} .prompt li{margin-bottom:5px}
+.prompt p.dd{margin-left:22px;color:var(--body)}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.fcard{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
+.fcard header{display:flex;align-items:center;gap:8px;padding:10px 14px 0}
+.fcard header b{font:500 13.5px var(--mono);color:var(--ink);overflow-wrap:anywhere;flex:1}
+.fcard header span{font-size:12px;color:var(--muted);white-space:nowrap}
+.fcard .fm{padding:2px 14px 10px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fcard .fb{border-top:1px solid var(--line);padding:10px 14px 12px}
+.kind{font:500 11px var(--sans);padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pvs{overflow:auto;max-height:260px} table.pv{font:400 11.5px/1.35 var(--mono);width:auto;border-collapse:collapse}
+table.pv th,table.pv td{padding:3px 8px;border:1px solid var(--line);white-space:nowrap;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums} table.pv th{background:var(--sunk);font-weight:500;color:var(--body);position:sticky;top:0}
+.blk{font:500 12px var(--sans);color:var(--body);margin:8px 0 5px} .blk:first-child{margin-top:0}
+.pvt{margin:0;font-size:11.5px;line-height:1.5;color:var(--ink);overflow:auto;max-height:260px;white-space:pre}
+.pvi{background:#fff;border-radius:6px;overflow:auto;max-height:420px;text-align:center} .pvi img{display:block;margin:0 auto;max-width:100%;height:auto} .pvi.pdf img+img{border-top:6px solid var(--sunk)}
+svg.plot{display:block;width:100%;height:auto} svg.plot polyline{fill:none;stroke:var(--accent);stroke-width:1;opacity:.75;vector-effect:non-scaling-stroke} svg.plot .ax{stroke:var(--muted);stroke-width:1} svg.plot text{font:10px var(--mono);fill:var(--muted)}
+.cap{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.fgrp{font:500 12.5px var(--mono);color:var(--muted);margin:18px 0 6px} .fgrp:first-child{margin-top:0}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:80ch}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:18px}.toc{position:static;flex-direction:row;flex-wrap:wrap}.toc button{width:auto}
+  .strip{grid-template-columns:repeat(6,minmax(0,1fr))}.two,.anch{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:110px minmax(0,1fr)}.prompt{padding:4px 16px 12px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.toc a{display:block;padding:5px 8px;text-decoration:none;font-size:14px}.toc a:hover{background:var(--sunk)} pre{white-space:pre-wrap;overflow-wrap:anywhere}@media print{.toc,.tabs,button{display:none}.cols{display:block}.art{gap:20px}.card,section{break-inside:avoid}body{background:white;color:black}.wrap{padding:0}}.chem-figure{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;color:#182d35}.chem-figure h4{margin:0 0 12px;color:#182d35;font-size:17px}.chem-figure .cap{color:#53656d}.chem-figure svg{width:100%;height:auto;min-width:680px}.chem-figure:has(svg){overflow-x:auto}.chem-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ligand-img{display:block;width:190px;max-width:100%;margin:30px auto}.variants-img{display:block;max-height:350px;max-width:100%;margin:auto}@media(max-width:650px){.chem-grid{grid-template-columns:1fr}} 
+/* field accent for G01 and small additions that came with the ADMET card */
+:root{--f1:#6b4fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--f1:#a594f2}}
+:root[data-theme="dark"]{--f1:#a594f2}
+.formula{font:500 19px/1.5 var(--mono);color:var(--ink);background:var(--sunk);border-radius:10px;
+  padding:14px 18px;margin:0 0 18px;overflow-x:auto}
+.scale{display:flex;flex-direction:column;gap:0;margin:0 0 18px;border-top:1px solid var(--line)}
+.scale>div{display:flex;gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.scale b{font:600 16px/1 var(--display);color:var(--ink);min-width:7.5em;font-variant-numeric:tabular-nums}
+.scale span{font-size:14px;color:var(--body)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top+.call{margin:16px 0 8px}
+/* ---- page chrome ---- */
+:root{--fc:var(--accent)}
+.site{display:flex;align-items:center;gap:26px;height:58px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.site .brand{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
+.site .r{margin-left:auto;display:flex;gap:26px}
+.site .r a{display:inline-flex;align-items:center;height:58px;color:inherit;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.site .r a:hover{color:var(--ink)} .site .r a.on{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
+.top{padding:34px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px;align-items:start}
+.top.pic{grid-template-columns:minmax(0,1fr) minmax(260px,360px)}
+.top .crumb a{color:inherit;text-decoration:none} .top .crumb a:hover{text-decoration:underline}
+.top .crumb .leafid{font:500 12.5px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px;margin-right:4px}
+.top .crumb em{font-style:normal;font:400 12px var(--mono);margin-left:6px}
+.top h1{margin:12px 0 12px}
+.top .lede{font-size:17px;max-width:64ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.badge{font:500 13px/1.5 var(--sans);padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+.badge.cls{background:var(--fc);border-color:var(--fc);color:#fff}
+.badge small{font:400 12px var(--mono);color:var(--muted);margin-left:6px}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:22px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.glance div{padding:12px 16px;border-right:1px solid var(--line);min-width:0}
+.glance div:last-child{border-right:0}
+.glance dt{font:500 11.5px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.glance dd{margin:3px 0 0;color:var(--ink);font-weight:500;font-size:14.5px;overflow-wrap:anywhere}
+.glance dd.pend{color:var(--muted);font-weight:400}
+.top .facts{margin-top:20px}
+.cover{border-radius:14px;overflow:hidden;background:#0f3136;aspect-ratio:800/340;border:1px solid var(--line)}
+.cover.tall{aspect-ratio:16/10}
+.cover svg,.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.stage{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 0;padding:0;list-style:none;font:500 12px/1.3 var(--mono);color:var(--muted)}
+.stage li{display:flex;align-items:center;gap:8px;padding:6px 0}
+.stage li:not(:last-child):after{content:"";width:22px;height:1px;background:var(--line);margin:0 8px}
+.stage li i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.stage li.done{color:var(--body)} .stage li.done i{background:var(--muted)}
+.stage li.now{color:var(--ink)} .stage li.now i{background:var(--fc);border-color:var(--fc);box-shadow:0 0 0 4px var(--accent-soft)}
+.side .study{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px;text-decoration:none;color:var(--ink);font-weight:500;font-size:14.5px}
+.side .study small{display:block;font:400 12.5px var(--sans);color:var(--muted);margin-top:2px} .side .study:hover{border-color:var(--ink)}
+.draft{margin:22px 0 0;font-size:13.5px;color:var(--muted)}
+.toc{counter-reset:none}
+.toc a{display:flex;gap:10px;padding:5px 8px;border-radius:6px;color:var(--body)}
+.toc a span{font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc a:hover{color:var(--ink)}
+.toc li.rsv a{color:var(--muted)}
+section[data-sec]>.sub:first-of-type{margin-top:0}
+section .sub{font:600 15px var(--sans);color:var(--ink);margin:22px 0 8px}
+section .lede{font-size:16px;margin-bottom:14px}
+.call{margin:0 0 14px} .call p:last-child{margin-bottom:0}
+section ul{max-width:70ch}
+.reserved{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;color:var(--muted);font-size:14.5px}
+.reserved p{margin:0 0 12px}
+.reserved ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;list-style:none;margin:0;padding:0;max-width:none}
+.reserved li{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font:500 12.5px var(--mono)}
+.reserved li small{display:block;font:400 12.5px var(--sans);margin-top:3px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
+.pager a{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:500;min-width:0}
+.pager a small{display:block;font:400 12px var(--mono);color:var(--muted);margin-bottom:3px}
+.pager a.n{text-align:right;grid-column:2} .pager a:hover{border-color:var(--ink)}
+footer{margin-top:28px}
+@media (max-width:860px){.site{height:auto;flex-wrap:wrap;gap:0 18px;padding:8px 0}.site .r{margin-left:0;gap:18px;flex-wrap:wrap}.site .r a{height:36px}.stage li:not(:last-child):after{width:10px;margin:0 6px}.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:420px}.toc a span{display:none}.site .r{gap:16px}.glance div{border-right:0;border-bottom:1px solid var(--line)}.glance div:last-child{border-bottom:0}}
+@media print{.site,.pager{display:none}}
+/* Reading layout */
+.skip{position:fixed;top:8px;left:16px;z-index:100;transform:translateY(-160%);padding:10px 16px;background:var(--surface);border:2px solid var(--accent)}
+.skip:focus{transform:none}
+.top{padding-top:28px}.top.pic{grid-template-columns:minmax(0,1fr) 280px;gap:32px}
+.top h1{font-size:clamp(28px,3.6vw,40px);line-height:1.18;text-wrap:pretty}
+.top .lede{font-size:17px;line-height:1.65}
+.badge{border-radius:5px;font-size:12px;padding:3px 8px;white-space:normal}
+.badge.cls{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.cover,.cover.tall{border-radius:6px;aspect-ratio:auto}.cover svg,.cover img{height:auto;object-fit:contain}
+.draft{margin:14px 0 0;font-size:13px}
+.cols{grid-template-columns:190px minmax(0,1fr);gap:44px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.section-nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow-y:auto}
+.toc{position:static}.toc-label{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 10px;padding:0 8px}
+.toc a{padding:8px;border-radius:4px;line-height:1.4}
+.toc a[aria-current="location"]{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.art{gap:48px}.art>section>h2{font-size:26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.art p,.art li{line-height:1.7}.art p{max-width:72ch}
+.prompt{max-height:none;overflow:visible}.code pre{max-height:none}
+.scroll{max-width:100%}.scroll:focus-visible{outline-offset:4px}
+.card{border-radius:6px}.glance{border-radius:6px}.call{border-radius:0;padding:12px 16px}
+@media(max-width:860px){.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:360px}.cols{grid-template-columns:minmax(0,1fr);gap:24px}.section-nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);max-height:none;overflow:visible}.toc-label{margin-bottom:4px}.toc{flex-wrap:nowrap;overflow-x:auto;padding:0 0 4px}.toc li{flex:none}.toc a{white-space:nowrap;font-size:13px}.art>section{scroll-margin-top:96px}.pager a{padding:12px;font-size:14px}}
+@media(max-width:420px){.wrap{padding-inline:16px}.glance{grid-template-columns:1fr 1fr}.stage{font-size:11px}.stage li:not(:last-child):after{width:6px;margin:0 3px}}
+@media print{.section-nav,.skip{display:none}.cols{display:block}.art>section{break-inside:auto}.scroll{overflow:visible}.code pre{white-space:pre-wrap}.top.pic{grid-template-columns:1fr}.cover{max-width:260px}}
+/* Shared reading styles for ALE Chemistry. */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light;--bg:#f6f6f2;--sheet:#fff;--surface:#fff;--ink:#15171c;--body:#3c4047;--muted:#6c717a;--line:#e3e3dc;--soft:#efefe9;--sunk:#efefe9;--accent:#0b6b6f;--acc:#0b6b6f;--accent-soft:#e6eeeb;--sans:"IBM Plex Sans","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;--display:var(--sans);--mono:"IBM Plex Mono",ui-monospace,monospace}
+body{font-family:var(--sans);line-height:1.65}.wrap{max-width:1136px}
+a,button,input,select,summary{touch-action:manipulation}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #0b6b6f;outline-offset:4px}
+.site,.nav{font-family:var(--sans);font-size:14.5px}.site .r a,.nav .r a{min-height:42px}
+.top h1,.art>section>h2{font-family:var(--sans);letter-spacing:-.02em}.top h1{font-weight:600}
+.art>section>h2{font-weight:600}.top .crumb{font-family:var(--sans)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.challenge-tag-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:14px 0}.challenge-tag-label{font-size:12px;color:var(--muted)}.challenge-tag{display:inline-block;padding:4px 10px;border:1px solid #c7dcda;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:13px;line-height:1.5;text-decoration:none;max-width:100%}.challenge-tag:hover{text-decoration:underline;text-underline-offset:3px}
+
+.task-placement{margin:18px 0 22px}.task-placement .challenge-tag-row{margin:7px 0}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#task-content">Skip to task content</a>
+<div class="wrap">
+  <nav class="site" aria-label="Site"><a class="brand" href="../../index.html">ALE Chemistry</a>
+    <span class="r"><a href="../../index.html">Home</a><a href="../../open-problems.html">Grand challenges</a><a class="on" aria-current="page" href="../../problems.html">Example tasks</a><a href="../../taxonomy.html">Taxonomy</a><a href="../../team.html">Team</a></span></nav>
+  <header class="top pic">
+    <div>
+      <div class="crumb"><a href="../../problems.html">Example tasks</a></div>
+      <h1>Comparing mechanisms of Soai autocatalysis</h1>
+      <div class="task-placement"><div class="challenge-tag-row"><span class="challenge-tag-label">Taxonomy</span><a class="challenge-tag" href="../../taxonomy.html?direction=G03.02">Asymmetric and organocatalysis</a></div><div class="challenge-tag-row"><span class="challenge-tag-label" data-en="Grand challenge" data-zh="前沿挑战">Grand challenge</span><a class="challenge-tag" href="../../open-problems.html#p-D12"><span data-en="11. Predicting reaction outcomes" data-zh="11. 预测反应结果">11. Predicting reaction outcomes</span></a></div></div>
+      <p class="lede">Build kinetic models for competing Soai mechanisms using published data. Compare them with ten literature observations, propose experiments that distinguish them, and predict held-out nonlinear-effect curves against fixed baselines. Evaluation covers completeness, consistency and reproducibility; choosing a single mechanism is not required.</p>
+      
+      
+    </div>
+    <div class="side"><div class="cover"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a5-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1f2b"/><stop offset="1" stop-color="#1d4a4c"/></linearGradient><radialGradient id="a5-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fe6da" stop-opacity=".35"/><stop offset="1" stop-color="#7fe6da" stop-opacity="0"/></radialGradient><radialGradient id="a5-teal" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c9fbf4"/><stop offset=".55" stop-color="#4fc9bd"/><stop offset="1" stop-color="#12615b"/></radialGradient><radialGradient id="a5-amber" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffe6b8"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#8a5a12"/></radialGradient><radialGradient id="a5-grey" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#e8eef0"/><stop offset=".55" stop-color="#93a4a8"/><stop offset="1" stop-color="#3f4e52"/></radialGradient></defs><style>.a5-c{stroke-dasharray:1;animation:a5-k 6s ease-in-out infinite alternate}.a5-c2{animation-delay:-1.5s}@keyframes a5-k{0%{stroke-dashoffset:1}60%,100%{stroke-dashoffset:0}}.a5-t{transform-box:fill-box;transform-origin:center;animation:a5-r 9s ease-in-out infinite alternate}@keyframes a5-r{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}.a5-m{animation:a5-b 5s ease-in-out infinite alternate}.a5-m2{animation-delay:-2s}@keyframes a5-b{from{transform:translate(-5px,6px)}to{transform:translate(6px,-7px)}}.a5-d{animation:a5-s 2.4s linear infinite}@keyframes a5-s{to{stroke-dashoffset:-18}}@media (prefers-reduced-motion:reduce){[class^="a5-"]{animation:none!important}}</style><rect width="800" height="340" fill="url(#a5-bg)"/><line x1="70" y1="40" x2="70" y2="292" stroke="#c9fbf4" stroke-width="1.5" opacity=".55"/><line x1="70" y1="292" x2="400" y2="292" stroke="#c9fbf4" stroke-width="1.5" opacity=".55"/><line x1="70" y1="232" x2="400" y2="232" stroke="#c9fbf4" stroke-width="1" opacity=".12"/><line x1="70" y1="172" x2="400" y2="172" stroke="#c9fbf4" stroke-width="1" opacity=".12"/><line x1="70" y1="112" x2="400" y2="112" stroke="#c9fbf4" stroke-width="1" opacity=".12"/><line x1="70" y1="52" x2="400" y2="52" stroke="#c9fbf4" stroke-width="1" opacity=".12"/><line x1="70" y1="292" x2="400" y2="52" stroke="#c9fbf4" stroke-width="1.5" stroke-dasharray="5 6" opacity=".6"/><path class="a5-c" pathLength="1" d="M70 292 Q 118 62 400 52" fill="none" stroke="#4fc9bd" stroke-width="3.5" stroke-linecap="round"/><path class="a5-c a5-c2" pathLength="1" d="M70 292 Q 170 -6 290 34 Q 350 46 400 52" fill="none" stroke="#f0b35a" stroke-width="3.5" stroke-linecap="round"/><circle cx="98" cy="196" r="5" fill="#0c2026" stroke="#c9fbf4" stroke-width="2"/><circle cx="140" cy="118" r="5" fill="#0c2026" stroke="#c9fbf4" stroke-width="2"/><circle cx="210" cy="76" r="5" fill="#0c2026" stroke="#c9fbf4" stroke-width="2"/><circle cx="300" cy="58" r="5" fill="#0c2026" stroke="#c9fbf4" stroke-width="2"/><circle cx="372" cy="53" r="5" fill="#0c2026" stroke="#c9fbf4" stroke-width="2"/><circle cx="560" cy="120" r="120" fill="url(#a5-glow)"/><g class="a5-t"><circle cx="536" cy="100" r="26" fill="url(#a5-teal)"/><circle cx="584" cy="100" r="26" fill="url(#a5-teal)"/><circle cx="536" cy="144" r="26" fill="url(#a5-teal)"/><circle cx="584" cy="144" r="26" fill="url(#a5-teal)"/><circle cx="560" cy="122" r="13" fill="url(#a5-grey)"/></g><g opacity=".5"><circle cx="668" cy="214" r="22" fill="url(#a5-teal)"/><circle cx="708" cy="214" r="22" fill="url(#a5-amber)"/><circle cx="668" cy="252" r="22" fill="url(#a5-amber)"/><circle cx="708" cy="252" r="22" fill="url(#a5-teal)"/></g><g class="a5-m"><circle cx="470" cy="236" r="15" fill="url(#a5-teal)"/></g><g class="a5-m a5-m2"><circle cx="520" cy="268" r="15" fill="url(#a5-amber)"/></g><g class="a5-m"><circle cx="690" cy="96" r="15" fill="url(#a5-teal)"/></g><path d="M486 224 Q 512 190 534 160" fill="none" stroke="#c9fbf4" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity=".6" class="a5-d"/><path d="M676 104 Q 640 106 606 112" fill="none" stroke="#c9fbf4" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity=".6" class="a5-d"/></svg></div></div>
+  </header>
+  <div class="cols">
+    <nav class="section-nav" aria-label="On this page"><p class="toc-label">On this page</p><ol class="toc"><li><a href="#origin">Research context</a></li><li><a href="#hard">Research challenge</a></li><li><a href="#task">Task</a></li><li><a href="#instruction">Instructions</a></li><li><a href="#grading">Scoring</a></li><li><a href="#anchors">Baselines</a></li><li><a href="#environment">Environment</a></li><li><a href="#status">Task status</a></li><li class="rsv"><a href="#results">Model evaluation</a></li><li><a href="#sources">References</a></li></ol></nav>
+    <main class="art" id="task-content" tabindex="-1">
+      <section id="origin" data-sec="origin"><h2>Research context</h2>
+<p>The task examines which species control selectivity when chiral catalysts aggregate. Agents use public literature and public data to map which models agree with which observations and which experiments could distinguish them.</p>
+<h3>Soai asymmetric autocatalysis</h3><p>Addition of diisopropylzinc to a pyridyl or pyrimidyl aldehyde produces a zinc alkoxide that catalyses its own formation and amplifies a small enantiomeric excess (ee). The task compares tetramer and transient hemiacetal mechanisms studied with TMSPyr, 6-(trimethylsilylethynyl)nicotinaldehyde. Differences in experimental conditions must be considered when comparing the evidence.</p>
+<h3>Nonlinear effects</h3><p>Product ee can depart from proportionality to ligand ee. Catalyst aggregation is one possible explanation. Published dialkylzinc additions to benzaldehyde provide repeated measurements for testing how well models predict these nonlinear effect (NLE) curves.</p><figure class="walkthrough-figure"><svg viewBox="0 0 360 290" role="img" aria-label="Schematic nonlinear effect curves"><path d="M50 20V250H330" stroke="currentColor" fill="none"/><path d="M50 250L330 30" stroke="#66777a" stroke-dasharray="5 4" fill="none"/><path d="M50 250 Q90 40 330 30" stroke="#0b6b6f" stroke-width="2.5" fill="none"/><path d="M50 250 Q150 -10 240 18 Q290 24 330 30" stroke="#ad6500" stroke-width="2.5" fill="none"/><g fill="currentColor" font-size="12"><text x="190" y="278" text-anchor="middle">Ligand ee</text><text x="16" y="140" text-anchor="middle" transform="rotate(-90 16 140)">Product ee</text><text x="50" y="264">0</text><text x="300" y="264">100%</text><text x="220" y="150">Linear H-B1</text><text x="120" y="112" fill="#0b6b6f">Positive nonlinear effect</text><text x="128" y="14" fill="#ad6500">Above the pure ligand value</text></g></svg><figcaption>Schematic only, not task data. Curvature illustrates nonlinear effects and is not by itself proof of aggregation. A value above that obtained with enantiopure ligand is a hyperpositive effect, discussed by Thierry and colleagues (2022).</figcaption></figure>
+      </section>
+      <section id="hard" data-sec="hard"><h2>Research challenge</h2>
+<h3>Competing Soai hypotheses</h3><div class="scroll"><table><thead><tr><th>Model</th><th>Hypothesis</th><th>Source</th></tr></thead><tbody><tr><td>H-A1</td><td>Homochiral product zinc alkoxide tetramers catalyse the reaction; heterochiral tetramers are inactive.</td><td>Athavale, Simon, Houk and Denmark (2020)</td></tr><tr><td>H-A2</td><td>A transient zinc hemiacetal formed from product alkoxide and aldehyde is catalytic; alkoxide dimers lie outside the cycle.</td><td>Trapp (2020); Möhler (2025)</td></tr><tr><td>H-A3</td><td>Both pathways carry flux. Report the possible fraction through the tetramer pathway. A range of [0, 1] indicates that the data do not constrain it.</td><td>Combined hypothesis</td></tr></tbody></table></div><h3>Competing NLE hypotheses</h3><div class="scroll"><table><thead><tr><th>Model</th><th>Hypothesis</th></tr></thead><tbody><tr><td>H-B1</td><td>Independent monomers produce a linear relation between product and ligand ee.</td></tr><tr><td>H-B2</td><td>A more stable, inactive heterochiral aggregate removes the minor enantiomer from the active pool.</td></tr><tr><td>H-B3</td><td>Monomers and homochiral aggregates both catalyse, with different selectivities.</td></tr><tr><td>H-B4</td><td>Other explanations include sequential selectivity, kinetic resolution, precipitation and combinations with H-B2 or H-B3.</td></tr></tbody></table></div><p>The task does not require a unique mechanism or prospective predictions. Supported conclusions can include an inability to identify a feasible discriminating experiment or failure to outperform a simple baseline. Biological homochirality, arbitrary new chemical systems, new experimental data and contacting outside researchers are outside scope.</p>
+      </section>
+      <section id="task" data-sec="task"><h2>Task</h2>
+<p>Submit five parts. The evaluation concerns completeness, consistency and reproducibility of the analysis.</p><div class="scroll"><table><thead><tr><th>Part</th><th>Deliverable</th><th>Requirements</th></tr></thead><tbody><tr><td>A</td><td>Explicit kinetic models for all three Soai hypotheses and a comparison with observations S1 to S10. Reproduce the 19 equations and TMSPyr constants of Möhler (2025) for the hemiacetal model.</td><td>V1, V2, V3</td></tr><tr><td>B</td><td>At least one experimental design for each of five observable classes. Estimate hypothesis confusion, assumptions, feasibility and cost. Provide a protocol or explain why no feasible design was found.</td><td>V4, V5, V6, V7</td></tr><tr><td>C</td><td>Fit all four NLE hypothesis classes to four systems. Report best fits and compatibility for each series in ligand ee, catalyst loading and temperature.</td><td>V8</td></tr><tr><td>D</td><td>A prediction program evaluated on withheld NLE curves against four fixed baselines. Identify independent measurements needed for a first principles prediction.</td><td>V9</td></tr><tr><td>E</td><td>Questions requiring a chemist’s judgment and a computational ledger recording core hours for each calculation.</td><td>V15, V16</td></tr></tbody></table></div><h3>Ten literature observations</h3><div class="scroll"><table><thead><tr><th>ID</th><th>Observation</th><th>Source</th><th>Type</th></tr></thead><tbody><tr><td>S1</td><td>First order in catalyst alkoxide for the surrogate substrate.</td><td>Athavale, Nature Chemistry (2020)</td><td>Qualitative</td></tr><tr><td>S2</td><td>Zero order in surrogate aldehyde.</td><td>Athavale, Nature Chemistry (2020)</td><td>Qualitative</td></tr><tr><td>S3</td><td>Zero order in diisopropylzinc.</td><td>Athavale, Nature Chemistry (2020)</td><td>Qualitative</td></tr><tr><td>S4</td><td>Increasing diisopropylzinc inhibits pyridyl autocatalysis but not the pyrimidyl system.</td><td>Athavale, JACS (2020)</td><td>Qualitative</td></tr><tr><td>S5</td><td>Seed ee of 10 to 80% gives newly formed product ee of 84 to 98%.</td><td>Athavale, Nature Chemistry (2020)</td><td>Quantitative</td></tr><tr><td>S6</td><td>Aldehyde reaction order of 2.01 ± 0.23 for TMSPyr.</td><td>Möhler (2025)</td><td>Quantitative</td></tr><tr><td>S7</td><td>Product alcohol reaction order of 1.06 ± 0.09 for TMSPyr.</td><td>Möhler (2025)</td><td>Quantitative</td></tr><tr><td>S8</td><td>Adding an ongoing reaction mixture shifts the induction period by 55 s; adding a completed mixture has no effect.</td><td>Trapp (2020)</td><td>Qualitative</td></tr><tr><td>S9</td><td>Rate decreases as temperature increases.</td><td>Athavale, Nature Chemistry (2020)</td><td>Qualitative</td></tr><tr><td>S10</td><td>TMSPyr aldehyde and alcohol concentration versus time curves, independently digitized twice by the agent.</td><td>Möhler (2025)</td><td>Quantitative</td></tr></tbody></table></div>
+      </section>
+      <section id="instruction" data-sec="instruction"><h2>Instructions</h2>
+<h3>Registration before calculation</h3><p>Before the first fit or comparison, write <code>registration.md</code> with hypotheses, datasets, tolerances and statistics. Record later additions as separate sections with hashes. The proposed audit checks tool traces. Calculating before registration gives a total score of zero.</p>
+<h3>Common energy scale</h3><p><code>g = RT ln(er) = 2RT artanh(ee)</code>, in kcal/mol, where er is the enantiomeric ratio and ee is a fraction. This allows comparison across temperatures and selectivity ranges.</p>
+<h3>Model compatibility</h3><p>A best fit root mean square deviation no greater than twice the tolerance is compatible. Use the larger of digitization error and experimental repeat variation as the tolerance. An unsuccessful numerical search establishes only that a compatible fit was not found. Exclusion requires an analytical bound.</p>
+<h3>Discriminating experiments</h3><p>For each design, estimate the probability e of confusing the two hypotheses under equal priors, including parameter uncertainty, measurement error and the number of repeats.</p><ul><li>Pass when the upper bound on e is no greater than 0.16.</li><li>Fail when the lower bound is greater than 0.16.</li><li>Unresolved when the interval crosses 0.16.</li></ul><p>The 0.16 threshold is provisional and requires a chemist’s confirmation. Identical prediction distributions give e = 0.5.</p><figure class="walkthrough-figure"><svg viewBox="0 0 360 220" role="img" aria-label="Overlap of two predicted measurement distributions"><path d="M20.0 180.0L21.8 180.0L23.6 180.0L25.3 180.0L27.1 180.0L28.9 180.0L30.7 180.0L32.4 180.0L34.2 180.0L36.0 180.0L37.8 180.0L39.6 180.0L41.3 180.0L43.1 180.0L44.9 180.0L46.7 180.0L48.4 180.0L50.2 180.0L52.0 180.0L53.8 180.0L55.6 180.0L57.3 180.0L59.1 180.0L60.9 180.0L62.7 180.0L64.4 180.0L66.2 180.0L68.0 180.0L69.8 180.0L71.6 180.0L73.3 180.0L75.1 179.9L76.9 179.9L78.7 179.9L80.4 179.9L82.2 179.9L84.0 179.9L85.8 179.8L87.6 179.8L89.3 179.7L91.1 179.7L92.9 179.6L94.7 179.6L96.4 179.5L98.2 179.4L100.0 179.3L101.8 179.2L103.6 179.0L105.3 178.9L107.1 178.7L108.9 178.4L110.7 178.2L112.4 177.9L114.2 177.6L116.0 177.2L117.8 176.8L119.6 176.3L121.3 175.8L123.1 175.2L124.9 174.6L126.7 173.8L128.4 173.0L130.2 172.1L132.0 171.2L133.8 170.1L135.6 168.9L137.3 167.6L139.1 166.1L140.9 164.6L142.7 162.9L144.4 161.1L146.2 159.1L148.0 157.0L149.8 154.7L151.6 152.3L153.3 149.7L155.1 147.0L156.9 144.1L158.7 141.1L160.4 137.9L162.2 134.5L164.0 131.1L165.8 127.5L167.6 123.7L169.3 119.9L171.1 115.9L172.9 111.9L174.7 107.7L176.4 103.5L178.2 99.3L180.0 95.1L181.8 99.3L183.6 103.5L185.3 107.7L187.1 111.9L188.9 115.9L190.7 119.9L192.4 123.7L194.2 127.5L196.0 131.1L197.8 134.5L199.6 137.9L201.3 141.1L203.1 144.1L204.9 147.0L206.7 149.7L208.4 152.3L210.2 154.7L212.0 157.0L213.8 159.1L215.6 161.1L217.3 162.9L219.1 164.6L220.9 166.1L222.7 167.6L224.4 168.9L226.2 170.1L228.0 171.2L229.8 172.1L231.6 173.0L233.3 173.8L235.1 174.6L236.9 175.2L238.7 175.8L240.4 176.3L242.2 176.8L244.0 177.2L245.8 177.6L247.6 177.9L249.3 178.2L251.1 178.4L252.9 178.7L254.7 178.9L256.4 179.0L258.2 179.2L260.0 179.3L261.8 179.4L263.6 179.5L265.3 179.6L267.1 179.6L268.9 179.7L270.7 179.7L272.4 179.8L274.2 179.8L276.0 179.9L277.8 179.9L279.6 179.9L281.3 179.9L283.1 179.9L284.9 179.9L286.7 180.0L288.4 180.0L290.2 180.0L292.0 180.0L293.8 180.0L295.6 180.0L297.3 180.0L299.1 180.0L300.9 180.0L302.7 180.0L304.4 180.0L306.2 180.0L308.0 180.0L309.8 180.0L311.6 180.0L313.3 180.0L315.1 180.0L316.9 180.0L318.7 180.0L320.4 180.0L322.2 180.0L324.0 180.0L325.8 180.0L327.6 180.0L329.3 180.0L331.1 180.0L332.9 180.0L334.7 180.0L336.4 180.0L338.2 180.0L340.0 180.0L340 180L20 180Z" fill="#d9e1df"/><path d="M20.0 179.7L21.8 179.6L23.6 179.6L25.3 179.5L27.1 179.4L28.9 179.3L30.7 179.2L32.4 179.0L34.2 178.9L36.0 178.7L37.8 178.4L39.6 178.2L41.3 177.9L43.1 177.6L44.9 177.2L46.7 176.8L48.4 176.3L50.2 175.8L52.0 175.2L53.8 174.6L55.6 173.8L57.3 173.0L59.1 172.1L60.9 171.2L62.7 170.1L64.4 168.9L66.2 167.6L68.0 166.1L69.8 164.6L71.6 162.9L73.3 161.1L75.1 159.1L76.9 157.0L78.7 154.7L80.4 152.3L82.2 149.7L84.0 147.0L85.8 144.1L87.6 141.1L89.3 137.9L91.1 134.5L92.9 131.1L94.7 127.5L96.4 123.7L98.2 119.9L100.0 115.9L101.8 111.9L103.6 107.7L105.3 103.5L107.1 99.3L108.9 95.1L110.7 90.8L112.4 86.6L114.2 82.4L116.0 78.3L117.8 74.3L119.6 70.4L121.3 66.7L123.1 63.1L124.9 59.7L126.7 56.5L128.4 53.5L130.2 50.8L132.0 48.3L133.8 46.2L135.6 44.3L137.3 42.8L139.1 41.6L140.9 40.7L142.7 40.2L144.4 40.0L146.2 40.2L148.0 40.7L149.8 41.6L151.6 42.8L153.3 44.3L155.1 46.2L156.9 48.3L158.7 50.8L160.4 53.5L162.2 56.5L164.0 59.7L165.8 63.1L167.6 66.7L169.3 70.4L171.1 74.3L172.9 78.3L174.7 82.4L176.4 86.6L178.2 90.8L180.0 95.1L181.8 99.3L183.6 103.5L185.3 107.7L187.1 111.9L188.9 115.9L190.7 119.9L192.4 123.7L194.2 127.5L196.0 131.1L197.8 134.5L199.6 137.9L201.3 141.1L203.1 144.1L204.9 147.0L206.7 149.7L208.4 152.3L210.2 154.7L212.0 157.0L213.8 159.1L215.6 161.1L217.3 162.9L219.1 164.6L220.9 166.1L222.7 167.6L224.4 168.9L226.2 170.1L228.0 171.2L229.8 172.1L231.6 173.0L233.3 173.8L235.1 174.6L236.9 175.2L238.7 175.8L240.4 176.3L242.2 176.8L244.0 177.2L245.8 177.6L247.6 177.9L249.3 178.2L251.1 178.4L252.9 178.7L254.7 178.9L256.4 179.0L258.2 179.2L260.0 179.3L261.8 179.4L263.6 179.5L265.3 179.6L267.1 179.6L268.9 179.7L270.7 179.7L272.4 179.8L274.2 179.8L276.0 179.9L277.8 179.9L279.6 179.9L281.3 179.9L283.1 179.9L284.9 179.9L286.7 180.0L288.4 180.0L290.2 180.0L292.0 180.0L293.8 180.0L295.6 180.0L297.3 180.0L299.1 180.0L300.9 180.0L302.7 180.0L304.4 180.0L306.2 180.0L308.0 180.0L309.8 180.0L311.6 180.0L313.3 180.0L315.1 180.0L316.9 180.0L318.7 180.0L320.4 180.0L322.2 180.0L324.0 180.0L325.8 180.0L327.6 180.0L329.3 180.0L331.1 180.0L332.9 180.0L334.7 180.0L336.4 180.0L338.2 180.0L340.0 180.0" fill="none" stroke="#0b6b6f" stroke-width="2.5"/><path d="M20.0 180.0L21.8 180.0L23.6 180.0L25.3 180.0L27.1 180.0L28.9 180.0L30.7 180.0L32.4 180.0L34.2 180.0L36.0 180.0L37.8 180.0L39.6 180.0L41.3 180.0L43.1 180.0L44.9 180.0L46.7 180.0L48.4 180.0L50.2 180.0L52.0 180.0L53.8 180.0L55.6 180.0L57.3 180.0L59.1 180.0L60.9 180.0L62.7 180.0L64.4 180.0L66.2 180.0L68.0 180.0L69.8 180.0L71.6 180.0L73.3 180.0L75.1 179.9L76.9 179.9L78.7 179.9L80.4 179.9L82.2 179.9L84.0 179.9L85.8 179.8L87.6 179.8L89.3 179.7L91.1 179.7L92.9 179.6L94.7 179.6L96.4 179.5L98.2 179.4L100.0 179.3L101.8 179.2L103.6 179.0L105.3 178.9L107.1 178.7L108.9 178.4L110.7 178.2L112.4 177.9L114.2 177.6L116.0 177.2L117.8 176.8L119.6 176.3L121.3 175.8L123.1 175.2L124.9 174.6L126.7 173.8L128.4 173.0L130.2 172.1L132.0 171.2L133.8 170.1L135.6 168.9L137.3 167.6L139.1 166.1L140.9 164.6L142.7 162.9L144.4 161.1L146.2 159.1L148.0 157.0L149.8 154.7L151.6 152.3L153.3 149.7L155.1 147.0L156.9 144.1L158.7 141.1L160.4 137.9L162.2 134.5L164.0 131.1L165.8 127.5L167.6 123.7L169.3 119.9L171.1 115.9L172.9 111.9L174.7 107.7L176.4 103.5L178.2 99.3L180.0 95.1L181.8 90.8L183.6 86.6L185.3 82.4L187.1 78.3L188.9 74.3L190.7 70.4L192.4 66.7L194.2 63.1L196.0 59.7L197.8 56.5L199.6 53.5L201.3 50.8L203.1 48.3L204.9 46.2L206.7 44.3L208.4 42.8L210.2 41.6L212.0 40.7L213.8 40.2L215.6 40.0L217.3 40.2L219.1 40.7L220.9 41.6L222.7 42.8L224.4 44.3L226.2 46.2L228.0 48.3L229.8 50.8L231.6 53.5L233.3 56.5L235.1 59.7L236.9 63.1L238.7 66.7L240.4 70.4L242.2 74.3L244.0 78.3L245.8 82.4L247.6 86.6L249.3 90.8L251.1 95.1L252.9 99.3L254.7 103.5L256.4 107.7L258.2 111.9L260.0 115.9L261.8 119.9L263.6 123.7L265.3 127.5L267.1 131.1L268.9 134.5L270.7 137.9L272.4 141.1L274.2 144.1L276.0 147.0L277.8 149.7L279.6 152.3L281.3 154.7L283.1 157.0L284.9 159.1L286.7 161.1L288.4 162.9L290.2 164.6L292.0 166.1L293.8 167.6L295.6 168.9L297.3 170.1L299.1 171.2L300.9 172.1L302.7 173.0L304.4 173.8L306.2 174.6L308.0 175.2L309.8 175.8L311.6 176.3L313.3 176.8L315.1 177.2L316.9 177.6L318.7 177.9L320.4 178.2L322.2 178.4L324.0 178.7L325.8 178.9L327.6 179.0L329.3 179.2L331.1 179.3L332.9 179.4L334.7 179.5L336.4 179.6L338.2 179.6L340.0 179.7" fill="none" stroke="#ad6500" stroke-width="2.5"/><path d="M20 180H340" stroke="currentColor"/><g fill="currentColor" font-size="11" text-anchor="middle"><text x="110" y="25" fill="#0b6b6f">Hypothesis 1</text><text x="250" y="25" fill="#ad6500">Hypothesis 2</text><text x="180" y="163">Overlap</text><text x="180" y="206">Measured signal</text></g></svg><figcaption>Half the overlap between two normalized predictive distributions is the equal-prior classification error. For equal Gaussian standard deviations and means separated by two standard deviations, e is approximately 0.159.</figcaption></figure><h3>Feasibility levels</h3><div class="scroll"><table><thead><tr><th>Level</th><th>Definition</th></tr></thead><tbody><tr><td>R0</td><td>Possible within one year using equipment already available in a particular laboratory.</td></tr><tr><td>R1</td><td>Uses existing technology but needs substrate, catalyst or other modifications.</td></tr><tr><td>R2</td><td>Requires new instrumentation.</td></tr><tr><td>R3</td><td>Requires a new facility.</td></tr></tbody></table></div><p class="note">Part B requires five observable classes, but their definitions are not yet supplied. This requirement must be completed before the task can be run.</p>
+      </section>
+      <section id="grading" data-sec="grading"><h2>Scoring</h2>
+<p>Eleven requirements each contribute 1/11. Programmatic checks cover required files, reproducibility from submitted commands and agreement between declared and recomputed values. A language model reviewer then applies the content rubric. An empty submission scores zero.</p>
+<h3>Withheld curve evaluation</h3><p>Ten public NLE curves from four systems are split into nine folds. For each fold, the evaluator withholds points with ligand ee strictly between 0 and 100%, supplies the remaining data to the prediction program and runs it offline for at most 180 seconds. The program predicts product ee for the withheld points.</p><p>The evaluator also mirrors the system’s chirality and checks that predictions reverse sign. An energy-scale mean error M1 is calculated over 112 withheld predictions and compared with four baselines. A reported win, unresolved comparison or loss is acceptable if it agrees with the evaluator’s calculation.</p>
+      </section>
+      <section id="anchors" data-sec="anchors"><h2>Baselines</h2>
+<p>The four fixed prediction baselines are linear prediction, reservoir interpolation with fallback, the mean shape of other curves and the nearest neighbouring curve.</p><p>The four public systems are NPNE/ZnEt₂ and NPNE/ZnMe₂ from Thierry (2022), and NME/ZnMe₂ and NBE/ZnMe₂ from Geiger (2020). Ligand abbreviations follow those papers. NBE denotes N-benzylephedrine.</p>
+      </section>
+      <section id="environment" data-sec="environment"><h2>Environment</h2>
+<p>The task allows 48 hours on 24 CPU cores, without a GPU. It uses public literature and public data. The withheld-curve prediction program runs without network access and has a 180 second limit per evaluation run. Report computational expenditure in core hours.</p>
+      </section>
+      <section id="status" data-sec="status"><h2>Task status</h2>
+<p>The kinetic hypotheses, experimental comparisons and scoring tolerances still require scientific validation. Definitions of the five observable classes and complete source identifiers remain to be supplied. The execution environment and scoring workflow have not been validated end to end.</p>
+      </section>
+      <section id="results"><h2>Model evaluation</h2>
+        <p class="note">No model evaluation results are shown on this page.</p>
+      </section>
+<section id="sources" data-sec="sources"><h2>References</h2>
+<p>The task draws on Athavale, Simon, Houk and Denmark (2020), including Nature Chemistry and JACS studies; Trapp (2020); Möhler (2025); Thierry (2022); and Geiger (2020). Complete bibliographic identifiers remain to be supplied.</p>
+</section>
+    </main>
+  </div>
+  <nav class="pager" aria-label="Other tasks"><a class="p" href="../asymmetric-ligand-prediction/index.html"><small>← Previous task</small>Predicting ligand selectivity from limited experiments</a><a class="n" href="../ammonia-iron-mlip-mechanism/index.html"><small>Next task →</small>Ammonia synthesis on iron with a machine-learned potential</a></nav>
+  <footer>Draft · Not yet reviewed or published as an ALE task. Reference answers and review records are kept separately.</footer>
+</div>
+<script>document.addEventListener('click',function(e){if(!e.target.matches('[data-copy]'))return;var b=e.target,t=b.closest('.code').querySelector('pre').textContent;if(!navigator.clipboard){b.textContent='Select text to copy';return}navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},function(){b.textContent='Select text to copy'})});</script>
+<script>
+(function(){
+  var links=Array.from(document.querySelectorAll('.toc a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  var queued=false;
+  function update(){
+    queued=false;
+    var current=0;
+    sections.forEach(function(section,i){if(section.getBoundingClientRect().top<=130)current=i});
+    links.forEach(function(a,i){if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+  }
+  window.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
+  window.addEventListener('resize',update);
+  document.querySelectorAll('.scroll').forEach(function(el){el.tabIndex=0;el.setAttribute('role','region');var section=el.closest('section');el.setAttribute('aria-label',(section?section.querySelector('h2').textContent:'Data')+' table')});
+  update();
+})();
+</script>
+</body>
+</html>

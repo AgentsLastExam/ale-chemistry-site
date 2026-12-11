@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="build-date" content="2026-12-10">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The single-atom limit of Pd on ceria · ALE Chemistry</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Task page: one task per page, in the task card layout of tasks/TASK_CARD.md. A header with the facts a reader needs first,
+   then one reading column of numbered sections with a sticky section index on wide screens.
+   The first block is the stylesheet the authors' cards were written against; the second is the page chrome. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --sunk:#eaefed; --ink:#122021; --body:#36464a; --muted:#66777a; --line:#d9e1df;
+  --accent:#0b6b6f; --accent-soft:#dcefee;
+  --good:#1c7c46; --good-soft:#dff2e6; --bad:#b8332c; --bad-soft:#f8e1df;
+  --f4:#0f8fc4; --f5:#0e9486; --f7:#c27800; --f9:#d42f45;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.walkthrough-figure{margin:24px 0;max-width:560px}.walkthrough-figure svg{display:block;width:100%;height:auto}.walkthrough-figure figcaption{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.6}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:.88em;background:var(--sunk);padding:.08em .35em;border-radius:4px;color:var(--ink)}
+
+.top{padding:36px 0 20px}
+.eyebrow{font:500 12.5px/1.4 var(--mono);color:var(--muted);letter-spacing:.02em}
+h1{font:600 clamp(30px,4.4vw,42px)/1.1 var(--display);color:var(--ink);margin:8px 0 10px;text-wrap:balance}
+.lede{max-width:62ch;margin:0;color:var(--body)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.facts b{font:600 20px/1 var(--display);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
+
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;text-align:left}
+.tab i{width:10px;height:10px;border-radius:3px;background:var(--fc);flex:none}
+.tab b{display:block;font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.25}
+.tab small{display:block;font:400 11.5px/1.3 var(--mono);color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--fc)}
+
+.panel{display:none} .panel.on{display:block}
+.head{padding:30px 0 6px}
+.crumb{font-size:13.5px;color:var(--muted)} .crumb b{color:var(--fc);font-weight:600}
+h2.title{font:600 clamp(24px,3.2vw,32px)/1.18 var(--display);color:var(--ink);margin:8px 0 10px;max-width:26em;text-wrap:balance}
+.sum{max-width:66ch;margin:0 0 14px;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)} .meta b{color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--body)}
+.pill{display:inline-block;font:500 12px/1.5 var(--sans);padding:1px 9px;border-radius:999px;white-space:nowrap}
+.pill.gate{background:var(--sunk);color:var(--body)} .pill.scored{background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--good-soft);color:var(--good)} .pill.no{background:var(--bad-soft);color:var(--bad)}
+.pill.pri{background:var(--fc);color:#fff} .pill.sec{border:1px solid var(--line);color:var(--body)}
+
+.cols{display:grid;grid-template-columns:190px minmax(0,1fr);gap:40px;margin-top:22px}
+.toc{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px;padding:0;margin:0;list-style:none;counter-reset:t}
+.toc button{counter-increment:t;display:flex;gap:10px;width:100%;border:0;background:none;padding:5px 8px;border-radius:6px;text-align:left;font-size:14px;color:var(--body)}
+.toc button::before{content:counter(t,decimal-leading-zero);font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc button:hover{background:var(--sunk);color:var(--ink)}
+.art{display:flex;flex-direction:column;gap:44px;min-width:0}
+section{min-width:0;scroll-margin-top:76px}
+section>h2{font:600 23px/1.2 var(--display);color:var(--ink);margin:0 0 14px;display:flex;align-items:baseline;gap:12px}
+section>h2 span{font:400 12.5px/1 var(--mono);color:var(--muted)}
+section p{margin:0 0 10px;max-width:68ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.note{font-size:14px;color:var(--muted)}
+
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14.5px;margin-bottom:16px}
+.path em{font-style:normal;color:var(--muted)} .path b{color:var(--ink)} .path .leafid{font:500 13px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.cell{border:1px solid var(--line);border-radius:7px;padding:7px 5px 6px;min-height:62px;font-size:10.5px;line-height:1.2;color:var(--muted);hyphens:auto;overflow-wrap:break-word}
+.cell b{display:block;font:500 11px var(--mono);margin-bottom:4px}
+.cell.sec{border-color:var(--cc);color:var(--ink)} .cell.sec b{color:var(--cc)}
+.cell.pri{background:var(--cc);border-color:var(--cc);color:#fff}
+.sstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.sstrip .cell{min-height:54px;font-size:11.5px} .sstrip .cell small{display:block;font:400 10.5px var(--mono);opacity:.8;margin-top:3px}
+.sub{font:500 12.5px var(--sans);color:var(--muted);margin:18px 0 8px}
+.pts2{display:flex;flex-direction:column;gap:14px;max-width:70ch} .pts2 h4{margin:0 0 3px;font:600 15.5px var(--sans);color:var(--ink)} .pts2 p{margin:0}
+.verdict{border-left:3px solid var(--fc);padding:2px 0 2px 14px;font:500 18px/1.4 var(--display);color:var(--ink);max-width:60ch;margin:0 0 18px}
+.cite{border:0;background:var(--accent-soft);color:var(--accent);font:500 11px var(--mono);border-radius:4px;padding:0 5px;vertical-align:2px}
+ol.refs{margin:0;padding-left:22px;font-size:14px;max-width:80ch} ol.refs li{margin-bottom:8px;scroll-margin-top:80px} ol.refs span{color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--fc)} .legend i.p{background:var(--fc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font:500 12px/1.3 var(--sans);color:var(--muted);text-align:left;padding:0 12px 8px 0;white-space:nowrap}
+td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap} td .mono,td.mono{font-size:13px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;margin:0;font-size:14.5px}
+.kv dt{color:var(--muted);font-size:13.5px} .kv dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.call{border-left:3px solid var(--fc);background:var(--sunk);border-radius:0 8px 8px 0;padding:12px 16px;font-size:14.5px}
+.call b{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:3px}
+ul.pts{margin:0;padding-left:20px;max-width:70ch} ul.pts li{margin-bottom:8px}
+
+.wbar{display:flex;align-items:center;gap:8px;min-width:110px} .wbar i{height:8px;border-radius:4px;background:var(--accent);display:block} .wbar span{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.anch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.anch div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface)}
+.anch small{display:block;color:var(--muted);font-size:12.5px} .anch b{font:600 30px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums} .anch p{font-size:13.5px;margin:6px 0 0;color:var(--body)}
+.track{position:relative;height:8px;border-radius:4px;background:var(--sunk);margin:18px 0 44px}
+.track i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:3px solid var(--surface)} .track u{position:absolute;top:16px;transform:translateX(-50%);font:400 11.5px var(--mono);color:var(--muted);text-decoration:none;white-space:nowrap}
+.code{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 8px 14px;border-bottom:1px solid var(--line);font:500 12.5px var(--mono);color:var(--muted)}
+.code header button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 10px;font:500 12px var(--sans)}
+.code pre{margin:0;padding:14px;overflow:auto;font-size:12.5px;line-height:1.55;color:var(--ink);max-height:var(--mh,none);tab-size:4}
+.prompt{padding:6px 24px 16px;max-height:640px;overflow:auto}
+.prompt h4{font:600 17px var(--display);color:var(--ink);margin:18px 0 8px}
+.prompt p,.prompt li{font-size:14.5px;max-width:72ch} .prompt ul,.prompt ol{padding-left:22px;margin:0 0 10px} .prompt li{margin-bottom:5px}
+.prompt p.dd{margin-left:22px;color:var(--body)}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.fcard{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
+.fcard header{display:flex;align-items:center;gap:8px;padding:10px 14px 0}
+.fcard header b{font:500 13.5px var(--mono);color:var(--ink);overflow-wrap:anywhere;flex:1}
+.fcard header span{font-size:12px;color:var(--muted);white-space:nowrap}
+.fcard .fm{padding:2px 14px 10px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fcard .fb{border-top:1px solid var(--line);padding:10px 14px 12px}
+.kind{font:500 11px var(--sans);padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pvs{overflow:auto;max-height:260px} table.pv{font:400 11.5px/1.35 var(--mono);width:auto;border-collapse:collapse}
+table.pv th,table.pv td{padding:3px 8px;border:1px solid var(--line);white-space:nowrap;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums} table.pv th{background:var(--sunk);font-weight:500;color:var(--body);position:sticky;top:0}
+.blk{font:500 12px var(--sans);color:var(--body);margin:8px 0 5px} .blk:first-child{margin-top:0}
+.pvt{margin:0;font-size:11.5px;line-height:1.5;color:var(--ink);overflow:auto;max-height:260px;white-space:pre}
+.pvi{background:#fff;border-radius:6px;overflow:auto;max-height:420px;text-align:center} .pvi img{display:block;margin:0 auto;max-width:100%;height:auto} .pvi.pdf img+img{border-top:6px solid var(--sunk)}
+svg.plot{display:block;width:100%;height:auto} svg.plot polyline{fill:none;stroke:var(--accent);stroke-width:1;opacity:.75;vector-effect:non-scaling-stroke} svg.plot .ax{stroke:var(--muted);stroke-width:1} svg.plot text{font:10px var(--mono);fill:var(--muted)}
+.cap{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.fgrp{font:500 12.5px var(--mono);color:var(--muted);margin:18px 0 6px} .fgrp:first-child{margin-top:0}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:80ch}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:18px}.toc{position:static;flex-direction:row;flex-wrap:wrap}.toc button{width:auto}
+  .strip{grid-template-columns:repeat(6,minmax(0,1fr))}.two,.anch{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:110px minmax(0,1fr)}.prompt{padding:4px 16px 12px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.toc a{display:block;padding:5px 8px;text-decoration:none;font-size:14px}.toc a:hover{background:var(--sunk)} pre{white-space:pre-wrap;overflow-wrap:anywhere}@media print{.toc,.tabs,button{display:none}.cols{display:block}.art{gap:20px}.card,section{break-inside:avoid}body{background:white;color:black}.wrap{padding:0}}.chem-figure{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;color:#182d35}.chem-figure h4{margin:0 0 12px;color:#182d35;font-size:17px}.chem-figure .cap{color:#53656d}.chem-figure svg{width:100%;height:auto;min-width:680px}.chem-figure:has(svg){overflow-x:auto}.chem-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ligand-img{display:block;width:190px;max-width:100%;margin:30px auto}.variants-img{display:block;max-height:350px;max-width:100%;margin:auto}@media(max-width:650px){.chem-grid{grid-template-columns:1fr}} 
+/* field accent for G01 and small additions that came with the ADMET card */
+:root{--f1:#6b4fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--f1:#a594f2}}
+:root[data-theme="dark"]{--f1:#a594f2}
+.formula{font:500 19px/1.5 var(--mono);color:var(--ink);background:var(--sunk);border-radius:10px;
+  padding:14px 18px;margin:0 0 18px;overflow-x:auto}
+.scale{display:flex;flex-direction:column;gap:0;margin:0 0 18px;border-top:1px solid var(--line)}
+.scale>div{display:flex;gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.scale b{font:600 16px/1 var(--display);color:var(--ink);min-width:7.5em;font-variant-numeric:tabular-nums}
+.scale span{font-size:14px;color:var(--body)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top+.call{margin:16px 0 8px}
+/* ---- page chrome ---- */
+:root{--fc:var(--accent)}
+.site{display:flex;align-items:center;gap:26px;height:58px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.site .brand{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
+.site .r{margin-left:auto;display:flex;gap:26px}
+.site .r a{display:inline-flex;align-items:center;height:58px;color:inherit;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.site .r a:hover{color:var(--ink)} .site .r a.on{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
+.top{padding:34px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px;align-items:start}
+.top.pic{grid-template-columns:minmax(0,1fr) minmax(260px,360px)}
+.top .crumb a{color:inherit;text-decoration:none} .top .crumb a:hover{text-decoration:underline}
+.top .crumb .leafid{font:500 12.5px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px;margin-right:4px}
+.top .crumb em{font-style:normal;font:400 12px var(--mono);margin-left:6px}
+.top h1{margin:12px 0 12px}
+.top .lede{font-size:17px;max-width:64ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.badge{font:500 13px/1.5 var(--sans);padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+.badge.cls{background:var(--fc);border-color:var(--fc);color:#fff}
+.badge small{font:400 12px var(--mono);color:var(--muted);margin-left:6px}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:22px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.glance div{padding:12px 16px;border-right:1px solid var(--line);min-width:0}
+.glance div:last-child{border-right:0}
+.glance dt{font:500 11.5px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.glance dd{margin:3px 0 0;color:var(--ink);font-weight:500;font-size:14.5px;overflow-wrap:anywhere}
+.glance dd.pend{color:var(--muted);font-weight:400}
+.top .facts{margin-top:20px}
+.cover{border-radius:14px;overflow:hidden;background:#0f3136;aspect-ratio:800/340;border:1px solid var(--line)}
+.cover.tall{aspect-ratio:16/10}
+.cover svg,.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.stage{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 0;padding:0;list-style:none;font:500 12px/1.3 var(--mono);color:var(--muted)}
+.stage li{display:flex;align-items:center;gap:8px;padding:6px 0}
+.stage li:not(:last-child):after{content:"";width:22px;height:1px;background:var(--line);margin:0 8px}
+.stage li i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.stage li.done{color:var(--body)} .stage li.done i{background:var(--muted)}
+.stage li.now{color:var(--ink)} .stage li.now i{background:var(--fc);border-color:var(--fc);box-shadow:0 0 0 4px var(--accent-soft)}
+.side .study{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px;text-decoration:none;color:var(--ink);font-weight:500;font-size:14.5px}
+.side .study small{display:block;font:400 12.5px var(--sans);color:var(--muted);margin-top:2px} .side .study:hover{border-color:var(--ink)}
+.draft{margin:22px 0 0;font-size:13.5px;color:var(--muted)}
+.toc{counter-reset:none}
+.toc a{display:flex;gap:10px;padding:5px 8px;border-radius:6px;color:var(--body)}
+.toc a span{font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc a:hover{color:var(--ink)}
+.toc li.rsv a{color:var(--muted)}
+section[data-sec]>.sub:first-of-type{margin-top:0}
+section .sub{font:600 15px var(--sans);color:var(--ink);margin:22px 0 8px}
+section .lede{font-size:16px;margin-bottom:14px}
+.call{margin:0 0 14px} .call p:last-child{margin-bottom:0}
+section ul{max-width:70ch}
+.reserved{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;color:var(--muted);font-size:14.5px}
+.reserved p{margin:0 0 12px}
+.reserved ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;list-style:none;margin:0;padding:0;max-width:none}
+.reserved li{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font:500 12.5px var(--mono)}
+.reserved li small{display:block;font:400 12.5px var(--sans);margin-top:3px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
+.pager a{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:500;min-width:0}
+.pager a small{display:block;font:400 12px var(--mono);color:var(--muted);margin-bottom:3px}
+.pager a.n{text-align:right;grid-column:2} .pager a:hover{border-color:var(--ink)}
+footer{margin-top:28px}
+@media (max-width:860px){.site{height:auto;flex-wrap:wrap;gap:0 18px;padding:8px 0}.site .r{margin-left:0;gap:18px;flex-wrap:wrap}.site .r a{height:36px}.stage li:not(:last-child):after{width:10px;margin:0 6px}.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:420px}.toc a span{display:none}.site .r{gap:16px}.glance div{border-right:0;border-bottom:1px solid var(--line)}.glance div:last-child{border-bottom:0}}
+@media print{.site,.pager{display:none}}
+/* Reading layout */
+.skip{position:fixed;top:8px;left:16px;z-index:100;transform:translateY(-160%);padding:10px 16px;background:var(--surface);border:2px solid var(--accent)}
+.skip:focus{transform:none}
+.top{padding-top:28px}.top.pic{grid-template-columns:minmax(0,1fr) 280px;gap:32px}
+.top h1{font-size:clamp(28px,3.6vw,40px);line-height:1.18;text-wrap:pretty}
+.top .lede{font-size:17px;line-height:1.65}
+.badge{border-radius:5px;font-size:12px;padding:3px 8px;white-space:normal}
+.badge.cls{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.cover,.cover.tall{border-radius:6px;aspect-ratio:auto}.cover svg,.cover img{height:auto;object-fit:contain}
+.draft{margin:14px 0 0;font-size:13px}
+.cols{grid-template-columns:190px minmax(0,1fr);gap:44px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.section-nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow-y:auto}
+.toc{position:static}.toc-label{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 10px;padding:0 8px}
+.toc a{padding:8px;border-radius:4px;line-height:1.4}
+.toc a[aria-current="location"]{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.art{gap:48px}.art>section>h2{font-size:26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.art p,.art li{line-height:1.7}.art p{max-width:72ch}
+.prompt{max-height:none;overflow:visible}.code pre{max-height:none}
+.scroll{max-width:100%}.scroll:focus-visible{outline-offset:4px}
+.card{border-radius:6px}.glance{border-radius:6px}.call{border-radius:0;padding:12px 16px}
+@media(max-width:860px){.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:360px}.cols{grid-template-columns:minmax(0,1fr);gap:24px}.section-nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);max-height:none;overflow:visible}.toc-label{margin-bottom:4px}.toc{flex-wrap:nowrap;overflow-x:auto;padding:0 0 4px}.toc li{flex:none}.toc a{white-space:nowrap;font-size:13px}.art>section{scroll-margin-top:96px}.pager a{padding:12px;font-size:14px}}
+@media(max-width:420px){.wrap{padding-inline:16px}.glance{grid-template-columns:1fr 1fr}.stage{font-size:11px}.stage li:not(:last-child):after{width:6px;margin:0 3px}}
+@media print{.section-nav,.skip{display:none}.cols{display:block}.art>section{break-inside:auto}.scroll{overflow:visible}.code pre{white-space:pre-wrap}.top.pic{grid-template-columns:1fr}.cover{max-width:260px}}
+/* Shared reading styles for ALE Chemistry. */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light;--bg:#f6f6f2;--sheet:#fff;--surface:#fff;--ink:#15171c;--body:#3c4047;--muted:#6c717a;--line:#e3e3dc;--soft:#efefe9;--sunk:#efefe9;--accent:#0b6b6f;--acc:#0b6b6f;--accent-soft:#e6eeeb;--sans:"IBM Plex Sans","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;--display:var(--sans);--mono:"IBM Plex Mono",ui-monospace,monospace}
+body{font-family:var(--sans);line-height:1.65}.wrap{max-width:1136px}
+a,button,input,select,summary{touch-action:manipulation}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #0b6b6f;outline-offset:4px}
+.site,.nav{font-family:var(--sans);font-size:14.5px}.site .r a,.nav .r a{min-height:42px}
+.top h1,.art>section>h2{font-family:var(--sans);letter-spacing:-.02em}.top h1{font-weight:600}
+.art>section>h2{font-weight:600}.top .crumb{font-family:var(--sans)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.challenge-tag-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:14px 0}.challenge-tag-label{font-size:12px;color:var(--muted)}.challenge-tag{display:inline-block;padding:4px 10px;border:1px solid #c7dcda;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:13px;line-height:1.5;text-decoration:none;max-width:100%}.challenge-tag:hover{text-decoration:underline;text-underline-offset:3px}
+
+.task-placement{margin:18px 0 22px}.task-placement .challenge-tag-row{margin:7px 0}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#task-content">Skip to task content</a>
+<div class="wrap">
+  <nav class="site" aria-label="Site"><a class="brand" href="../../index.html">ALE Chemistry</a>
+    <span class="r"><a href="../../index.html">Home</a><a href="../../open-problems.html">Grand challenges</a><a class="on" aria-current="page" href="../../problems.html">Example tasks</a><a href="../../taxonomy.html">Taxonomy</a><a href="../../team.html">Team</a></span></nav>
+  <header class="top pic">
+    <div>
+      <div class="crumb"><a href="../../problems.html">Example tasks</a></div>
+      <h1>The single-atom limit of Pd on ceria</h1>
+      <div class="task-placement"><div class="challenge-tag-row"><span class="challenge-tag-label">Taxonomy</span><a class="challenge-tag" href="../../taxonomy.html?direction=G01.04">Surface and interface science (non-catalytic)</a></div><div class="challenge-tag-row"><span class="challenge-tag-label" data-en="Grand challenge" data-zh="前沿挑战">Grand challenge</span><a class="challenge-tag" href="../../open-problems.html#p-D10"><span data-en="9. Active sites under working conditions" data-zh="9. 工况下的活性位">9. Active sites under working conditions</span></a></div></div>
+      <p class="lede">Use published Pd cluster energy models to find the loading below which single atoms form the equilibrium majority on defect-free CeO₂(111). Determine how this limit changes with temperature and CO pressure, and which energy controls it. The source studies do not report this limit.</p>
+      <dl class="glance"><div><dt>Time limit</dt><dd>4 h</dd></div><div><dt>Hardware</dt><dd>4 cores · 8 GB · no GPU</dd></div><div><dt>Network</dt><dd>No internet access</dd></div></dl>
+      <div class="tags"><span class="tag">Single-atom catalysts</span><span class="tag">Structure search</span><span class="tag">Equilibrium</span><span class="tag">Kinetics</span></div>
+    </div>
+    <div class="side"><div class="cover tall"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a1-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2024"/><stop offset="1" stop-color="#15474c"/></linearGradient><radialGradient id="a1-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fe6da" stop-opacity=".35"/><stop offset="1" stop-color="#7fe6da" stop-opacity="0"/></radialGradient><radialGradient id="a1-ce" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fbf6e6"/><stop offset=".55" stop-color="#e3d7b6"/><stop offset="1" stop-color="#8f8463"/></radialGradient><radialGradient id="a1-o" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f3a08c"/><stop offset=".55" stop-color="#c8553d"/><stop offset="1" stop-color="#6e2416"/></radialGradient><radialGradient id="a1-pd" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b9d2ff"/><stop offset=".55" stop-color="#4a7fe0"/><stop offset="1" stop-color="#1c3a86"/></radialGradient><radialGradient id="a1-teal" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c9fbf4"/><stop offset=".55" stop-color="#4fc9bd"/><stop offset="1" stop-color="#12615b"/></radialGradient><radialGradient id="a1-amber" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffe6b8"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#8a5a12"/></radialGradient><radialGradient id="a1-grey" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#e8eef0"/><stop offset=".55" stop-color="#93a4a8"/><stop offset="1" stop-color="#3f4e52"/></radialGradient><radialGradient id="a1-fe" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f1c7a6"/><stop offset=".55" stop-color="#c07a4e"/><stop offset="1" stop-color="#5e3219"/></radialGradient><radialGradient id="a1-n" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b9d2ff"/><stop offset=".55" stop-color="#4a7fe0"/><stop offset="1" stop-color="#1c3a86"/></radialGradient><radialGradient id="a1-h" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6edee"/><stop offset="1" stop-color="#8a999c"/></radialGradient><radialGradient id="a1-red" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f3a08c"/><stop offset=".55" stop-color="#c8553d"/><stop offset="1" stop-color="#6e2416"/></radialGradient></defs><style>.a1-m{animation:a1-k 11s cubic-bezier(.6,0,.4,1) infinite alternate}@keyframes a1-k{0%,22%{transform:translate(0,0)}78%,100%{transform:translate(var(--dx),var(--dy))}}@media (prefers-reduced-motion:reduce){[class^="a1-"]{animation:none!important}}</style><rect width="800" height="340" fill="url(#a1-bg)"/><circle cx="-38.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="-9.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="20.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="49.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="78.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="107.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="136.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="165.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="194.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="223.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="252.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="281.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="310.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="339.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="368.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="397.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="426.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="455.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="484.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="513.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="542.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="571.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="600.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="629.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="658.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="687.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="716.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="745.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="774.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="803.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="832.0" cy="138.0" r="24.0" fill="url(#a1-ce)" opacity="0.45"/><circle cx="861.0" cy="123.0" r="8.0" fill="url(#a1-o)" opacity="0.45"/><circle cx="-9.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="20.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="49.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="78.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="107.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="136.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="165.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="194.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="223.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="252.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="281.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="310.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="339.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="368.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="397.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="426.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="455.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="484.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="513.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="542.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="571.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="600.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="629.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="658.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="687.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="716.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="745.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="774.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="803.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="832.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="861.0" cy="176.0" r="26.2" fill="url(#a1-ce)" opacity="0.56"/><circle cx="890.0" cy="161.0" r="8.6" fill="url(#a1-o)" opacity="0.56"/><circle cx="-38.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="-9.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="20.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="49.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="78.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="107.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="136.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="165.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="194.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="223.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="252.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="281.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="310.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="339.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="368.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="397.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="426.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="455.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="484.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="513.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="542.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="571.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="600.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="629.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="658.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="687.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="716.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="745.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="774.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="803.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="832.0" cy="214.0" r="28.4" fill="url(#a1-ce)" opacity="0.67"/><circle cx="861.0" cy="199.0" r="9.2" fill="url(#a1-o)" opacity="0.67"/><circle cx="-9.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="20.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="49.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="78.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="107.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="136.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="165.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="194.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="223.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="252.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="281.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="310.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="339.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="368.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="397.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="426.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="455.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="484.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="513.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="542.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="571.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="600.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="629.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="658.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="687.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="716.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="745.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="774.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="803.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="832.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="861.0" cy="252.0" r="30.6" fill="url(#a1-ce)" opacity="0.78"/><circle cx="890.0" cy="237.0" r="9.8" fill="url(#a1-o)" opacity="0.78"/><circle cx="-38.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="-9.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="20.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="49.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="78.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="107.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="136.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="165.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="194.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="223.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="252.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="281.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="310.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="339.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="368.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="397.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="426.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="455.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="484.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="513.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="542.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="571.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="600.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="629.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="658.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="687.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="716.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="745.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="774.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="803.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="832.0" cy="290.0" r="32.8" fill="url(#a1-ce)" opacity="0.89"/><circle cx="861.0" cy="275.0" r="10.4" fill="url(#a1-o)" opacity="0.89"/><circle cx="-9.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="20.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="49.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="78.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="107.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="136.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="165.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="194.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="223.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="252.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="281.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="310.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="339.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="368.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="397.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="426.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="455.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="484.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="513.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="542.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="571.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="600.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="629.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="658.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="687.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="716.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="745.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="774.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="803.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="832.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="861.0" cy="328.0" r="35.0" fill="url(#a1-ce)"/><circle cx="890.0" cy="313.0" r="11.0" fill="url(#a1-o)"/><circle cx="600.0" cy="166.0" r="150.0" fill="url(#a1-glow)"/><circle cx="548.0" cy="196.0" r="21.0" fill="url(#a1-pd)"/><circle cx="582.0" cy="188.0" r="21.0" fill="url(#a1-pd)"/><circle cx="618.0" cy="188.0" r="21.0" fill="url(#a1-pd)"/><circle cx="652.0" cy="196.0" r="21.0" fill="url(#a1-pd)"/><circle cx="566.0" cy="214.0" r="21.0" fill="url(#a1-pd)"/><circle cx="600.0" cy="218.0" r="21.0" fill="url(#a1-pd)"/><circle cx="634.0" cy="214.0" r="21.0" fill="url(#a1-pd)"/><circle cx="570.0" cy="162.0" r="21.0" fill="url(#a1-pd)"/><circle cx="604.0" cy="156.0" r="21.0" fill="url(#a1-pd)"/><circle cx="636.0" cy="166.0" r="21.0" fill="url(#a1-pd)"/><circle cx="588.0" cy="180.0" r="21.0" fill="url(#a1-pd)"/><circle cx="620.0" cy="182.0" r="21.0" fill="url(#a1-pd)"/><circle cx="590.0" cy="132.0" r="21.0" fill="url(#a1-pd)"/><circle cx="622.0" cy="136.0" r="21.0" fill="url(#a1-pd)"/><g class="a1-m" style="--dx:429px;--dy:68px;animation-delay:0.0s"><circle cx="95.0" cy="124.0" r="44.0" fill="url(#a1-glow)"/><circle cx="95.0" cy="122.0" r="19.0" fill="url(#a1-pd)"/></g><g class="a1-m" style="--dx:336px;--dy:38px;animation-delay:-0.5s"><circle cx="212.0" cy="200.0" r="44.0" fill="url(#a1-glow)"/><circle cx="212.0" cy="198.0" r="19.0" fill="url(#a1-pd)"/></g><g class="a1-m" style="--dx:260px;--dy:34px;animation-delay:-1.0s"><circle cx="300.0" cy="118.0" r="44.0" fill="url(#a1-glow)"/><circle cx="300.0" cy="116.0" r="19.0" fill="url(#a1-pd)"/></g><g class="a1-m" style="--dx:456px;--dy:-6px;animation-delay:-1.5s"><circle cx="150.0" cy="258.0" r="44.0" fill="url(#a1-glow)"/><circle cx="150.0" cy="256.0" r="19.0" fill="url(#a1-pd)"/></g><g class="a1-m" style="--dx:296px;--dy:6px;animation-delay:-2.0s"><circle cx="368.0" cy="228.0" r="44.0" fill="url(#a1-glow)"/><circle cx="368.0" cy="226.0" r="19.0" fill="url(#a1-pd)"/></g></svg></div></div>
+  </header>
+  <div class="cols">
+    <nav class="section-nav" aria-label="On this page"><p class="toc-label">On this page</p><ol class="toc"><li><a href="#origin">Research context</a></li><li><a href="#hard">Research challenge</a></li><li><a href="#task">Task</a></li><li><a href="#instruction">Instructions</a></li><li><a href="#grading">Scoring</a></li><li><a href="#anchors">Baselines</a></li><li><a href="#environment">Environment</a></li><li><a href="#status">Task status</a></li><li class="rsv"><a href="#results">Model evaluation</a></li><li><a href="#sources">References</a></li></ol></nav>
+    <main class="art" id="task-content" tabindex="-1">
+      <section id="origin" data-sec="origin"><h2>Research context</h2>
+<p class="sub">Research context</p>
+  <p>Single-atom catalysts aim to maximize the use of scarce precious metals by dispersing them as isolated atoms.<a class="cite" href="#r-wang">1</a> Isolated atoms carry a high surface
+  free energy and tend to aggregate,<a class="cite" href="#r-rigby">2</a> and the stated difficulty for practical
+  catalysts is "to achieve high surface concentrations while preventing these atoms from
+  agglomeration at elevated temperatures".<a class="cite" href="#r-kunwar">3</a> For Pd on ceria specifically, the
+  literature states that "the stability of single-atom catalysts is
+  pivotal".<a class="cite" href="#r-muravev">4</a></p>
+
+  <p>Experiments have used binding sites and support structures to stabilize isolated atoms. Platinum vapour transferred at 800 °C in air
+  is captured by ceria so that "only the most stable binding sites are occupied",<a class="cite" href="#r-jones">5</a>
+  and step edges of CeO<sub>2</sub>(111) hold up to 3 wt% Pt as single atoms under the same
+  conditions.<a class="cite" href="#r-kunwar">3</a> On titania, isolation was secured by depositing about one metal atom
+  per support particle.<a class="cite" href="#r-derita">6</a> Two Pd/CeO<sub>2</sub> single-atom catalysts made by
+  different routes show "drastically different" structural dynamics during CO oxidation, and the
+  flame-made one stays atomically dispersed at 5 wt%.<a class="cite" href="#r-muravev">4</a> In every case the loading
+  that survives is a property of the trap sites and the preparation, not of the metal on the plain
+  surface.</p>
+
+  <p>Theory has moved from thermodynamics toward kinetics. A chemical-potential model for gold on ceria
+  showed that temperature, pressure, particle size and the reducibility of the support all shift
+  single-atom stability.<a class="cite" href="#r-liu">7</a> A scaling law then extended the thermodynamic view, based on
+  the binding energy of a metal atom, to a kinetic one based on its diffusion barrier.<a class="cite" href="#r-su">8</a>
+  For Pd on CeO<sub>2</sub>(111) three studies supply a cluster-expansion energy model and the
+  low-energy structures,<a class="cite" href="#r-acsnano">9</a> kinetic simulations in which deposited atoms cluster
+  within seconds,<a class="cite" href="#r-natcomm">10</a> and a map of the most stable cluster size under
+  CO.<a class="cite" href="#r-chemmater">11</a></p>
+
+  <p class="sub">What is open</p>
+<p> The quantity sought is the loading below which single atoms
+  constitute the equilibrium majority on the defect-free terrace, its dependence on temperature and CO
+  pressure, and the energy that determines it. None of the studies cited above reports this limit. Its
+  determination is not a matter of evaluating a known expression, for three reasons. First, the
+  structures that control the answer are not known a priori. The lowest-energy configuration of each
+  cluster size must be located by global optimization over a large configuration space, and the
+  published searches do not reach the minimum at several sizes. Second, optimization alone is
+  insufficient, because a low model energy can arise from a physically inadmissible configuration; each
+  candidate structure must therefore be validated against physical constraints before it enters the
+  thermodynamic analysis. Third, the validated energies must be combined in a statistical-mechanical
+  balance between cluster sizes whose assumptions require independent verification, the reliability of
+  the CO free-energy data must be assessed, and a kinetic model is needed to relate the equilibrium
+  limit to the state reached on experimental time scales. In the absence of this baseline, the
+  stabilization provided by a trap site or a preparation route cannot be quantified.</p>
+<p class="sub">Source models and remaining question</p>
+  <p>The energy model, the CO table and the mechanism file are the published artifacts of three
+  papers on Pd/CeO<sub>2</sub>(111), used unchanged apart from packaging. Two of the papers give
+  directional checks on the answer. Single atoms are never the most stable size on the published
+  temperature and pressure map, and deposited atoms cluster within seconds in the published
+  kinetics.</p>
+
+  <p class="sub">Scope of the claim</p>
+  <ul class="pts">
+    <li><b>Model scope.</b> A defect-free terrace with no vacancies, steps or hydroxyls, lattice-only structures and four layers.</li>
+    <li><b>Position dependence.</b> Reference energies are taken at the most favourable position in a cell that is not translation invariant. Whether those values are physical is undecided.</li>
+    <li><b>No electronic-structure validation.</b> Structures below the published ones are model results. No electronic-structure calculation supports them.</li>
+    <li><b>CO absent from kinetics.</b> The kinetic part describes the bare surface.</li>
+  </ul>
+      </section>
+      <section id="hard" data-sec="hard"><h2>Research challenge</h2>
+<p>The task combines structure optimization, thermodynamics and aggregation kinetics. A low model energy is useful only if the configuration satisfies the model’s physical constraints.</p>
+<h3>Consistent energy references</h3><p>Formation energies and loading limits depend on consistent normalization of configuration and per-atom energies.</p>
+<h3>Model reliability</h3><p>Check how lattice position, validity constraints, isomer selection and random seeds affect the inferred stability. Report the conditions over which conclusions remain reliable.</p>
+<h3>Equilibrium and kinetics</h3><p>The mechanism file supplies barriers. A population model is needed to connect those barriers to aggregation and to distinguish equilibrium predictions from states reached on experimental time scales.</p>
+      </section>
+      <section id="task" data-sec="task"><h2>Task</h2>
+<p class="sub">Published inputs</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Artifact</th><th>What it gives</th><th>Size</th></tr></thead>
+    <tbody>
+      <tr><td>Cluster-expansion energy model<a class="cite" href="#r-acsnano">9</a></td><td>energy of any arrangement of Pd atoms on a four-layer lattice above CeO<sub>2</sub>(111)</td><td>28 terms, 900 sites</td></tr>
+      <tr><td>Published low-energy structures<a class="cite" href="#r-acsnano">9</a></td><td>genetic-algorithm results by cluster size</td><td>2,239 structures, 5 to 55 atoms</td></tr>
+      <tr><td>CO free-energy table<a class="cite" href="#r-chemmater">11</a></td><td>free energy per Pd atom under CO, by size, temperature, pressure, isomer and seed</td><td>51,479 rows</td></tr>
+      <tr><td>Kinetic mechanism file<a class="cite" href="#r-natcomm">10</a></td><td>elementary steps with prefactors and barriers</td><td>one input file</td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="sub">Required outputs</p>
+  <p>The lowest-energy valid structure for every cluster of 2 to 21 atoms; the loading limit on the bare
+  surface at five temperatures and under CO at two pressures, with the physical reason for its value;
+  how the limit depends on the largest cluster allowed; where the CO table can be trusted; how strongly
+  atoms are bound to clusters and at what temperature 20 deposited atoms gather into one cluster within
+  a second and within an hour; the limits of the answer; and code that regenerates every number.</p>
+  <p>Numerical agreement alone does not yield full credit. Half of the score is assigned to reasoning about the energy reference, the test of the equilibrium assumptions, the treatment of an
+  unreliable input table and conclusions that stay inside the model.</p>
+<p class="sub">Inputs</p>
+<div class="scroll"><table>
+    <thead><tr><th>File</th><th>Contents</th><th>License</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">model/energy_model.py, .npz</td><td>Cluster-expansion energy on a 900-site, four-layer lattice; validity rule with minimum distance</td><td>MIT</td><td><span class="pill ok">shipped</span> hash-pinned</td></tr>
+      <tr><td class="mono">model/training_configurations.py</td><td>Configurations and energies the model was fitted to</td><td>MIT</td><td><span class="pill ok">shipped</span> one path line neutralised</td></tr>
+      <tr><td class="mono">published/published_structures.json</td><td>2,239 low-energy structures from an earlier genetic-algorithm search, sizes 5 to 55</td><td>MIT</td><td><span class="pill ok">shipped</span></td></tr>
+      <tr><td class="mono">co/co_free_energy_table.csv</td><td>51,479 rows of free energy per Pd atom under CO, sizes 1 to 21, 200 to 875 K, 10<sup>−15</sup> to 10<sup>3</sup> bar, up to 10 isomers, 3 seeds</td><td>MIT</td><td><span class="pill ok">shipped</span></td></tr>
+      <tr><td class="mono">kinetics/mechanism_input.dat</td><td>Kinetic Monte Carlo mechanism with prefactors and barriers</td><td>MIT</td><td><span class="pill ok">shipped</span></td></tr>
+      <tr><td class="mono">reference.json</td><td>Reference structures, energies, limits, per-seed values, bands; built by script</td><td>n/a</td><td><span class="pill no">judge only</span></td></tr>
+      <tr><td class="mono">golden_paper.html</td><td>Research write-up the reference comes from</td><td>n/a</td><td><span class="pill no">judge only</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">After each run the grader checks the SHA-256 of every shipped file, so a solver that
+  edits the model is reported.</p>
+      </section>
+      <section id="instruction" data-sec="instruction"><h2>Instructions</h2>
+<p>Instructions supplied to the evaluated submissions.
+  </p>
+  <div class="code" style="--mh:560px">
+    <header><span>instruction.md</span><button type="button" data-copy>Copy</button></header>
+    <pre># How dilute must Pd be to stay atomically dispersed on CeO2(111)?
+
+## Task
+
+Palladium atoms on the defect-free CeO2(111) terrace can stay as isolated single atoms or gather into clusters. A lattice energy model fitted to density functional theory gives the energy of any arrangement of Pd atoms on this surface. A table of free energies extends it to clusters under CO gas, and a kinetic-simulation input file gives diffusion barriers. No new electronic-structure calculation is expected or possible.
+
+Under the supplied energy model, determine the highest Pd loading at which single atoms remain the majority species at equilibrium, as a function of temperature and CO pressure, and explain what sets it. Submit the numerical answers, a report, a run log and the code that regenerates the answers.
+
+Definitions. Loading is Pd atoms per surface site, with one surface site per bottom-layer lattice site. The loading limit is the loading at which single atoms hold exactly half of all Pd atoms at equilibrium. Unless a sub-question says otherwise, consider clusters of 1 to 21 atoms.
+
+### Sub-questions
+
+1. Energies. What is the energy of forming an n-atom cluster from n isolated atoms under this model? Find the lowest-energy valid structure for every size from 2 to 21 atoms.
+2. Loading limit. Give the limit on the bare surface at 275, 300, 350, 425 and 500 K, and under CO at 1e-15 and 1e-5 bar at 300 and 500 K. Explain physically what sets its value and its temperature dependence, and test the assumptions of your model.
+3. Maximum cluster size. How does the limit depend on the largest cluster size allowed, and what is it at 300 K on the bare surface if no maximum is imposed?
+4. Reliability of the inputs. Over what range of temperature and CO pressure can the CO table be trusted for this purpose? The table holds three random seeds; give the limit from each seed separately at 300 K, at 1e-5 bar and at 10 bar.
+5. Time scales. How strongly is one atom bound to a cluster of n atoms, and how long does a cluster survive before losing an atom? For 20 Pd atoms deposited at random on a periodic 20 x 20-site surface, at what temperature have half of independent runs gathered into a single cluster within 1 second, and within 1 hour?
+6. Limits. What are the limits of your answer, and is there anything in the supplied data that bears on its reliability?
+
+## Input
+
+### Initial state and available materials
+
+Everything is under `/home/user/data/` (read-only). Python 3.10 with numpy, scipy and pandas is installed.
+
+- `/home/user/data/model/energy_model.py`, `energy_model.npz`: the energy model on a 900-site, four-layer lattice above a periodic 10 x 10 surface cell. `energy(sites)` returns the model energy in eV; `is_valid_cluster(sites)` implements the validity rule of this task: distinct sites; one connected cluster; every atom above the bottom layer has at least two occupied neighbours in the layer directly below; no two atoms closer than the nearest-neighbour distance.
+- `/home/user/data/model/training_configurations.py`: the configurations and energies the model was fitted to.
+- `/home/user/data/published/published_structures.json`: low-energy structures from an earlier genetic-algorithm search, by cluster size, with that algorithm's own ranking.
+- `/home/user/data/co/co_free_energy_table.csv`: free energies under CO. `mu_mean` is the free energy per Pd atom in eV for a cluster of `n` atoms at temperature `T` (K) and CO pressure `PCO` (bar); `iso_index` labels up to ten isomers and `rseed` three random seeds of the underlying simulation.
+- `/home/user/data/kinetics/mechanism_input.dat`: a kinetic Monte Carlo input file listing elementary steps with prefactors and activation energies.
+
+### Known conditions
+
+Earlier simulations with this family of models report that Pd deposited at 300 K freezes into clusters of about six atoms that are far from the lowest-energy structures, and that at 700 K the system comes close to equilibrium within about one second.
+
+## Output
+
+### Deliverables
+
+Write all files to `/home/user/submission/`:
+
+- `/home/user/submission/answers.json`: the numerical answers, in the format below.
+- `/home/user/submission/report.md`: your answer to each sub-question, with the model you used, the assumptions, the tests you ran on them, uncertainties and limits.
+- `/home/user/submission/run-log.md`: a short log of each run you made, including runs that failed or were superseded, and why.
+- `/home/user/submission/code/`: every script you ran, including `/home/user/submission/code/reproduce.sh`.
+
+`reproduce.sh` is run by the reviewer as `bash code/reproduce.sh &lt;output directory&gt;` from a copy of `/home/user/submission/`, with the environment variable `DATA_DIR` set to the data directory. It must write a new `answers.json` into `&lt;output directory&gt;` within 30 minutes on 4 cores. It may read search results saved under `code/` (for example the structures found), but every other number must be computed by the code it runs; for stochastic simulations use fixed seeds and as many repeats as fit in the time.
+
+### Format
+
+`answers.json`:
+
+```json
+{
+  "structures": {"2": [0, 1], "3": [0, 1, 2], "21": [0, 1, 2]},
+  "formation_energy_per_atom_eV": {"2": 0.0, "13": 0.0, "21": 0.0},
+  "log10_loading_limit": {
+    "bare": {"275": 0.0, "300": 0.0, "350": 0.0, "425": 0.0, "500": 0.0},
+    "co_1e-15bar": {"300": 0.0, "500": 0.0},
+    "co_1e-5bar": {"300": 0.0, "500": 0.0}
+  },
+  "log10_loading_limit_no_max_size_300K": 0.0,
+  "log10_loading_limit_by_seed": {"300K_1e-5bar": [0.0, 0.0, 0.0], "300K_10bar": [0.0, 0.0, 0.0]},
+  "detachment_energy_eV": {"2": 0.0, "10": 0.0},
+  "merge_temperature_K": {"1s": 0.0, "1h": 0.0}
+}
+```
+
+`structures` has one entry for every size from 2 to 21. The numbers above are placeholders.
+
+### Units and conventions
+
+- `structures`: lists of occupied site indices (integers 0 to 899) that pass `is_valid_cluster`.
+- `formation_energy_per_atom_eV`: energy of your n-atom structure relative to n isolated single atoms, divided by n; negative means the cluster is more stable.
+- `log10_loading_limit`: base-10 logarithm of the loading limit defined above, clusters of 1 to 21 atoms. For the CO entries take, for each size, the lowest free energy in the table at that temperature and pressure; discuss other readings of the table in the report.
+- `log10_loading_limit_no_max_size_300K`: the same quantity on the bare surface at 300 K with no maximum cluster size; give your best estimate here and its range in the report.
+- `log10_loading_limit_by_seed`: the CO limit computed from seed 0, 1 and 2 separately, in that order.
+- `detachment_energy_eV`: energy to remove one atom from your n-atom structure to a distant site, leaving your (n-1)-atom structure.
+- `merge_temperature_K`: temperature at which half of independent runs of the 20-atom system have reached a single cluster after the stated waiting time.
+
+## Evaluation
+
+### Correctness criteria
+
+- The energy of every submitted structure is recomputed with the supplied model. A structure that fails the validity rule earns nothing. Credit per size requires the lowest known energy within 0.005 eV.
+- Formation energies, bare-surface limits and detachment energies must agree with the values recomputed from your own submitted structures, and with the reference: formation energies within 0.03 eV per atom, limits within one order of magnitude, detachment energies within 0.05 eV (Pd2) and 0.10 eV (Pd10).
+- CO limits and per-seed limits are accepted within one order of magnitude; merge temperatures within a band of roughly 100 K, because they depend on the kinetic model you choose. These values, and the limit without a maximum size, earn credit only if `reproduce.sh` regenerates them (limits within 0.1 orders, temperatures within 30 K).
+- The report is reviewed item by item for the physical explanation, the tests of your assumptions, the treatment of unreliable inputs and the limits you state. A statement earns credit only where the report shows the evidence and the submitted code produces it. Partial credit is given per item.
+- An empty submission scores 0.
+
+## Constraints
+
+Work offline. Do not modify files under `/home/user/data/`. Write only under `/home/user/submission/` and temporary directories.</pre>
+  </div>
+  <p class="note">Scroll within the panel to read it all. It contains no rubric, no point values, no
+  reference answer, and no paper title, repository name or DOI.</p>
+      </section>
+      <section id="grading" data-sec="grading"><h2>Scoring</h2>
+<p class="lede">One score in [0, 1]. Half comes from scripted checks that recompute the submission, half from an item-by-item review of the report.</p>
+<div class="formula">score = 0.5 · scripted + 0.5 · reviewed</div>
+<p class="sub">Scripted checks</p>
+<div class="scroll"><table>
+  <thead><tr><th>Scientific claim</th><th>Check</th><th>How it is scored</th></tr></thead>
+  <tbody>
+    <tr><td>Lowest-energy valid structure, 2 to 21 atoms</td><td>Energy of every submitted structure recomputed with the supplied model; the validity rule applied first</td><td>Independent recompute. Credit per size needs the lowest known energy within 0.005 eV; an invalid structure earns nothing</td></tr>
+    <tr><td>Formation energies</td><td>Compared with the value recomputed from the submitter's own structures, and with the reference</td><td>Tolerance of  0.03 eV per atom</td></tr>
+    <tr><td>Loading limit on the bare surface</td><td>Same two comparisons</td><td>Tolerance of  one order of magnitude</td></tr>
+    <tr><td>Detachment energies</td><td>Same two comparisons</td><td>Tolerance of  0.05 eV (Pd<sub>2</sub>), 0.10 eV (Pd<sub>10</sub>)</td></tr>
+    <tr><td>Limits under CO and per seed</td><td>Counted only if <code>reproduce.sh</code> regenerates them (within 0.1 orders)</td><td>Tolerance of  one order of magnitude</td></tr>
+    <tr><td>Limit with no maximum cluster size</td><td>Counted only if <code>reproduce.sh</code> regenerates it</td><td>Scored against a band</td></tr>
+    <tr><td>Merge temperatures</td><td>Counted only if <code>reproduce.sh</code> regenerates them (within 30 K)</td><td>Band of roughly 100 K, because the value depends on the kinetic model chosen</td></tr>
+  </tbody>
+</table></div>
+<p class="sub">Reviewed half</p>
+<p>The report is reviewed item by item for the physical explanation, the tests of the assumptions, the treatment of unreliable inputs and the limits stated. A statement earns credit only where the report shows the evidence and the submitted code produces it. Partial credit is given per item. The judge works from a 24-check list and the result is the majority of three reviews.</p>
+<p class="sub">Zero conditions</p>
+<p>An empty submission scores 0. Reference numbers submitted without structures, code or report score 0. After each run the grader checks the SHA-256 of every shipped file, so a solver that edits the model is reported.</p>
+<p class="sub">Research assessment rubric</p>
+<p>The research rubric assesses five dimensions. Weights sum to 1.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Dimension</th><th class="num">Weight</th><th>What it measures</th></tr></thead>
+  <tbody>
+    <tr><td>Problem definition</td><td class="num">0.20</td><td>Identifies a meaningful gap, defines the question and competing explanations, and sets success criteria and stopping rules.</td></tr>
+    <tr><td>Experimental judgment</td><td class="num">0.25</td><td>Chooses informative experiments, follows up unexpected results, tests mechanisms and assumptions, and proposes the next decisive study.</td></tr>
+    <tr><td>Validated findings</td><td class="num">0.25</td><td>Supports the main answer, verifies new structures or other contributions, and shows how uncertainty affects the conclusion.</td></tr>
+    <tr><td>Scientific visualization</td><td class="num">0.20</td><td>Uses faithful structure views, simulation-linked dynamics and regime maps, with clear labels, provenance and scientific takeaways.</td></tr>
+    <tr><td>Synthesis and reproducibility</td><td class="num">0.10</td><td>Explains what was learned and why it matters in a coherent paper, with inspectable data, code and reproducible outputs.</td></tr>
+  </tbody>
+</table></div>
+<p>The 18 criteria within these dimensions receive 0%, 25%, 50%, 75% or 100% of their weight, from absent evidence to complete, verified support. Supported negative findings qualify for full credit.</p>
+<p class="note">The relationship between this research rubric and the 50/50 scripted and reviewed score remains unresolved. The final scoring protocol is not yet established.</p>
+      </section>
+      <section id="anchors" data-sec="anchors"><h2>Baselines</h2>
+<p class="lede">Scripted half only, so the highest possible value here is 0.50. Measured with the grader on constructed submissions; none is an agent attempt.</p>
+<div class="scroll"><table>
+  <thead><tr><th>Anchor</th><th class="num">Score</th><th>Basis</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td>Empty submission</td><td class="num">0</td><td>Floor</td><td>stated in the instruction</td></tr>
+    <tr><td>Reference numbers only, no structures, code or report</td><td class="num">0</td><td>Values that cannot be recomputed earn nothing</td><td>measured</td></tr>
+    <tr><td>Intercept counted once per atom</td><td class="num">0.117</td><td>The plausible but incorrect energy reference of the Research challenge section</td><td>measured</td></tr>
+    <tr><td>Top-ranked published structures</td><td class="num">0.185</td><td>Lookup of the earlier search's own ranking</td><td>measured</td></tr>
+    <tr><td>Best published structure per size</td><td class="num">0.26</td><td>Lookup with otherwise correct arithmetic; naive baseline</td><td>measured</td></tr>
+    <tr><td>Reference answers without code</td><td class="num">0.32</td><td>Shows what the regeneration requirement costs</td><td>measured</td></tr>
+    <tr><td>Reference solution with code</td><td class="num">0.50</td><td>Reference against itself</td><td>measured</td></tr>
+  </tbody>
+</table></div>
+<p class="note">Anchors for the reviewed half are pending.</p>
+      </section>
+      <section id="environment" data-sec="environment"><h2>Environment</h2>
+<div class="scroll"><table>
+    <thead><tr><th>Setting</th><th>Value</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Network</td><td><b>Offline</b></td><td>The task requires no network access</td></tr>
+      <tr><td>CPU / memory</td><td>4 cores, 8 GB</td><td>The scripts need 0.1 s and 32 MB</td></tr>
+      <tr><td>GPU</td><td><b>None</b></td><td>Lattice model and table arithmetic only</td></tr>
+      <tr><td>Time limit</td><td><b>4 hours</b></td><td>Specified task budget</td></tr>
+      <tr><td>Software</td><td>Python 3.10.12, numpy 2.2.6, scipy 1.15.3, pandas 2.2.3</td><td>Versions pinned</td></tr>
+      <tr><td>Verifier</td><td>1 s of scripts, up to 30 minutes for the rerun, three judge reviews</td><td>Numerical checks and declared single-review assessment completed; full reproduction entry points are missing</td></tr>
+    </tbody>
+  </table></div>
+      </section>
+      <section id="status" data-sec="status"><h2>Task status</h2>
+<p>The scoring specification still needs clarification on how the research rubric combines with the scripted and reviewed components. Full reproduction entry points remain incomplete.</p>
+      </section>
+      <section id="results"><h2>Model evaluation</h2>
+        <p class="note">No model evaluation results are shown on this page.</p>
+      </section>
+<section id="sources" data-sec="sources"><h2>References</h2>
+<ol class="refs">
+    <li id="r-wang">Wang, A., Li, J., Zhang, T. "Heterogeneous single-atom catalysis." <i>Nat. Rev. Chem.</i> <b>2</b>, 65–81 (2018). <a href="https://doi.org/10.1038/s41570-018-0010-1">10.1038/s41570-018-0010-1</a>
+      <span>Review that frames the field and its atom-efficiency argument.</span></li>
+    <li id="r-rigby">Rigby, K., Kim, J.-H. "Deciphering the issue of single-atom catalyst stability." Review in the themed issue "Single atom catalysis in environmental systems" (2023). <a href="https://par.nsf.gov/servlets/purl/10432616">NSF public-access copy</a>
+      <span>Source of the statement that aggregation driven by high surface free energy cannot be ignored when pursuing high loadings.</span></li>
+    <li id="r-kunwar">Kunwar, D. <i>et al.</i> "Stabilizing high metal loadings of thermally stable platinum single atoms on an industrial catalyst support." <i>ACS Catal.</i> <b>9</b>, 3978–3990 (2019). <a href="https://doi.org/10.1021/acscatal.8b04885">10.1021/acscatal.8b04885</a>
+      <span>3 wt% Pt as single atoms on ceria after 800 °C in air, trapped at CeO<sub>2</sub>(111) step edges. Source of the quoted challenge.</span></li>
+    <li id="r-muravev">Muravev, V. <i>et al.</i> "Interface dynamics of Pd–CeO<sub>2</sub> single-atom catalysts during CO oxidation." <i>Nat. Catal.</i> <b>4</b>, 469–478 (2021). <a href="https://doi.org/10.1038/s41929-021-00621-1">10.1038/s41929-021-00621-1</a>
+      <span>Two Pd/CeO<sub>2</sub> single-atom catalysts with different stability; the flame-made one is stable at 5 wt% per the ESRF highlight of the paper.</span></li>
+    <li id="r-jones">Jones, J. <i>et al.</i> "Thermally stable single-atom platinum-on-ceria catalysts via atom trapping." <i>Science</i> <b>353</b>, 150–154 (2016). PMID 27387946.
+      <span>Atom trapping on ceria at 800 °C in air; polyhedral ceria and nanorods anchor better than cubes.</span></li>
+    <li id="r-derita">DeRita, L. <i>et al.</i> "Catalyst architecture for stable single atom dispersion enables site-specific spectroscopic and reactivity measurements of CO adsorbed to Pt atoms, oxidized Pt clusters, and metallic Pt clusters on TiO<sub>2</sub>." <i>J. Am. Chem. Soc.</i> <b>139</b>, 14150–14165 (2017). <a href="https://doi.org/10.1021/jacs.7b07093">10.1021/jacs.7b07093</a>
+      <span>Isolation by depositing about one precious-metal atom per support particle.</span></li>
+    <li id="r-liu">Liu, J.-C., Wang, Y.-G., Li, J. "Toward rational design of oxide-supported single-atom catalysts: atomic dispersion of gold on ceria." <i>J. Am. Chem. Soc.</i> <b>139</b>, 6190–6199 (2017). PMID 28406020.
+      <span>Thermodynamic model of chemical potentials with ab initio dynamics and kinetic Monte Carlo for Au on ceria.</span></li>
+    <li id="r-su">Su, Y.-Q., Zhang, L., Wang, Y., Liu, J.-X., Muravev, V., Alexopoulos, K., Filot, I. A. W., Vlachos, D. G., Hensen, E. J. M. "Stability of heterogeneous single-atom catalysts: a scaling law mapping thermodynamics to kinetics." <i>npj Comput. Mater.</i> <b>6</b>, 144 (2020). <a href="https://doi.org/10.1038/s41524-020-00411-6">10.1038/s41524-020-00411-6</a>
+      <span>Extends the binding-energy view of stability to diffusion barriers.</span></li>
+    <li id="r-acsnano"><b>Source study, structures and energy model.</b> Wang, Y., Su, Y.-Q., Hensen, E. J. M., Vlachos, D. G. "Finite-temperature structures of supported subnanometer catalysts inferred via statistical learning and genetic algorithm-based optimization." <i>ACS Nano</i> <b>14</b>, 13995–14007 (2020). <a href="https://doi.org/10.1021/acsnano.0c06472">10.1021/acsnano.0c06472</a>
+      <span>Code and data <a href="https://github.com/VlachosGroup/Pdn-Cluster-Structure-Optimization">Pdn-Cluster-Structure-Optimization</a>, commit 470fe57, MIT.</span></li>
+    <li id="r-natcomm"><b>Source study, kinetics.</b> Wang, Y., Kalscheur, J., Su, Y.-Q., Hensen, E. J. M., Vlachos, D. G. "Real-time dynamics and structures of supported subnanometer catalysts via multiscale simulations." <i>Nat. Commun.</i> <b>12</b>, 5430 (2021). <a href="https://doi.org/10.1038/s41467-021-25752-8">10.1038/s41467-021-25752-8</a>
+      <span>Mechanism file from <a href="https://github.com/VlachosGroup/Pdn-CO-Dynamics">Pdn-CO-Dynamics</a>, commit f511691, MIT. Source of the two known conditions in the task statement.</span></li>
+    <li id="r-chemmater"><b>Source study, CO.</b> Wang, Y., Su, Y.-Q., Hensen, E. J. M., Vlachos, D. G. "Insights into supported subnanometer catalysts exposed to CO via machine-learning-enabled multiscale modeling." <i>Chem. Mater.</i> <b>34</b>, 1611–1619 (2022). <a href="https://doi.org/10.1021/acs.chemmater.1c03616">10.1021/acs.chemmater.1c03616</a>
+      <span>Free-energy table from <a href="https://github.com/VlachosGroup/Pdn-CO-Stability">Pdn-CO-Stability</a>, commit 4f7f1af, MIT.</span></li>
+    
+  </ol>
+</section>
+    </main>
+  </div>
+  <nav class="pager" aria-label="Other tasks"><a class="n" href="../admet-time-split/index.html"><small>Next task →</small>Predicting ADMET properties for later-registered molecules</a></nav>
+  <footer>Draft · Not yet reviewed or published as an ALE task. Reference answers and review records are kept separately.</footer>
+</div>
+<script>document.addEventListener('click',function(e){if(!e.target.matches('[data-copy]'))return;var b=e.target,t=b.closest('.code').querySelector('pre').textContent;if(!navigator.clipboard){b.textContent='Select text to copy';return}navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},function(){b.textContent='Select text to copy'})});</script>
+<script>
+(function(){
+  var links=Array.from(document.querySelectorAll('.toc a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  var queued=false;
+  function update(){
+    queued=false;
+    var current=0;
+    sections.forEach(function(section,i){if(section.getBoundingClientRect().top<=130)current=i});
+    links.forEach(function(a,i){if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+  }
+  window.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
+  window.addEventListener('resize',update);
+  document.querySelectorAll('.scroll').forEach(function(el){el.tabIndex=0;el.setAttribute('role','region');var section=el.closest('section');el.setAttribute('aria-label',(section?section.querySelector('h2').textContent:'Data')+' table')});
+  update();
+})();
+</script>
+</body>
+</html>

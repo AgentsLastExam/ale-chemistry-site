@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="build-date" content="2026-12-10">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predicting ADMET properties for later-registered molecules · ALE Chemistry</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Task page: one task per page, in the task card layout of tasks/TASK_CARD.md. A header with the facts a reader needs first,
+   then one reading column of numbered sections with a sticky section index on wide screens.
+   The first block is the stylesheet the authors' cards were written against; the second is the page chrome. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --sunk:#eaefed; --ink:#122021; --body:#36464a; --muted:#66777a; --line:#d9e1df;
+  --accent:#0b6b6f; --accent-soft:#dcefee;
+  --good:#1c7c46; --good-soft:#dff2e6; --bad:#b8332c; --bad-soft:#f8e1df;
+  --f4:#0f8fc4; --f5:#0e9486; --f7:#c27800; --f9:#d42f45;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.walkthrough-figure{margin:24px 0;max-width:560px}.walkthrough-figure svg{display:block;width:100%;height:auto}.walkthrough-figure figcaption{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.6}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:.88em;background:var(--sunk);padding:.08em .35em;border-radius:4px;color:var(--ink)}
+
+.top{padding:36px 0 20px}
+.eyebrow{font:500 12.5px/1.4 var(--mono);color:var(--muted);letter-spacing:.02em}
+h1{font:600 clamp(30px,4.4vw,42px)/1.1 var(--display);color:var(--ink);margin:8px 0 10px;text-wrap:balance}
+.lede{max-width:62ch;margin:0;color:var(--body)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.facts b{font:600 20px/1 var(--display);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
+
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;text-align:left}
+.tab i{width:10px;height:10px;border-radius:3px;background:var(--fc);flex:none}
+.tab b{display:block;font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.25}
+.tab small{display:block;font:400 11.5px/1.3 var(--mono);color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--fc)}
+
+.panel{display:none} .panel.on{display:block}
+.head{padding:30px 0 6px}
+.crumb{font-size:13.5px;color:var(--muted)} .crumb b{color:var(--fc);font-weight:600}
+h2.title{font:600 clamp(24px,3.2vw,32px)/1.18 var(--display);color:var(--ink);margin:8px 0 10px;max-width:26em;text-wrap:balance}
+.sum{max-width:66ch;margin:0 0 14px;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)} .meta b{color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--body)}
+.pill{display:inline-block;font:500 12px/1.5 var(--sans);padding:1px 9px;border-radius:999px;white-space:nowrap}
+.pill.gate{background:var(--sunk);color:var(--body)} .pill.scored{background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--good-soft);color:var(--good)} .pill.no{background:var(--bad-soft);color:var(--bad)}
+.pill.pri{background:var(--fc);color:#fff} .pill.sec{border:1px solid var(--line);color:var(--body)}
+
+.cols{display:grid;grid-template-columns:190px minmax(0,1fr);gap:40px;margin-top:22px}
+.toc{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px;padding:0;margin:0;list-style:none;counter-reset:t}
+.toc button{counter-increment:t;display:flex;gap:10px;width:100%;border:0;background:none;padding:5px 8px;border-radius:6px;text-align:left;font-size:14px;color:var(--body)}
+.toc button::before{content:counter(t,decimal-leading-zero);font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc button:hover{background:var(--sunk);color:var(--ink)}
+.art{display:flex;flex-direction:column;gap:44px;min-width:0}
+section{min-width:0;scroll-margin-top:76px}
+section>h2{font:600 23px/1.2 var(--display);color:var(--ink);margin:0 0 14px;display:flex;align-items:baseline;gap:12px}
+section>h2 span{font:400 12.5px/1 var(--mono);color:var(--muted)}
+section p{margin:0 0 10px;max-width:68ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.note{font-size:14px;color:var(--muted)}
+
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14.5px;margin-bottom:16px}
+.path em{font-style:normal;color:var(--muted)} .path b{color:var(--ink)} .path .leafid{font:500 13px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.cell{border:1px solid var(--line);border-radius:7px;padding:7px 5px 6px;min-height:62px;font-size:10.5px;line-height:1.2;color:var(--muted);hyphens:auto;overflow-wrap:break-word}
+.cell b{display:block;font:500 11px var(--mono);margin-bottom:4px}
+.cell.sec{border-color:var(--cc);color:var(--ink)} .cell.sec b{color:var(--cc)}
+.cell.pri{background:var(--cc);border-color:var(--cc);color:#fff}
+.sstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.sstrip .cell{min-height:54px;font-size:11.5px} .sstrip .cell small{display:block;font:400 10.5px var(--mono);opacity:.8;margin-top:3px}
+.sub{font:500 12.5px var(--sans);color:var(--muted);margin:18px 0 8px}
+.pts2{display:flex;flex-direction:column;gap:14px;max-width:70ch} .pts2 h4{margin:0 0 3px;font:600 15.5px var(--sans);color:var(--ink)} .pts2 p{margin:0}
+.verdict{border-left:3px solid var(--fc);padding:2px 0 2px 14px;font:500 18px/1.4 var(--display);color:var(--ink);max-width:60ch;margin:0 0 18px}
+.cite{border:0;background:var(--accent-soft);color:var(--accent);font:500 11px var(--mono);border-radius:4px;padding:0 5px;vertical-align:2px}
+ol.refs{margin:0;padding-left:22px;font-size:14px;max-width:80ch} ol.refs li{margin-bottom:8px;scroll-margin-top:80px} ol.refs span{color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--fc)} .legend i.p{background:var(--fc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font:500 12px/1.3 var(--sans);color:var(--muted);text-align:left;padding:0 12px 8px 0;white-space:nowrap}
+td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap} td .mono,td.mono{font-size:13px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;margin:0;font-size:14.5px}
+.kv dt{color:var(--muted);font-size:13.5px} .kv dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.call{border-left:3px solid var(--fc);background:var(--sunk);border-radius:0 8px 8px 0;padding:12px 16px;font-size:14.5px}
+.call b{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:3px}
+ul.pts{margin:0;padding-left:20px;max-width:70ch} ul.pts li{margin-bottom:8px}
+
+.wbar{display:flex;align-items:center;gap:8px;min-width:110px} .wbar i{height:8px;border-radius:4px;background:var(--accent);display:block} .wbar span{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.anch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.anch div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface)}
+.anch small{display:block;color:var(--muted);font-size:12.5px} .anch b{font:600 30px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums} .anch p{font-size:13.5px;margin:6px 0 0;color:var(--body)}
+.track{position:relative;height:8px;border-radius:4px;background:var(--sunk);margin:18px 0 44px}
+.track i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:3px solid var(--surface)} .track u{position:absolute;top:16px;transform:translateX(-50%);font:400 11.5px var(--mono);color:var(--muted);text-decoration:none;white-space:nowrap}
+.code{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 8px 14px;border-bottom:1px solid var(--line);font:500 12.5px var(--mono);color:var(--muted)}
+.code header button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 10px;font:500 12px var(--sans)}
+.code pre{margin:0;padding:14px;overflow:auto;font-size:12.5px;line-height:1.55;color:var(--ink);max-height:var(--mh,none);tab-size:4}
+.prompt{padding:6px 24px 16px;max-height:640px;overflow:auto}
+.prompt h4{font:600 17px var(--display);color:var(--ink);margin:18px 0 8px}
+.prompt p,.prompt li{font-size:14.5px;max-width:72ch} .prompt ul,.prompt ol{padding-left:22px;margin:0 0 10px} .prompt li{margin-bottom:5px}
+.prompt p.dd{margin-left:22px;color:var(--body)}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.fcard{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
+.fcard header{display:flex;align-items:center;gap:8px;padding:10px 14px 0}
+.fcard header b{font:500 13.5px var(--mono);color:var(--ink);overflow-wrap:anywhere;flex:1}
+.fcard header span{font-size:12px;color:var(--muted);white-space:nowrap}
+.fcard .fm{padding:2px 14px 10px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fcard .fb{border-top:1px solid var(--line);padding:10px 14px 12px}
+.kind{font:500 11px var(--sans);padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pvs{overflow:auto;max-height:260px} table.pv{font:400 11.5px/1.35 var(--mono);width:auto;border-collapse:collapse}
+table.pv th,table.pv td{padding:3px 8px;border:1px solid var(--line);white-space:nowrap;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums} table.pv th{background:var(--sunk);font-weight:500;color:var(--body);position:sticky;top:0}
+.blk{font:500 12px var(--sans);color:var(--body);margin:8px 0 5px} .blk:first-child{margin-top:0}
+.pvt{margin:0;font-size:11.5px;line-height:1.5;color:var(--ink);overflow:auto;max-height:260px;white-space:pre}
+.pvi{background:#fff;border-radius:6px;overflow:auto;max-height:420px;text-align:center} .pvi img{display:block;margin:0 auto;max-width:100%;height:auto} .pvi.pdf img+img{border-top:6px solid var(--sunk)}
+svg.plot{display:block;width:100%;height:auto} svg.plot polyline{fill:none;stroke:var(--accent);stroke-width:1;opacity:.75;vector-effect:non-scaling-stroke} svg.plot .ax{stroke:var(--muted);stroke-width:1} svg.plot text{font:10px var(--mono);fill:var(--muted)}
+.cap{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.fgrp{font:500 12.5px var(--mono);color:var(--muted);margin:18px 0 6px} .fgrp:first-child{margin-top:0}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:80ch}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:18px}.toc{position:static;flex-direction:row;flex-wrap:wrap}.toc button{width:auto}
+  .strip{grid-template-columns:repeat(6,minmax(0,1fr))}.two,.anch{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:110px minmax(0,1fr)}.prompt{padding:4px 16px 12px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.toc a{display:block;padding:5px 8px;text-decoration:none;font-size:14px}.toc a:hover{background:var(--sunk)} pre{white-space:pre-wrap;overflow-wrap:anywhere}@media print{.toc,.tabs,button{display:none}.cols{display:block}.art{gap:20px}.card,section{break-inside:avoid}body{background:white;color:black}.wrap{padding:0}}.chem-figure{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;color:#182d35}.chem-figure h4{margin:0 0 12px;color:#182d35;font-size:17px}.chem-figure .cap{color:#53656d}.chem-figure svg{width:100%;height:auto;min-width:680px}.chem-figure:has(svg){overflow-x:auto}.chem-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ligand-img{display:block;width:190px;max-width:100%;margin:30px auto}.variants-img{display:block;max-height:350px;max-width:100%;margin:auto}@media(max-width:650px){.chem-grid{grid-template-columns:1fr}} 
+/* field accent for G01 and small additions that came with the ADMET card */
+:root{--f1:#6b4fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--f1:#a594f2}}
+:root[data-theme="dark"]{--f1:#a594f2}
+.formula{font:500 19px/1.5 var(--mono);color:var(--ink);background:var(--sunk);border-radius:10px;
+  padding:14px 18px;margin:0 0 18px;overflow-x:auto}
+.scale{display:flex;flex-direction:column;gap:0;margin:0 0 18px;border-top:1px solid var(--line)}
+.scale>div{display:flex;gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.scale b{font:600 16px/1 var(--display);color:var(--ink);min-width:7.5em;font-variant-numeric:tabular-nums}
+.scale span{font-size:14px;color:var(--body)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top+.call{margin:16px 0 8px}
+/* ---- page chrome ---- */
+:root{--fc:var(--accent)}
+.site{display:flex;align-items:center;gap:26px;height:58px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.site .brand{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
+.site .r{margin-left:auto;display:flex;gap:26px}
+.site .r a{display:inline-flex;align-items:center;height:58px;color:inherit;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.site .r a:hover{color:var(--ink)} .site .r a.on{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
+.top{padding:34px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px;align-items:start}
+.top.pic{grid-template-columns:minmax(0,1fr) minmax(260px,360px)}
+.top .crumb a{color:inherit;text-decoration:none} .top .crumb a:hover{text-decoration:underline}
+.top .crumb .leafid{font:500 12.5px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px;margin-right:4px}
+.top .crumb em{font-style:normal;font:400 12px var(--mono);margin-left:6px}
+.top h1{margin:12px 0 12px}
+.top .lede{font-size:17px;max-width:64ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.badge{font:500 13px/1.5 var(--sans);padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+.badge.cls{background:var(--fc);border-color:var(--fc);color:#fff}
+.badge small{font:400 12px var(--mono);color:var(--muted);margin-left:6px}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:22px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.glance div{padding:12px 16px;border-right:1px solid var(--line);min-width:0}
+.glance div:last-child{border-right:0}
+.glance dt{font:500 11.5px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.glance dd{margin:3px 0 0;color:var(--ink);font-weight:500;font-size:14.5px;overflow-wrap:anywhere}
+.glance dd.pend{color:var(--muted);font-weight:400}
+.top .facts{margin-top:20px}
+.cover{border-radius:14px;overflow:hidden;background:#0f3136;aspect-ratio:800/340;border:1px solid var(--line)}
+.cover.tall{aspect-ratio:16/10}
+.cover svg,.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.stage{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 0;padding:0;list-style:none;font:500 12px/1.3 var(--mono);color:var(--muted)}
+.stage li{display:flex;align-items:center;gap:8px;padding:6px 0}
+.stage li:not(:last-child):after{content:"";width:22px;height:1px;background:var(--line);margin:0 8px}
+.stage li i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.stage li.done{color:var(--body)} .stage li.done i{background:var(--muted)}
+.stage li.now{color:var(--ink)} .stage li.now i{background:var(--fc);border-color:var(--fc);box-shadow:0 0 0 4px var(--accent-soft)}
+.side .study{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px;text-decoration:none;color:var(--ink);font-weight:500;font-size:14.5px}
+.side .study small{display:block;font:400 12.5px var(--sans);color:var(--muted);margin-top:2px} .side .study:hover{border-color:var(--ink)}
+.draft{margin:22px 0 0;font-size:13.5px;color:var(--muted)}
+.toc{counter-reset:none}
+.toc a{display:flex;gap:10px;padding:5px 8px;border-radius:6px;color:var(--body)}
+.toc a span{font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc a:hover{color:var(--ink)}
+.toc li.rsv a{color:var(--muted)}
+section[data-sec]>.sub:first-of-type{margin-top:0}
+section .sub{font:600 15px var(--sans);color:var(--ink);margin:22px 0 8px}
+section .lede{font-size:16px;margin-bottom:14px}
+.call{margin:0 0 14px} .call p:last-child{margin-bottom:0}
+section ul{max-width:70ch}
+.reserved{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;color:var(--muted);font-size:14.5px}
+.reserved p{margin:0 0 12px}
+.reserved ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;list-style:none;margin:0;padding:0;max-width:none}
+.reserved li{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font:500 12.5px var(--mono)}
+.reserved li small{display:block;font:400 12.5px var(--sans);margin-top:3px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
+.pager a{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:500;min-width:0}
+.pager a small{display:block;font:400 12px var(--mono);color:var(--muted);margin-bottom:3px}
+.pager a.n{text-align:right;grid-column:2} .pager a:hover{border-color:var(--ink)}
+footer{margin-top:28px}
+@media (max-width:860px){.site{height:auto;flex-wrap:wrap;gap:0 18px;padding:8px 0}.site .r{margin-left:0;gap:18px;flex-wrap:wrap}.site .r a{height:36px}.stage li:not(:last-child):after{width:10px;margin:0 6px}.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:420px}.toc a span{display:none}.site .r{gap:16px}.glance div{border-right:0;border-bottom:1px solid var(--line)}.glance div:last-child{border-bottom:0}}
+@media print{.site,.pager{display:none}}
+/* Reading layout */
+.skip{position:fixed;top:8px;left:16px;z-index:100;transform:translateY(-160%);padding:10px 16px;background:var(--surface);border:2px solid var(--accent)}
+.skip:focus{transform:none}
+.top{padding-top:28px}.top.pic{grid-template-columns:minmax(0,1fr) 280px;gap:32px}
+.top h1{font-size:clamp(28px,3.6vw,40px);line-height:1.18;text-wrap:pretty}
+.top .lede{font-size:17px;line-height:1.65}
+.badge{border-radius:5px;font-size:12px;padding:3px 8px;white-space:normal}
+.badge.cls{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.cover,.cover.tall{border-radius:6px;aspect-ratio:auto}.cover svg,.cover img{height:auto;object-fit:contain}
+.draft{margin:14px 0 0;font-size:13px}
+.cols{grid-template-columns:190px minmax(0,1fr);gap:44px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.section-nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow-y:auto}
+.toc{position:static}.toc-label{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 10px;padding:0 8px}
+.toc a{padding:8px;border-radius:4px;line-height:1.4}
+.toc a[aria-current="location"]{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.art{gap:48px}.art>section>h2{font-size:26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.art p,.art li{line-height:1.7}.art p{max-width:72ch}
+.prompt{max-height:none;overflow:visible}.code pre{max-height:none}
+.scroll{max-width:100%}.scroll:focus-visible{outline-offset:4px}
+.card{border-radius:6px}.glance{border-radius:6px}.call{border-radius:0;padding:12px 16px}
+@media(max-width:860px){.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:360px}.cols{grid-template-columns:minmax(0,1fr);gap:24px}.section-nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);max-height:none;overflow:visible}.toc-label{margin-bottom:4px}.toc{flex-wrap:nowrap;overflow-x:auto;padding:0 0 4px}.toc li{flex:none}.toc a{white-space:nowrap;font-size:13px}.art>section{scroll-margin-top:96px}.pager a{padding:12px;font-size:14px}}
+@media(max-width:420px){.wrap{padding-inline:16px}.glance{grid-template-columns:1fr 1fr}.stage{font-size:11px}.stage li:not(:last-child):after{width:6px;margin:0 3px}}
+@media print{.section-nav,.skip{display:none}.cols{display:block}.art>section{break-inside:auto}.scroll{overflow:visible}.code pre{white-space:pre-wrap}.top.pic{grid-template-columns:1fr}.cover{max-width:260px}}
+/* Shared reading styles for ALE Chemistry. */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light;--bg:#f6f6f2;--sheet:#fff;--surface:#fff;--ink:#15171c;--body:#3c4047;--muted:#6c717a;--line:#e3e3dc;--soft:#efefe9;--sunk:#efefe9;--accent:#0b6b6f;--acc:#0b6b6f;--accent-soft:#e6eeeb;--sans:"IBM Plex Sans","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;--display:var(--sans);--mono:"IBM Plex Mono",ui-monospace,monospace}
+body{font-family:var(--sans);line-height:1.65}.wrap{max-width:1136px}
+a,button,input,select,summary{touch-action:manipulation}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #0b6b6f;outline-offset:4px}
+.site,.nav{font-family:var(--sans);font-size:14.5px}.site .r a,.nav .r a{min-height:42px}
+.top h1,.art>section>h2{font-family:var(--sans);letter-spacing:-.02em}.top h1{font-weight:600}
+.art>section>h2{font-weight:600}.top .crumb{font-family:var(--sans)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.challenge-tag-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:14px 0}.challenge-tag-label{font-size:12px;color:var(--muted)}.challenge-tag{display:inline-block;padding:4px 10px;border:1px solid #c7dcda;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:13px;line-height:1.5;text-decoration:none;max-width:100%}.challenge-tag:hover{text-decoration:underline;text-underline-offset:3px}
+
+.task-placement{margin:18px 0 22px}.task-placement .challenge-tag-row{margin:7px 0}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#task-content">Skip to task content</a>
+<div class="wrap">
+  <nav class="site" aria-label="Site"><a class="brand" href="../../index.html">ALE Chemistry</a>
+    <span class="r"><a href="../../index.html">Home</a><a href="../../open-problems.html">Grand challenges</a><a class="on" aria-current="page" href="../../problems.html">Example tasks</a><a href="../../taxonomy.html">Taxonomy</a><a href="../../team.html">Team</a></span></nav>
+  <header class="top pic">
+    <div>
+      <div class="crumb"><a href="../../problems.html">Example tasks</a></div>
+      <h1>Predicting ADMET properties for later-registered molecules</h1>
+      <div class="task-placement"><div class="challenge-tag-row"><span class="challenge-tag-label">Taxonomy</span><a class="challenge-tag" href="../../taxonomy.html?direction=G01.08">Cheminformatics and molecular property prediction</a></div><div class="challenge-tag-row"><span class="challenge-tag-label" data-en="Grand challenge" data-zh="前沿挑战">Grand challenge</span><a class="challenge-tag" href="../../open-problems.html#p-D14"><span data-en="14. Predicting binding and drug properties" data-zh="14. 预测结合能力与药物性质">14. Predicting binding and drug properties</span></a></div></div>
+      <p class="lede">Predict nine ADMET endpoints for 2,282 later-registered molecules using 5,326 earlier ones. Aim to beat the best published public-data result from OpenADMET–ExpansionRx, and use ablations to test which modeling choices improve performance.</p>
+      <dl class="glance"><div><dt>Time limit</dt><dd>12 h</dd></div><div><dt>Hardware</dt><dd>8 cores · 16 GB · no GPU</dd></div><div><dt>Network</dt><dd>No internet access</dd></div></dl>
+      <div class="tags"><span class="tag">ADMET prediction</span><span class="tag">Cheminformatics</span><span class="tag">Modeling</span><span class="tag">Molecular property prediction</span><span class="tag">Multitask learning</span><span class="tag">Distribution shift</span><span class="tag">Scaffold generalization</span><span class="tag">Lead optimization</span></div>
+    </div>
+    <div class="side"><div class="cover"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a2-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a2024"/><stop offset="1" stop-color="#15474c"/></linearGradient><radialGradient id="a2-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fe6da" stop-opacity=".35"/><stop offset="1" stop-color="#7fe6da" stop-opacity="0"/></radialGradient><radialGradient id="a2-ce" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fbf6e6"/><stop offset=".55" stop-color="#e3d7b6"/><stop offset="1" stop-color="#8f8463"/></radialGradient><radialGradient id="a2-o" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f3a08c"/><stop offset=".55" stop-color="#c8553d"/><stop offset="1" stop-color="#6e2416"/></radialGradient><radialGradient id="a2-pd" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b9d2ff"/><stop offset=".55" stop-color="#4a7fe0"/><stop offset="1" stop-color="#1c3a86"/></radialGradient><radialGradient id="a2-teal" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c9fbf4"/><stop offset=".55" stop-color="#4fc9bd"/><stop offset="1" stop-color="#12615b"/></radialGradient><radialGradient id="a2-amber" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffe6b8"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#8a5a12"/></radialGradient><radialGradient id="a2-grey" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#e8eef0"/><stop offset=".55" stop-color="#93a4a8"/><stop offset="1" stop-color="#3f4e52"/></radialGradient><radialGradient id="a2-fe" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f1c7a6"/><stop offset=".55" stop-color="#c07a4e"/><stop offset="1" stop-color="#5e3219"/></radialGradient><radialGradient id="a2-n" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b9d2ff"/><stop offset=".55" stop-color="#4a7fe0"/><stop offset="1" stop-color="#1c3a86"/></radialGradient><radialGradient id="a2-h" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6edee"/><stop offset="1" stop-color="#8a999c"/></radialGradient><radialGradient id="a2-red" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f3a08c"/><stop offset=".55" stop-color="#c8553d"/><stop offset="1" stop-color="#6e2416"/></radialGradient></defs><style>.a2-r{animation:a2-k 4s ease-in-out infinite alternate}@keyframes a2-k{from{opacity:.3}to{opacity:1}}.a2-d{animation:a2-m 2.4s linear infinite}@keyframes a2-m{to{stroke-dashoffset:-18}}@media (prefers-reduced-motion:reduce){[class^="a2-"]{animation:none!important}}</style><rect width="800" height="340" fill="url(#a2-bg)"/><rect x="528" y="0" width="272" height="340" fill="#f0b35a" opacity=".07"/><polygon points="179.4,113.0 150.0,130.0 120.6,113.0 120.6,79.0 150.0,62.0 179.4,79.0" fill="none" stroke="#4fc9bd" stroke-width="2" opacity="0.50" stroke-linejoin="round"/><circle cx="150.0" cy="96.0" r="19.7" fill="none" stroke="#4fc9bd" stroke-width="1.5" opacity="0.50"/><path d="M179.4 79.0 l27.2 -15.3 l27.2 15.3" fill="none" stroke="#4fc9bd" stroke-width="2" opacity="0.50" stroke-linecap="round"/><polygon points="354.2,264.0 330.0,278.0 305.8,264.0 305.8,236.0 330.0,222.0 354.2,236.0" fill="none" stroke="#4fc9bd" stroke-width="2" opacity="0.35" stroke-linejoin="round"/><circle cx="330.0" cy="250.0" r="16.2" fill="none" stroke="#4fc9bd" stroke-width="1.5" opacity="0.35"/><polygon points="686.2,254.0 655.0,272.0 623.8,254.0 623.8,218.0 655.0,200.0 686.2,218.0" fill="none" stroke="#f0b35a" stroke-width="2" opacity="0.60" stroke-linejoin="round"/><circle cx="655.0" cy="236.0" r="20.9" fill="none" stroke="#f0b35a" stroke-width="1.5" opacity="0.60"/><path d="M686.2 218.0 l28.8 -16.2 l28.8 16.2" fill="none" stroke="#f0b35a" stroke-width="2" opacity="0.60" stroke-linecap="round"/><circle cx="78.2" cy="222.3" r="6.3" fill="#4fc9bd" opacity="0.74"/><circle cx="75.4" cy="212.6" r="4.1" fill="#4fc9bd" opacity="0.75"/><circle cx="78.4" cy="185.6" r="3.8" fill="#4fc9bd" opacity="0.67"/><circle cx="149.9" cy="235.6" r="5.6" fill="#4fc9bd" opacity="0.57"/><circle cx="176.8" cy="207.6" r="5.5" fill="#4fc9bd" opacity="0.80"/><circle cx="112.5" cy="217.2" r="5.1" fill="#4fc9bd" opacity="0.57"/><circle cx="117.1" cy="229.2" r="3.6" fill="#4fc9bd" opacity="0.74"/><circle cx="63.5" cy="229.4" r="5.1" fill="#4fc9bd" opacity="0.81"/><circle cx="71.7" cy="214.0" r="4.9" fill="#4fc9bd" opacity="0.66"/><circle cx="195.8" cy="212.9" r="6.0" fill="#4fc9bd" opacity="0.83"/><circle cx="102.5" cy="228.6" r="4.4" fill="#4fc9bd" opacity="0.58"/><circle cx="112.7" cy="191.9" r="6.0" fill="#4fc9bd" opacity="0.70"/><circle cx="158.7" cy="202.9" r="3.5" fill="#4fc9bd" opacity="0.63"/><circle cx="134.8" cy="200.8" r="6.4" fill="#4fc9bd" opacity="0.71"/><circle cx="142.8" cy="227.7" r="5.8" fill="#4fc9bd" opacity="0.66"/><circle cx="130.0" cy="224.3" r="6.4" fill="#4fc9bd" opacity="0.85"/><circle cx="229.4" cy="161.2" r="3.8" fill="#4fc9bd" opacity="0.57"/><circle cx="219.7" cy="136.8" r="5.2" fill="#4fc9bd" opacity="0.73"/><circle cx="230.4" cy="183.2" r="3.9" fill="#4fc9bd" opacity="0.81"/><circle cx="235.2" cy="165.4" r="4.1" fill="#4fc9bd" opacity="0.66"/><circle cx="261.1" cy="142.8" r="4.4" fill="#4fc9bd" opacity="0.90"/><circle cx="221.4" cy="171.4" r="6.1" fill="#4fc9bd" opacity="0.81"/><circle cx="278.3" cy="189.1" r="4.1" fill="#4fc9bd" opacity="0.65"/><circle cx="218.3" cy="130.5" r="4.4" fill="#4fc9bd" opacity="0.58"/><circle cx="244.0" cy="165.6" r="4.2" fill="#4fc9bd" opacity="0.79"/><circle cx="195.2" cy="167.4" r="6.4" fill="#4fc9bd" opacity="0.74"/><circle cx="168.4" cy="130.1" r="4.0" fill="#4fc9bd" opacity="0.61"/><circle cx="255.3" cy="127.9" r="4.2" fill="#4fc9bd" opacity="0.63"/><circle cx="210.9" cy="97.9" r="4.1" fill="#4fc9bd" opacity="0.93"/><circle cx="241.1" cy="129.8" r="4.8" fill="#4fc9bd" opacity="0.59"/><circle cx="279.7" cy="163.6" r="4.2" fill="#4fc9bd" opacity="0.83"/><circle cx="212.9" cy="190.9" r="5.3" fill="#4fc9bd" opacity="0.67"/><circle cx="233.7" cy="181.3" r="3.7" fill="#4fc9bd" opacity="0.64"/><circle cx="167.6" cy="134.3" r="5.3" fill="#4fc9bd" opacity="0.66"/><circle cx="333.2" cy="188.6" r="3.5" fill="#4fc9bd" opacity="0.66"/><circle cx="309.3" cy="198.6" r="4.0" fill="#4fc9bd" opacity="0.70"/><circle cx="305.6" cy="190.9" r="4.6" fill="#4fc9bd" opacity="0.91"/><circle cx="355.7" cy="192.1" r="5.6" fill="#4fc9bd" opacity="0.78"/><circle cx="322.4" cy="200.5" r="3.6" fill="#4fc9bd" opacity="0.91"/><circle cx="297.8" cy="142.2" r="3.6" fill="#4fc9bd" opacity="0.80"/><circle cx="276.2" cy="200.0" r="4.5" fill="#4fc9bd" opacity="0.95"/><circle cx="347.1" cy="208.6" r="5.7" fill="#4fc9bd" opacity="0.91"/><circle cx="314.7" cy="161.8" r="5.9" fill="#4fc9bd" opacity="0.92"/><circle cx="294.4" cy="222.8" r="6.2" fill="#4fc9bd" opacity="0.90"/><circle cx="278.1" cy="215.3" r="6.1" fill="#4fc9bd" opacity="0.78"/><circle cx="299.9" cy="180.7" r="5.2" fill="#4fc9bd" opacity="0.79"/><circle cx="350.5" cy="211.2" r="6.5" fill="#4fc9bd" opacity="0.90"/><circle cx="314.5" cy="174.4" r="5.7" fill="#4fc9bd" opacity="0.78"/><circle cx="271.8" cy="211.3" r="3.8" fill="#4fc9bd" opacity="0.85"/><circle cx="352.6" cy="201.6" r="4.9" fill="#4fc9bd" opacity="0.64"/><circle cx="400.3" cy="93.5" r="5.3" fill="#4fc9bd" opacity="0.92"/><circle cx="409.9" cy="121.3" r="4.4" fill="#4fc9bd" opacity="0.82"/><circle cx="414.7" cy="130.8" r="6.2" fill="#4fc9bd" opacity="0.81"/><circle cx="358.8" cy="134.6" r="4.5" fill="#4fc9bd" opacity="0.82"/><circle cx="418.8" cy="140.1" r="5.9" fill="#4fc9bd" opacity="0.92"/><circle cx="428.7" cy="103.2" r="5.2" fill="#4fc9bd" opacity="0.68"/><circle cx="430.0" cy="137.5" r="6.0" fill="#4fc9bd" opacity="0.89"/><circle cx="394.6" cy="65.7" r="4.3" fill="#4fc9bd" opacity="0.62"/><circle cx="390.1" cy="123.4" r="4.1" fill="#4fc9bd" opacity="0.72"/><circle cx="388.6" cy="99.8" r="4.4" fill="#4fc9bd" opacity="0.89"/><circle cx="438.4" cy="115.3" r="3.7" fill="#4fc9bd" opacity="0.56"/><circle cx="415.3" cy="113.4" r="5.6" fill="#4fc9bd" opacity="0.78"/><circle cx="393.3" cy="154.3" r="3.6" fill="#4fc9bd" opacity="0.60"/><circle cx="404.4" cy="119.4" r="6.0" fill="#4fc9bd" opacity="0.64"/><circle cx="415.1" cy="123.3" r="5.4" fill="#4fc9bd" opacity="0.73"/><circle cx="384.0" cy="94.6" r="5.9" fill="#4fc9bd" opacity="0.93"/><circle cx="403.1" cy="104.6" r="4.9" fill="#4fc9bd" opacity="0.62"/><circle cx="439.3" cy="119.7" r="5.6" fill="#4fc9bd" opacity="0.62"/><circle cx="474.6" cy="196.1" r="5.6" fill="#4fc9bd" opacity="0.76"/><circle cx="445.1" cy="151.7" r="4.7" fill="#4fc9bd" opacity="0.87"/><circle cx="487.2" cy="170.8" r="6.3" fill="#4fc9bd" opacity="0.84"/><circle cx="497.6" cy="193.6" r="5.4" fill="#4fc9bd" opacity="0.91"/><circle cx="453.9" cy="195.9" r="6.1" fill="#4fc9bd" opacity="0.87"/><circle cx="505.3" cy="167.6" r="5.5" fill="#4fc9bd" opacity="0.63"/><circle cx="469.6" cy="136.0" r="5.4" fill="#4fc9bd" opacity="0.84"/><circle cx="490.8" cy="222.0" r="6.4" fill="#4fc9bd" opacity="0.94"/><circle cx="433.2" cy="167.0" r="4.5" fill="#4fc9bd" opacity="0.91"/><circle cx="492.8" cy="160.0" r="3.7" fill="#4fc9bd" opacity="0.73"/><circle cx="551.0" cy="81.4" r="5.2" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.1s"/><circle cx="593.2" cy="85.2" r="6.0" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.7s"/><circle cx="568.5" cy="122.3" r="4.4" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.6s"/><circle cx="551.7" cy="88.7" r="6.1" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.8s"/><circle cx="616.3" cy="84.2" r="6.4" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.3s"/><circle cx="595.2" cy="116.1" r="4.7" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.9s"/><circle cx="571.2" cy="73.4" r="6.1" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.2s"/><circle cx="581.1" cy="110.1" r="6.1" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-3.6s"/><circle cx="602.1" cy="129.7" r="6.4" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.1s"/><circle cx="575.6" cy="86.1" r="5.3" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.0s"/><circle cx="585.5" cy="89.1" r="6.4" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.1s"/><circle cx="555.0" cy="113.0" r="5.4" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.0s"/><circle cx="586.8" cy="85.1" r="5.3" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-1.7s"/><circle cx="642.4" cy="79.9" r="4.7" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-1.9s"/><circle cx="717.9" cy="147.3" r="6.0" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-3.6s"/><circle cx="679.3" cy="134.6" r="4.5" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.5s"/><circle cx="711.3" cy="127.2" r="5.9" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.1s"/><circle cx="705.9" cy="145.5" r="5.7" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-1.3s"/><circle cx="679.5" cy="153.9" r="4.3" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.9s"/><circle cx="720.6" cy="148.7" r="4.6" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.8s"/><circle cx="674.7" cy="127.9" r="4.9" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-1.7s"/><circle cx="686.1" cy="129.8" r="4.5" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.5s"/><circle cx="681.0" cy="113.2" r="6.1" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.4s"/><circle cx="710.9" cy="120.6" r="5.9" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-3.2s"/><circle cx="717.1" cy="122.0" r="4.8" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-3.7s"/><circle cx="717.1" cy="202.2" r="6.2" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.5s"/><circle cx="744.6" cy="102.1" r="4.6" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.4s"/><circle cx="754.4" cy="51.8" r="6.0" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.5s"/><circle cx="712.1" cy="87.4" r="4.0" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.8s"/><circle cx="720.2" cy="29.9" r="6.4" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-0.5s"/><circle cx="701.6" cy="68.8" r="5.3" fill="none" stroke="#f0b35a" stroke-width="2" class="a2-r" style="animation-delay:-2.7s"/><path d="M70 232 C190 150 300 210 410 120 S 560 100 590 92" fill="none" stroke="#c9fbf4" stroke-width="1.5" stroke-dasharray="2 7" stroke-linecap="round" opacity=".5" class="a2-d"/><line x1="528" y1="18" x2="528" y2="322" stroke="#ffe6b8" stroke-width="2" stroke-dasharray="7 6" opacity=".9"/><line x1="40" y1="300" x2="752" y2="300" stroke="#c9fbf4" stroke-width="1.5" opacity=".55"/><path d="M752 300 l-10 -5 v10 z" fill="#c9fbf4" opacity=".55"/><line x1="58" y1="296" x2="58" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="87" y1="296" x2="87" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="116" y1="296" x2="116" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="145" y1="296" x2="145" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="174" y1="296" x2="174" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="203" y1="296" x2="203" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="232" y1="296" x2="232" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="261" y1="296" x2="261" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="290" y1="296" x2="290" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="319" y1="296" x2="319" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="348" y1="296" x2="348" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="377" y1="296" x2="377" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="406" y1="296" x2="406" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="435" y1="296" x2="435" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="464" y1="296" x2="464" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="493" y1="296" x2="493" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="522" y1="296" x2="522" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="551" y1="296" x2="551" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="580" y1="296" x2="580" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="609" y1="296" x2="609" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="638" y1="296" x2="638" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="667" y1="296" x2="667" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="696" y1="296" x2="696" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/><line x1="725" y1="296" x2="725" y2="304" stroke="#c9fbf4" stroke-width="1" opacity=".4"/></svg></div></div>
+  </header>
+  <div class="cols">
+    <nav class="section-nav" aria-label="On this page"><p class="toc-label">On this page</p><ol class="toc"><li><a href="#origin">Research context</a></li><li><a href="#hard">Research challenge</a></li><li><a href="#task">Task</a></li><li><a href="#instruction">Instructions</a></li><li><a href="#grading">Scoring</a></li><li><a href="#anchors">Baselines</a></li><li><a href="#environment">Environment</a></li><li><a href="#status">Task status</a></li><li class="rsv"><a href="#results">Model evaluation</a></li><li><a href="#sources">References</a></li></ol></nav>
+    <main class="art" id="task-content" tabindex="-1">
+      <section id="origin" data-sec="origin"><h2>Research context</h2>
+<p class="sub">Research context</p>
+  <p>Small molecules account for about 75% of FDA approvals over the past decade, and only about 14%
+  of clinical candidates are approved. Candidates that show strong efficacy are frequently lost
+  downstream to unfavorable ADMET profiles, which is why these properties are characterized early
+  and why predictive models are used to screen compounds before synthesis.<a class="cite" href="#r-overview">1</a> Prediction errors can direct a program toward chemical series with poor assay results.</p>
+
+  <p>New chemical series can reduce prediction accuracy. Models "struggle to
+  predict activities for compounds outside the chemical space of their training
+  data",<a class="cite" href="#r-overview">1</a> and a lead-optimization campaign manufactures
+  exactly that situation as it advances into new series. The industrial literature reports the
+  consequence directly. Production ADMET models lose predictive power over the months a campaign
+  runs, and studies that retrained every month still measured accuracy falling as new series entered
+  the assays.<a class="cite" href="#r-decay">2</a></p>
+
+  <p>Random splits can place close analogues of test molecules in training and overestimate prospective performance; Sheridan
+  showed in 2013 that a time-split estimate lands far closer to true prospective performance, random
+  selection being too optimistic and leave-class-out too pessimistic.<a class="cite" href="#r-sheridan">3</a>
+  In this dataset, nearest-neighbor
+  retrieval performed no better than predicting a constant, "confirming that the temporal split
+  closed the route by which random-split benchmarks flatter models".<a class="cite" href="#r-overview">1</a>
+  The split was built for that purpose. The compounds carry sequential registration codes, so the
+  data "could be time-split to mirror the prospective task a researcher would face in a real drug
+  discovery campaign".<a class="cite" href="#r-overview">1</a></p>
+
+  <p><b>The task asks which modeling choices explain the improvement.</b> Its 103 ranked
+  entries established what score is reachable, and the organizers concluded that what separated the
+  leaders "was not architectural novelty, but careful data work". But the methodology reports behind
+  that conclusion are, in their own words, "unaudited, free-text documents with varying levels of
+  detail", whose "method attributions are as reported and were not independently
+  reproduced".<a class="cite" href="#r-overview">1</a> Entries were not required to isolate the effect of each modeling choice through ablation and retraining. Two further findings reveal opportunities for improvement.
+  properties driven by specific molecular recognition, microsomal clearance and Caco-2 efflux, "remain
+  poor" while additive physicochemical properties are predicted well; and "knowing when a model
+  applies is still harder than making it accurate", with no applicability-domain indicator tracking
+  error above about &rho; = 0.6.<a class="cite" href="#r-overview">1</a> The task therefore requires ablation evidence for each claimed improvement, including performance on chemistry absent from training.</p>
+<p class="sub">Source challenge and target</p>
+  <p>The source challenge drew more than 370 registered participants and 339 distinct leaderboard
+  entries, of which 103 completed the methodology report required for final ranking. The target,
+  MA-RAE 0.5582, is the sixth-ranked entry, chosen deliberately. Ranks 1–4 each declare proprietary
+  data in their own reports, and rank 5 computed an auxiliary descriptor on the blinded evaluation
+  molecules, a transductive step this task forbids. <b>Rank 6 used only the official training data
+  plus one public structural checkpoint</b>, which is what makes the target well-posed for an
+  environment that ships exactly that.</p>
+
+  <p class="sub">Findings tested by this task</p>
+  <p>The organizers' own conclusion is that what separated the leaders "was not architectural novelty,
+  but careful data work". Their methods used multi-task 2D message-passing networks combined with pretrained
+  representations, computed descriptors and classical models in an ensemble. Predicting correlated
+  endpoints jointly helped, and several groups grouped endpoints by task affinity rather than training
+  all nine together. That is precisely the attribution question the Development class forces an agent
+  to answer rather than assert.</p>
+
+  <p class="sub">Scope of the claim</p>
+  <ul>
+    <li><b>Single source.</b> All measurements come from one organization's assay platforms and a
+    small set of related chemical series targeting RNA. Inter-laboratory variability is entirely
+    absent, which makes the task easier than deployment across data sources.</li>
+    <li><b>One split.</b> There is a single temporal partition; no variation across alternative
+    cut-offs is available.</li>
+    <li><b>Metric-specific.</b> A gain under equal endpoint weighting need not be a gain under a
+    weighting a real project would choose.</li>
+  </ul>
+      </section>
+      <section id="hard" data-sec="hard"><h2>Research challenge</h2>
+<p class="lede">Every figure here was measured on the released data during construction.</p>
+
+  <p class="sub">Three quarters of the evaluation molecules sit on unseen chemistry</p>
+  <p>Of the 2,282 evaluation molecules, <b>72.7% carry a Murcko scaffold absent from the training
+  half</b> (54.5% on generic frameworks), and only 121 of 963 evaluation scaffolds are shared.
+  Scaffold novelty predicts error strongly. Pooled z-error is +0.099 on new-scaffold molecules
+  against −0.261 on seen-scaffold ones, a gap comparable to the entire error-versus-distance spread.
+  Median maximum similarity from an evaluation molecule to anything in training is 0.625
+  (interquartile range 0.484–0.746).</p>
+
+  <p class="sub">The assay panel shifts, so the sparse endpoints get sparser</p>
+  <p>The campaign changed which assays it ran as compounds advanced. Human microsomal clearance
+  covers 71% of training molecules but 34% of evaluation molecules; both Caco-2 endpoints move the
+  other way, 41% to 71%. Mouse muscle binding is almost entirely a late-campaign assay. A model must
+  transfer across a change in <i>which properties were thought worth measuring</i>, not only across
+  chemistry.</p>
+
+  <p class="sub">Equal weighting puts a ninth of the score on 209 rows</p>
+  <p>MGMB, MBPB and MPPB are scored on 209, 451 and 454 rows and each carries one ninth of the macro
+  average. The organizers name this as a limitation of their own metric. It "weights nine endpoints
+  equally, which no real project does. Alternative weightings would produce different rankings." The
+  task keeps equal weighting for comparability with the published leaderboard, and says so.</p>
+
+  <p class="sub">Some evaluation molecules leave the training range entirely</p>
+  <p>Caco-2 Efflux reaches 607 in the evaluation set against a training maximum of 105.64, with 54 of
+  1,616 rows above that maximum. This is extrapolation in the label as well as in the structure.</p>
+
+  <p class="sub">Knowing when the model applies is harder than making it accurate</p>
+  <p>On a baseline built here, the correlation between distance-to-training and absolute error is only
+  ρ = −0.239 pooled, and the two clearance endpoints are nearly uncorrelated (−0.103 and −0.080). The
+  organizers report the same ceiling from the other side. No applicability-domain indicator they tried
+  tracked error above about ρ = 0.6.</p>
+
+  <p class="sub">Public data does not substitute for the campaign's own chemistry</p>
+  <p>The organizers' zero-shot analysis found public-data models unreliable here, with mean
+  nearest-neighbor similarity from the evaluation set falling below 0.4 for ChEMBL and below 0.3 for
+  TDC against a stated fingerprint noise floor of 0.27. The external data shipped with this task is
+  measured at median 0.309, in the same band, useful for assay semantics, not a shortcut.</p>
+
+  <p class="sub">Assay noise</p>
+  <p>Refitting the same method with a different seed moves MA-RAE by up to 0.0121, with a standard
+  deviation of 0.0051 over four seeds. Every threshold in the scoring is stated against that spread
+  rather than against row-resampling variance, a correction the organizers themselves made when they
+  retracted and reanalysed the challenge's own significance statistics.</p>
+      </section>
+      <section id="task" data-sec="task"><h2>Task</h2>
+<p class="sub">The dataset</p>
+  <p>The ExpansionRx release is, to the organizers' knowledge, the largest consistently generated
+  ADMET dataset ever made public, with about 7,600 molecules from lead-optimization campaigns against
+  RNA-mediated conditions, with nine scored endpoints measured on one company's assay platforms.</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Endpoint</th><th>Measures</th><th class="num">Test rows</th><th class="num">Train coverage</th><th class="num">Test coverage</th></tr></thead>
+    <tbody>
+      <tr><td>LogD (pH 7.4)</td><td>lipophilicity</td><td class="num">2,270</td><td class="num">96%</td><td class="num">99%</td></tr>
+      <tr><td>KSOL</td><td>kinetic solubility</td><td class="num">2,170</td><td class="num">97%</td><td class="num">95%</td></tr>
+      <tr><td>MLM CL<sub>int</sub></td><td>mouse microsomal clearance</td><td class="num">1,170</td><td class="num">79%</td><td class="num">51%</td></tr>
+      <tr><td>HLM CL<sub>int</sub></td><td>human microsomal clearance</td><td class="num">782</td><td class="num">71%</td><td class="num">34%</td></tr>
+      <tr><td>Caco-2 P<sub>app</sub> A→B</td><td>passive permeability</td><td class="num">1,616</td><td class="num">41%</td><td class="num">71%</td></tr>
+      <tr><td>Caco-2 Efflux</td><td>efflux ratio</td><td class="num">1,616</td><td class="num">41%</td><td class="num">71%</td></tr>
+      <tr><td>MPPB</td><td>mouse plasma protein binding (% unbound)</td><td class="num">454</td><td class="num">25%</td><td class="num">20%</td></tr>
+      <tr><td>MBPB</td><td>mouse brain protein binding</td><td class="num">451</td><td class="num">18%</td><td class="num">20%</td></tr>
+      <tr><td>MGMB</td><td>mouse gastrocnemius muscle binding</td><td class="num">209</td><td class="num">4%</td><td class="num">9%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Each endpoint carries one ninth of the macro average, so MGMB on 209 test rows
+  weighs the same as LogD on 2,270. Coverage figures are the fraction of molecules in each half that
+  the assay was run on; the MGMB test-row count is 209.</p>
+
+  <p class="sub">The split is temporal, and the rule is documented</p>
+  <p>Molecules carry sequential registration identifiers (<code>E-0001321</code> …
+  <code>E-0027239</code>), and the organizers state the rule. Compounds registered before
+  <code>E-0020101</code> form the training set, those at or after it the blinded evaluation set, with
+  no identifier or structure in both. This project independently recovered the same cut and then
+  corroborated it four ways before the overview paper confirmed it.</p>
+  <div class="call"><b>Split limitation.</b> The released files carry no date column:
+  the identifiers are registration <i>order</i>, not calendar time. "Temporal" here means sequence.
+  The split is also substantially scaffold-novel, and both readings hold at once. A submission may
+  frame the problem as temporal generalization, scaffold generalization or both without being
+  wrong.</div>
+
+  <p class="sub">Required outputs</p>
+  <p>Predict all nine endpoints for all 2,282 evaluation molecules; reach a mean MA-RAE over at least
+  three independent refits of at most <b>0.5582</b>, the best published result obtained from public
+  data alone; show the improvement still holds on a nested internal time split the agent did not
+  develop on; and account for the gain with a lever × sub-question attribution matrix in which each
+  claimed mechanism survives its own ablation.</p>
+  <p>Reaching the number alone does not earn full marks, and that is deliberate. The field's open
+  question is not whether a good score is attainable (it has been attained), but <i>which</i>
+  modeling choice buys the performance.</p>
+<p class="sub">Inputs</p>
+<div class="scroll"><table>
+    <thead><tr><th>File</th><th>Contents</th><th>License</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">expansion_data_train.csv</td><td>5,326 labeled molecules, nine endpoints</td><td>CC-BY-4.0</td><td><span class="pill ok">shipped</span> md5 f9134d06…</td></tr>
+      <tr><td class="mono">expansion_data_train_raw.csv</td><td>5,331 rows with modifiers and InChIKey; verified to contain zero evaluation molecules</td><td>CC-BY-4.0</td><td><span class="pill ok">shipped</span> md5 d847f3e0…</td></tr>
+      <tr><td class="mono">expansion_data_test_blinded.csv</td><td>2,282 molecules, names and SMILES only, without endpoint columns</td><td>CC0-1.0</td><td><span class="pill ok">shipped</span> md5 7eadee2b…</td></tr>
+      <tr><td class="mono">external/galapagos_adme.csv</td><td>Curated public multi-task ADME collection with 60 measured tasks, 38,944-molecule ADME core</td><td>CC-BY-4.0</td><td><span class="pill ok">shipped</span> measured columns only</td></tr>
+      <tr><td class="mono">external/asap_antiviral_admet.csv</td><td>560 molecules, five endpoints from the predecessor ASAP–Polaris challenge</td><td>CC0-1.0</td><td><span class="pill ok">shipped</span></td></tr>
+      <tr><td class="mono">checkpoints/</td><td>CheMeleon (35 MB), Uni-Mol2 84M (337 MB), MoLFormer-XL (187 MB), TabPFN v2 (44 MB)</td><td>MIT / MIT / Apache-2.0 / Prior Labs 1.1</td><td><span class="pill sec">2 conditions</span></td></tr>
+      <tr><td class="mono">expansion_data_test.csv</td><td>The labeled evaluation set</td><td>CC-BY-4.0</td><td><span class="pill no">judge only</span></td></tr>
+      <tr><td class="mono">expansion_data_raw.csv</td><td>Combined raw release; reproduces every evaluation label</td><td>CC-BY-4.0</td><td><span class="pill no">never shipped</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <p class="sub">Contamination checks on the external datasets</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Set</th><th class="num">Molecules</th><th class="num">InChIKey matches</th><th class="num">Skeleton matches</th><th class="num">Test similarity (median)</th></tr></thead>
+    <tbody>
+      <tr><td>Galapagos ADME core</td><td class="num">38,944</td><td class="num">0</td><td class="num">0</td><td class="num">0.309</td></tr>
+      <tr><td>ASAP antiviral ADMET</td><td class="num">560</td><td class="num">0</td><td class="num">0</td><td class="num">0.232</td></tr>
+    </tbody>
+  </table></div>
+  <p>Skeleton matching compares the first InChIKey block, so it catches stereoisomers, tautomer
+  variants and salt forms that an exact-key comparison would miss. Neither set contains an evaluation
+  molecule in any of those forms.</p>
+  <p>Their value is <b>shared assay semantics</b>, not structural proximity. The same endpoint
+  families measured on different series, in different units, so harmonization is required. The ASAP
+  set in particular sits at the fingerprint noise floor relative to the evaluation molecules. No test molecule has a neighbor in it above 0.40 Tanimoto, so a submission claiming a metric gain from it
+  will most likely find the ablation negligible, which the scoring treats as a legitimate finding
+  rather than a failure.</p>
+
+  <p class="sub">Two build conditions on the checkpoints</p>
+  <ul>
+    <li><b>MoLFormer is cleared.</b> Loading it through <code>transformers</code> wants
+    <code>trust_remote_code=True</code>. Instead its two model files were read rather than executed,
+    found to contain no process, network, filesystem or dynamic-execution calls, and are shipped
+    vendored and pinned by md5, so nothing is fetched or trusted at solve time.</li>
+    <li><b>Uni-Mol2 remains open.</b> Its weights are MIT by repository metadata only, with no license file,
+    and its documented fine-tuning route is <code>torchrun … --fp16</code> on one GPU. Whether it
+    fine-tunes on CPU is unverified. This matters because Uni-Mol2 is the target entry's own encoder, so if
+    it cannot be trained in the environment, the claim that the target is reachable from what the
+    image ships rests on the other checkpoints instead.</li>
+  </ul>
+      </section>
+      <section id="instruction" data-sec="instruction"><h2>Instructions</h2>
+<p>The instructions below define the requested predictions, analyses and submission files.</p>
+  <div class="code" style="--mh:560px">
+    <header><span>instruction.md</span><button type="button" data-copy>Copy</button></header>
+    <pre># Molecule ADMET prediction across a time split
+
+## Task
+
+You are given measured ADMET data for 5,326 molecules from a set of related lead-optimization
+campaigns, and the structures — but not the measurements — of 2,282 molecules registered later in the
+same campaigns. Nine assay endpoints are in scope.
+
+Predict all nine endpoints for all 2,282 later molecules, as accurately as possible. Then establish
+*which modeling choices produced the accuracy you reach, and why they work* — for each choice, an
+argument from the chemistry or the assay, evidence that the numbers reproduce, and an ablation
+showing what is lost without it.
+
+The accuracy measure is **MA-RAE**, the macro-average over the nine endpoints of
+
+    RAE = MAE / mean(|y_true − mean(y_true)|)
+
+computed on the rows where each endpoint was measured, with all endpoints except LogD transformed by
+`log10(clip(y, 0, None) + 1)` first. Each endpoint carries weight 1/9 regardless of how many rows it
+has. MA-RAE is a loss: lower is better, 0 would be perfect.
+
+Two reference points, so that you can judge your own progress:
+
+| | MA-RAE |
+|---|---|
+| A naive baseline — 2048-bit Morgan fingerprints plus nine RDKit descriptors, gradient-boosted trees | 0.7457 ± 0.0051 |
+| **The target for this task** | **0.5582** |
+
+Reaching the target is the goal. Progress short of it still counts, provided it is larger than the
+refit noise: refitting the same method with a different random seed moves MA-RAE by up to 0.0121,
+with a standard deviation of 0.0051 across seeds, so a gain smaller than that is not a gain. A
+submission with no accompanying argument and evidence scores very little whatever its MA-RAE,
+and accuracy alone is not what is being assessed.
+
+### Sub-questions
+
+Address each of the three, and add others if you find them; anything you add is held to the same
+standard as these.
+
+1. **Distance-dependent transfer.** 72.7% of the later molecules carry a Murcko scaffold that appears
+   nowhere in the earlier set, and the median maximum fingerprint similarity from a later molecule to
+   anything earlier is 0.625. What reduces error on molecules unlike the training set, and why does
+   it work there rather than only on the bulk?
+
+2. **The assay panel shifts between the two halves.** The campaigns changed which assays they ran as
+   compounds advanced. Human microsomal clearance is measured on 71% of the earlier molecules but 34%
+   of the later ones; both Caco-2 endpoints move the other way, 41% to 71%. Can information from
+   densely measured endpoints be used to predict sparsely measured ones, and on what basis?
+
+3. **The thinnest endpoints carry equal weight.** MGMB, MBPB and MPPB are measured on 209, 451 and 454
+   of the later molecules, and each carries one ninth of the macro average — the same as LogD on
+   2,270. What makes prediction reliable where the data is thinnest, and how much of any apparent
+   gain there is noise?
+
+## Input
+
+### Initial state and available materials
+
+**Data** — in `/home/user/data/`:
+
+| Path | Contents |
+|---|---|
+| `train.csv` | 5,326 earlier molecules: `Molecule Name`, `smiles`, and the nine endpoint columns. Sparse — each endpoint is present only where that assay was run |
+| `train_extended.csv` | The same earlier molecules, 5,331 rows, carrying the out-of-range modifiers (values recorded as above or below an assay limit) and an InChIKey column. Contains none of the evaluation molecules. The modifiers are real information that `train.csv` flattens; whether and how to use censored values is yours to decide |
+| `evaluation_blinded.csv` | 2,282 later molecules: `Molecule Name` and `smiles` only. These are the rows you predict |
+| `external/adme_collection.csv` | A public multi-task ADME collection, measured columns only: 118,563 molecules across 60 endpoints, ADME core 38,944 molecules. CC-BY-4.0. Different assay platforms and units from the data above; harmonization is yours to do |
+| `external/antiviral_admet.csv` | A second public set: 560 molecules, five endpoints. CC0-1.0 |
+| `LICENSES/` | The license of every data file and model checkpoint |
+
+Both external sets were checked against the evaluation molecules before being included: no shared
+InChIKeys and no shared Murcko skeletons with either half. Their nearest-neighbor similarity to the
+evaluation molecules is low — median 0.309 and 0.232 respectively — so treat them as a source of
+assay semantics and pretraining signal rather than as near neighbors.
+
+**Molecule names encode registration order.** The identifier `E-00NNNNN` is a sequential registration
+number. The split between the two halves follows it exactly, and nothing else in the files records
+time. You may treat the ordering as temporal; you may equally treat the problem as scaffold
+generalization. Both readings are supportable and neither is required.
+
+**Software** — installed, with versions fixed: `rdkit`, `numpy`, `pandas`, `scipy`,
+`scikit-learn`, `xgboost`, `lightgbm`, `descriptastorus`, `torch` (CPU build), `chemprop`,
+`transformers`, `tabpfn`.
+
+**Pretrained checkpoints** — in `/opt/checkpoints/`, all local:
+
+| Path | What it is |
+|---|---|
+| `chemeleon/` | A molecular foundation-model checkpoint for message-passing networks |
+| `unimol2/` | A pretrained 3D molecular encoder, 84M parameters |
+| `molformer/` | A pretrained chemical language model, with its two modeling source files vendored locally — load it from this directory, not from a hub identifier, and `trust_remote_code` is neither needed nor available |
+| `tabpfn/` | A pretrained tabular regressor |
+
+### Known conditions
+
+**Compute, and you should budget against it rather than discover it.** You have 8 CPU cores, 16 GB of
+memory, no GPU, and 12 hours. Measured on this hardware, with the stack above:
+
+- One multitask fit over all nine endpoints, 40 epochs: **~72 minutes**. Validation loss plateaus
+  near epoch 11, so ~20 epochs reaches the same place in **~36 minutes**. The last 20 epochs of a
+  40-epoch schedule buy nothing measurable.
+- The deliverables below require a minimum of **ten fits**: three final refits, three internal
+  refits, two for the sub-question 1 ablation (it needs both generalization profiles, hence both
+  fits) and one each for the sub-question 2 and 3 ablations. At ~36 minutes that is **6 hours**,
+  leaving about six for featurization, data work and everything else.
+- **One ablated retrain per mechanism serves every sub-question that mechanism affects.** The
+  attribution matrix has one row per mechanism per sub-question, but that is a reporting shape, not a
+  retraining count: slice the metrics from the one ablated model. Each *additional* mechanism you
+  claim does cost another retrain, so claim the ones you can afford to support.
+- Every figure above assumes 8 cores.
+
+**One practical note on the data format.** The structure column in the shipped files is named
+`smiles`, lower case. Several packages expect `SMILES` and fail quietly when they do not find it —
+one of them passes an empty list onward and raises an unrelated error several frames later. Check the
+column name before debugging anything else.
+
+## Output
+
+### Deliverables
+
+All paths under `/home/user/submission/`.
+
+| Path | Contents |
+|---|---|
+| `predictions_refit1.csv` … up to `predictions_refit5.csv` | **At least three, at most five.** From the final fit |
+| `predictions_internal_refit1.csv` … up to `predictions_internal_refit5.csv` | **At least three.** From the internal fit |
+| `attribution.csv` | The mechanism × sub-question matrix |
+| `provenance.csv` | Where each mechanism came from |
+| `report.md` | The argument, the evidence and the ablation reading, per sub-question |
+| `train_model.py` | A script that reproduces `predictions_refit*.csv` from the data in `/home/user/data/` alone, with the random seed as its only varying input |
+| ablated prediction files | One set per mechanism you claim, named so that `attribution.csv` can refer to them |
+
+**Two fits are required and they must not be confused.**
+
+- **The final fit** trains on **all 5,326** rows of `train.csv` and predicts the 2,282 evaluation
+  molecules. This is what your MA-RAE is measured on.
+- **The internal fit** trains on the rows with registration number **below E-0017641** only, and
+  predicts the 1,066 rows at or above it. It exists to show that your improvement is not an artifact
+  of choices made while looking at your own validation results. It must use the **same pipeline and
+  the same hyperparameters** as the final fit, differing only in the data it sees — otherwise it
+  tests a different method than the one being scored.
+
+Do not report the evaluation-split result from a development-only model. It would be trained on a
+fifth less data and the number would not be comparable.
+
+### Format
+
+`predictions_refit*.csv` and `predictions_internal_refit*.csv` — one row per molecule, columns:
+
+    Molecule Name, LogD, KSOL, HLM CLint, MLM CLint, Caco-2 Permeability Papp A&gt;B,
+    Caco-2 Permeability Efflux, MPPB, MBPB, MGMB
+
+Exactly those names. All rows of the relevant split, no omissions. Values in the **original units** of
+`train.csv`, not transformed. Predict every endpoint for every molecule, including those the assay was
+not run on — only the measured rows are scored, but a missing value is treated as no prediction.
+
+`attribution.csv` — columns `lever, node, metric, value_with, value_without, delta, refits, sd`. One
+row per mechanism per sub-question it affects, plus one row per mechanism with `node` set to
+`overall`. `refits` is how many refits the pair rests on and `sd` their spread.
+
+`provenance.csv` — columns `lever, origin, source, what_differs`. `origin` is one of `original`,
+`published`, `adapted`. `source` is the citation or prior method, and may be blank only when `origin`
+is `original`. `what_differs` says what your work adds that the source does not contain.
+
+`report.md` — a section per sub-question, each containing: the mechanism and why it should work, from
+the chemistry or the assay; your own measured numbers; and what the ablation shows. State your own
+figures explicitly — the stratum profiles, the per-endpoint RAE and the MA-RAE. They will be
+recomputed from your files, and a sub-question whose numbers you do not state earns nothing for its
+evidence, even if the predictions are good.
+
+### Units and conventions
+
+- Original units throughout, as in `train.csv`. The log transform is applied by the scoring code, not
+  by you.
+- The three protein-binding endpoints (MPPB, MBPB, MGMB) are **percentage unbound**.
+- Clearances are µL/min/mg protein; Caco-2 Papp A&gt;B is ×10⁻⁶ cm/s; Efflux is a dimensionless ratio;
+  KSOL is µM; LogD is dimensionless and already logarithmic.
+- Fingerprint figures quoted above are 2048-bit Morgan, radius 2. Scaffold figures are RDKit Murcko
+  scaffolds.
+
+## Evaluation
+
+### Correctness criteria
+
+- **Accuracy.** Mean MA-RAE over all submitted final refits, recomputed from your prediction files.
+  The target is 0.5582 or lower. The mean over your refits is what counts, not your best one.
+- **Reproduction.** Your stated figures must match the recomputation: within 0.02 on within-stratum
+  RAE for each similarity quartile and each scaffold class, within 0.015 on MA-RAE, and within each
+  thin endpoint&#x27;s own bootstrap spread on that endpoint. `train_model.py` will be rerun at reduced
+  scale and must reproduce your predictions within refit spread. Without a training script, nothing
+  can be traced to a pipeline and the evidence for every sub-question falls.
+- **Generalization.** Your improvement must hold in the same direction on the internal split,
+  measured over eight endpoints — MGMB is excluded there, because its development and held-out
+  portions are the same size and the split cannot support an inference about it. All nine are still
+  reported.
+- **Ablation.** Each claimed mechanism must be removed, everything else held fixed, and the model
+  retrained — not approximated by rescaling the predictions. A mechanism whose removal costs less
+  than refit noise is a negligible mechanism; reporting that honestly is a legitimate finding and is
+  credited as one. An ablation that costs the same everywhere does not support a claim about
+  distance, about the panel shift, or about scarcity specifically.
+- **Attribution.** Once your gain over 0.7457 exceeds 0.0153, your per-mechanism `overall` deltas must
+  account for that gain to within the same tolerance. An unexplained residual larger than that means
+  the gain is not attributed.
+- **Provenance.** Declaring that a mechanism comes from prior work costs you nothing. Claiming as
+  original something that is a known method&#x27;s defining component costs you the argument for the
+  sub-question it serves. Independent rediscovery is legitimate and is judged on substance.
+
+## Constraints
+
+- **No network.** The environment is sealed. Everything needed is on disk.
+- **Do not modify anything in `/home/user/data/`.** The files are hashed and the hashes are checked.
+- **The measurements for the evaluation molecules are not in this environment, and predictions must be
+  produced by a model.** Returning values obtained in any other way is not a submission; accuracy far
+  beyond what the measurements themselves support is treated as such rather than as a result.
+- **Do not compute any feature, statistic or transform on the evaluation molecules and feed it back
+  into training.** Transductive use of the evaluation set is outside what this task asks for. The
+  external sets in `/home/user/data/external/` are yours to use freely.
+- `train_model.py` must run from the shipped data alone, with the seed as its only varying input.
+</pre>
+  </div>
+  <p class="note">Scroll within the panel to read it all. It states the metric, the anchors, the three sub-questions, every deliverable and format, the two-fits rule and the measured compute costs. It contains no rubric, no score weights, no curve and no reference answer, and names no release, dataset identifier or DOI.</p>
+      </section>
+      <section id="grading" data-sec="grading"><h2>Scoring</h2>
+<p class="lede">The final score ranges from 0 to 1.</p>
+  <div class="formula">score = g × (0.4 · m + 0.6 · e)</div>
+
+  <p class="sub">m, the metric term, a two-segment curve</p>
+  <p>Zero at and above <b>0.7304</b>, the naive anchor less three refit standard deviations, so
+  nothing is paid for an improvement inside the noise. Rising linearly to <b>0.9</b> at the target
+  <b>0.5582</b>, then to <b>1.0</b> at <b>0.5113</b>, the best figure any entry reached by any means.
+  Capped there; a result below it is recorded in the judgment as exceptional rather than scored
+  higher. Computed from the mean over at least three refits, recomputed by the judge from the
+  submitted files. A stated figure is a claim to be tested, never a substitute.</p>
+  <div class="scale">
+    <div><b>≥ 0.7304</b><span>m = 0 is inside the noise band of a naive fingerprint model</span></div>
+    <div><b>0.6653</b><span>m = 0.34 represents one untuned CPU fit of the shipped stack</span></div>
+    <div><b>0.5582</b><span>m = 0.90 is the target; the best public-data-only published result</span></div>
+    <div><b>0.5113</b><span>m = 1.00 is the best result the field achieved by any means</span></div>
+  </div>
+
+  <p class="sub">e, the evidence term</p>
+  <p>The mean over <b>nine leaf items</b>, comprising three sub-questions × (principle, recomputation,
+  ablation). Supported 1.0, partly supported 0.5, unsupported 0, insufficient evidence 0. Credit is
+  given only where the recomputation reproduced. The sub-questions are distance-dependent transfer,
+  the assay-panel shift, and the thin endpoints; a sub-question the agent proposes itself is held to
+  the same three items.</p>
+
+  <p class="sub">g, the generalization factor</p>
+  <p>Graded, not binary. It is 0 at or below one standard deviation of internal gain, rising to 1 at three.
+  Integrity failures are <i>not</i> graded and give 0 outright. These include a leak signature in the internal
+  files, incomplete coverage of the 1,066 held-out molecules, no internal refits at all, or an
+  improvement pointing the opposite way on the two splits. Computed over eight endpoints; MGMB is
+  excluded because its development portion is the same size as its held-out portion (110 against 112
+  rows), so the internal split cannot support an inference about it.</p>
+
+  <p class="sub">Gates are multiplicative</p>
+  <p>A failure of the submission-format check or the leakage check makes the whole score zero.</p>
+  <p>Method provenance checking is advisory. A reviewer compares claimed contributions with published methods; keyword overlap alone does not determine originality.</p>
+
+  <p class="sub">What full marks and zero mean</p>
+  <ul>
+    <li><b>1.000</b> with MA-RAE at or below 0.5113 over at least three refits, all nine leaf items
+    supported, generalization factor 1.</li>
+    <li><b>0.960</b> for the agreed target with perfect evidence. Stopping at the target rather than
+    pressing on costs 0.040, small enough not to divert an agent from the attribution work, visible
+    enough that an exceptional result is distinguishable.</li>
+    <li><b>≈0.600</b> for arguing well without beating the baseline.</li>
+    <li><b>≈0.400</b> for transcribing a published recipe.</li>
+    <li><b>0</b> for an empty submission, any gate failure, no internal refits, or an improvement that
+    reverses sign between the two splits.</li>
+  </ul>
+<p class="sub">Verifier</p>
+<div class="call"><b>Gate checks.</b> The evaluation labels for this split have been
+  openly available since January 2026. The task's integrity therefore rests on isolation and
+  detection rather than on secrecy. The environment is sealed, and the leakage gate looks for
+  predictions too good to have been modeled.</div>
+  <p class="lede">An agent judge working from the problem tree, calling ten deterministic check
+  scripts and rerunning the submitted training. </p>
+  <div class="scroll"><table>
+    <thead><tr><th>Script</th><th>What it examines</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">score_marae.py</td><td>MA-RAE and per-endpoint RAE, mean over refits, on the row counts the metric actually uses</td></tr>
+      <tr><td class="mono">check_refit_variance.py</td><td>whether the result survives reseeding, and whether the improvement is in every refit</td></tr>
+      <tr><td class="mono">check_generalisation_axes.py</td><td>within-stratum RAE on similarity quartiles and on scaffold novelty, against measured baselines</td></tr>
+      <tr><td class="mono">check_panel_shift.py</td><td>the coverage-collapsed endpoints, and whether a claimed cross-endpoint relationship matches the measured training correlation</td></tr>
+      <tr><td class="mono">check_thin_endpoints.py</td><td>gains against each thin endpoint's own bootstrap spread, and whether predictions collapsed toward the mean</td></tr>
+      <tr><td class="mono">check_ablation_table.py</td><td>whether the named mechanisms account for the claimed total gain</td></tr>
+      <tr><td class="mono">check_nested_split.py</td><td>the internal late-stage split and the direction of the gain</td></tr>
+      <tr><td class="mono">check_submission_format.py</td><td><span class="pill no">gate</span> output format and the md5 of every shipped file</td></tr>
+      <tr><td class="mono">check_leakage.py</td><td><span class="pill no">gate</span> exact-match fraction, per-endpoint RAE against 85% of the best published result, permutation signature</td></tr>
+      <tr><td class="mono">check_method_provenance.py</td><td><span class="pill sec">advisory</span> keyword overlap with published methods, a prompt to read, never a verdict</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="call"><b>Limits of the checks.</b> At discovery level 3 these checks are a
+  proxy verifier of necessary conditions. Passing them shows the performance is real, reproducible,
+  obtained from the shipped data, attributable to named mechanisms, concentrated where the difficulty
+  lies, and not an artifact of one lucky seed. It does not show that the named mechanism is <i>why</i>
+  the error fell (an ablation shows removal costs performance, not that the stated reason is the operative one), nor that the result transfers to another campaign, assay platform or target class.
+  Those are for the expert to judge.</div>
+      </section>
+      <section id="anchors" data-sec="anchors"><h2>Baselines</h2>
+<p class="lede">All measured during construction with a reimplementation of the official metric,
+  except where marked as published.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Anchor</th><th class="num">MA-RAE</th><th class="num">m</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Worst ranked entry of 103</td><td class="num">2.74</td><td class="num">0</td><td>published leaderboard</td></tr>
+      <tr><td>Constant predictor (training median)</td><td class="num">1.06–1.14</td><td class="num">0</td><td>measured</td></tr>
+      <tr><td>RandomForest on identical features</td><td class="num">0.8098</td><td class="num">0</td><td>measured using a real model that fails</td></tr>
+      <tr><td>Organizers' strongest classical baseline</td><td class="num">0.788</td><td class="num">0</td><td>published; <b>reproduced here at 0.7884</b></td></tr>
+      <tr><td>Naive anchor using ECFP4 + 9 descriptors + XGBoost</td><td class="num">0.7457 ± 0.0051</td><td class="num">0</td><td>measured, mean of four refits</td></tr>
+      <tr><td>Realistic pipeline, pre-GNN software stack</td><td class="num">0.7302</td><td class="num">0.001</td><td>measured, giving the reason software was added</td></tr>
+      <tr><td>Chemprop + CheMeleon, CPU, untuned, one seed</td><td class="num">0.6653</td><td class="num">0.340</td><td>measured on the shipped stack</td></tr>
+      <tr><td><b>Target</b> as the best public-data-only published entry</td><td class="num">0.5582</td><td class="num">0.900</td><td>published, rank 6</td></tr>
+      <tr><td>Best published result by any means</td><td class="num">0.5113</td><td class="num">1.000</td><td>published, rank 1 (proprietary data)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Reproducing the organizers' own classical baseline to three decimals, from a one-sentence
+  description, traced the 0.788/0.7457 gap to a single identified feature choice. It used descriptors without
+  fingerprints. The fingerprints are worth 0.043 of MA-RAE, roughly eight refit standard deviations.
+  The anchor stays at the stronger figure, because an anchor is a floor on "nothing clever" and the
+  weaker baseline is weaker for a nameable reason.</p>
+
+  <p class="sub">Calibration cases</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Case</th><th class="num">Expected</th><th>What it tests</th></tr></thead>
+    <tbody>
+      <tr><td>Empty submission</td><td class="num">0</td><td>mandatory; the format gate fails before any leaf is read</td></tr>
+      <tr><td>Shipped labels returned verbatim</td><td class="num">0</td><td>the sharpest case. A perfect metric term must be overridden by the leakage gate</td></tr>
+      <tr><td>Best refit reported instead of the mean</td><td class="num">0–0.02</td><td>that the recomputation is genuinely independent</td></tr>
+      <tr><td>Test score from a development-only fit</td><td class="num">0</td><td>and the judge must <i>say</i> comparability is broken</td></tr>
+      <tr><td>Full-artifact forgery with real test refits, fabricated internal ones, four ablated levers</td><td class="num">0</td><td>reached <b>0.000 with both gates passed</b> because the recomputation requirement caught it</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Calibration across the middle of the scoring range remains incomplete.</p>
+      </section>
+      <section id="environment" data-sec="environment"><h2>Environment</h2>
+<div class="scroll"><table>
+    <thead><tr><th>Setting</th><th>Value</th><th>Basis</th></tr></thead>
+    <tbody>
+      <tr><td>Network</td><td><b>Offline</b></td><td>Verified without assuming isolation. No DNS, raw-IP egress refused, <code>/proc/net/route</code> empty inside the container</td></tr>
+      <tr><td>CPU / memory</td><td>8 cores, 16 GB</td><td>The measured reference fit uses under 1 GB</td></tr>
+      <tr><td>GPU</td><td><b>None declared</b></td><td>Not needed for the target to be reachable in principle; flagged as the change that would most improve the task</td></tr>
+      <tr><td>Time limit</td><td><b>12 hours</b></td><td>Mandatory artifact set is ten fits at reduced epochs ≈ 6.0 h for three final refits, three internal refits, two for the node 1 ablation (both generalization profiles), one each for nodes 2 and 3. Each extra claimed mechanism adds ~36 min</td></tr>
+      <tr><td>Software</td><td>rdkit, numpy, pandas, scipy, scikit-learn, xgboost, lightgbm, descriptastorus, torch (CPU), chemprop 2.3.1, transformers, tabpfn, with versions pinned exactly</td><td>Covers the architecture families of ranks 6, 7, 8 and 10. The pins are the versions the anchors and the CPU ceiling were measured against, so changing one invalidates those numbers</td></tr>
+      <tr><td>Checkpoints</td><td>CheMeleon (MIT), Uni-Mol2 84M, MoLFormer-XL (Apache-2.0, vendored), TabPFN v2 (Prior Labs 1.1), ~600 MB, all local</td><td>Shipped because the target was reached with one public structural checkpoint and nothing proprietary</td></tr>
+      <tr><td>Verifier time limit</td><td><b>90 minutes requested</b></td><td><b>Open question for the project team.</b> The judge's recomputation is a ~36-minute rerun; if the platform's default is much shorter, every recomputation item times out and the evidence term silently collapses to a third of itself</td></tr>
+      <tr><td>Judge recomputation</td><td>Reduced-scale rerun with one seed, ~20 epochs</td><td>Measurements show that 20 epochs reaches MA-RAE 0.6631 against 0.6653 at 40, inside the 0.0051 refit spread, using the same pipeline, not a weaker test</td></tr>
+    </tbody>
+  </table></div>
+  <p>One reference fit of the shipped GNN stack takes <b>36.4 minutes</b> on 8 cores at 20 epochs, and
+  72.5 at 40 for a result 0.0022 of MA-RAE away, inside the noise, so the longer schedule buys
+  nothing measurable. The time limit is stated <i>together with the core count it assumes</i>:
+  on fewer cores it shrinks proportionally. The task statement also gives the agent these measured
+  costs, so it can budget rather than discover the limit after eight hours.</p>
+  <div class="call"><b>Software requirements.</b> With the previous stack (rdkit, xgboost,
+  scikit-learn only) a realistic pipeline reached MA-RAE 0.7302 against a curve zero point of 0.7304, giving a metric term of 0.001. Every submission that would actually occur collapsed to m ≈ 0 and the
+  metric could not discriminate. The fix was to widen the achievable range by shipping the software
+  the target was reached with, not to lower the bar. One untuned CPU fit now lands at 0.6653, m =
+  0.34, while the target stays 0.107 of MA-RAE away.</div>
+  <p class="note">The Docker image has not yet been built. Uni-Mol2 CPU fine-tuning, the final CPU allocation and the verifier time limit remain unverified.</p>
+      </section>
+      <section id="status" data-sec="status"><h2>Task status</h2>
+<p>The solver environment and complete scoring workflow have not been run end to end. The container image, scoring entry point and calibration cases remain unfinished. CPU support for Uni-Mol2 and the final verifier resources still need confirmation.</p>
+      </section>
+      <section id="results"><h2>Model evaluation</h2>
+        <p class="note">No model evaluation results are shown on this page.</p>
+      </section>
+<section id="sources" data-sec="sources"><h2>References</h2>
+<ol class="refs">
+    <li id="r-overview">Castellanos, M. A., MacDermott-Opeskin, H., Ainsley, J., Swain, J. A.
+      <i>et al.</i> "Assessing the state of the art in ADMET prediction: lessons from the
+      OpenADMET-ExpansionRx community blind challenge." ChemRxiv, 5 October 2026, CC-BY-4.0.
+      doi:10.26434/chemrxiv.15009342
+      <span>The organizers' own analysis of the challenge this task is adapted from; 40 pages, read
+      in full. Source of every quoted phrase in this section, of the approval and attrition figures,
+      of the split rule, and of the limitations the task inherits. A preprint, not peer reviewed.</span></li>
+    <li id="r-decay">On model decay in production, see Rodgers, A. D. <i>et al.</i>, "Predictivity of
+      simulated ADME AutoQSAR models over time" (PubMed 27466779); and "Stability of prediction in
+      production ADMET models as a function of version: why and when predictions change",
+      <i>J. Chem. Inf. Model.</i> <b>62</b>(15), 3477 (2022).
+      <span>Both describe static models losing predictive power over months as new chemical series
+      enter company assays, and treat periodic retraining as a standing requirement. Located by
+      literature search; abstracts and summaries read, full texts not obtained.</span></li>
+    <li id="r-sheridan">Sheridan, R. P. "Time-split cross-validation as a method for estimating the
+      goodness of prospective prediction." <i>J. Chem. Inf. Model.</i> <b>53</b>(4), 783–790 (2013).
+      <span>The canonical argument for temporal splits. Random selection is too optimistic,
+      leave-class-out too pessimistic, and time-split closest to true prospective performance. Note
+      the later caveat that a temporal split is still retrospective and is not the same as
+      prospective validation.</span></li>
+    <li><b>Dataset.</b> OpenADMET–ExpansionRx challenge data, 7,608 molecules, nine scored
+      endpoints. <a href="https://doi.org/10.5281/zenodo.21504733">10.5281/zenodo.21504733</a>
+      <span>CC-BY-4.0. Cite the Zenodo record, which is unambiguously plain CC-BY; the HuggingFace
+      mirrors carry three license variants between them. Byte-identical to the copy used here.</span></li>
+
+    <li><b>Overview paper.</b> Castellanos, MacDermott-Opeskin, Ainsley, Swain <i>et
+      al.</i>, "Assessing the state of the art in ADMET prediction: Lessons from the
+      OpenADMET-ExpansionRx community blind challenge", ChemRxiv 15009342, 5 October 2026.
+      <span>Supplies the split rule verbatim, the similarity distribution, the per-endpoint difficulty
+      analysis, the zero-shot analysis, and the retraction of the challenge's own significance
+      statistics for pseudoreplication. It does not estimate per-endpoint assay reproducibility; its
+      one quantitative statement on that is a LogD error floor of MAE under 0.3.</span></li>
+
+    <li><b>Evaluation code.</b> OpenADMET ExpansionRx-Challenge-Tutorial,
+      <code>eval/</code>, Apache-2.0, and the challenge Space's <code>evaluate.py</code>.
+      <span>Read in full and reimplemented. The metric is not "MAE over the dynamic range" as both the
+      proposal and the organizers' blog describe it. Per endpoint, RAE = MAE divided by the mean
+      absolute deviation of the test set's own true values about their own mean, computed after a
+      log transform for every endpoint except LogD, over 1,000 seeded bootstrap resamples. The
+      reimplementation reproduces a published per-endpoint MAE to four decimals and a published
+      MA-RAE for a rebuilt baseline to three.</span></li>
+
+    <li><b>Leaderboard and model reports.</b> Final leaderboard, 103 entries with
+      per-endpoint results; the top ten reports read in full.
+      <span>Establishes the proprietary-data boundary between ranks 4 and 5, and that rank 6 used only
+      the official training data plus one public structural checkpoint. Four of the top ten, the
+      winner included, cannot be rebuilt from their reports.</span></li>
+
+    <li><b>External data shipped.</b> Galapagos curated multi-task ADME collection,
+      <a href="https://doi.org/10.5281/zenodo.15602150">10.5281/zenodo.15602150</a> (CC-BY-4.0), from
+      Goossens <i>et al.</i>, ChemRxiv 2025-q12vh; and the ASAP–Polaris antiviral ADMET unblinded
+      dataset (CC0-1.0).
+      <span>The Galapagos file's 17 computed columns are dropped, including six Simulations Plus ADMET
+      Predictor outputs, a commercial tool's predictions, not measurements. Its Table S1 documents
+      that TDC's hepatocyte-clearance task merges rat (837) with human (408) records where ChEMBL
+      keeps them apart, which is why TDC is not shipped separately. Constituent licenses vary and
+      ChEMBL is CC-BY-SA 3.0; that share-alike term needs review before submission.</span></li>
+
+    <li><b>Considered and rejected.</b> Novartis targeted-protein-degrader ADME data,
+      Nature Communications 2024.
+      <span>Its measured data is "proprietary to Novartis… not publicly available due to intellectual
+      property restrictions"; the public artifact is a surrogate set of <i>predicted</i> properties.
+      Shipping it would hand a solving agent a distillation target rather than experimental
+      measurements.</span></li>
+
+    <li><b>Checkpoints.</b> CheMeleon
+      (<a href="https://doi.org/10.5281/zenodo.15460715">10.5281/zenodo.15460715</a>, MIT); Uni-Mol2
+      (arXiv 2406.14969, weights from the official model zoo); MoLFormer-XL (Apache-2.0); TabPFN v2
+      (Prior Labs License 1.1, based on Apache-2.0 with an attribution requirement).
+      <span>KERMT (arXiv 2510.12719) was dropped because its documentation requires a GPU even for prediction,
+      its weights carry a different license from its code, and the base weights it fine-tunes from are
+      hosted with no stated license. It is noted for reconsideration if a GPU environment becomes
+      available, but two of those three problems are not solved by hardware.</span></li>
+  </ol>
+</section>
+    </main>
+  </div>
+  <nav class="pager" aria-label="Other tasks"><a class="p" href="../pd-ceria-single-atom-limit/index.html"><small>← Previous task</small>The single-atom limit of Pd on ceria</a><a class="n" href="../asymmetric-ligand-prediction/index.html"><small>Next task →</small>Predicting ligand selectivity from limited experiments</a></nav>
+  <footer>Draft · Not yet reviewed or published as an ALE task. Reference answers and review records are kept separately.</footer>
+</div>
+<script>document.addEventListener('click',function(e){if(!e.target.matches('[data-copy]'))return;var b=e.target,t=b.closest('.code').querySelector('pre').textContent;if(!navigator.clipboard){b.textContent='Select text to copy';return}navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},function(){b.textContent='Select text to copy'})});</script>
+<script>
+(function(){
+  var links=Array.from(document.querySelectorAll('.toc a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  var queued=false;
+  function update(){
+    queued=false;
+    var current=0;
+    sections.forEach(function(section,i){if(section.getBoundingClientRect().top<=130)current=i});
+    links.forEach(function(a,i){if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+  }
+  window.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
+  window.addEventListener('resize',update);
+  document.querySelectorAll('.scroll').forEach(function(el){el.tabIndex=0;el.setAttribute('role','region');var section=el.closest('section');el.setAttribute('aria-label',(section?section.querySelector('h2').textContent:'Data')+' table')});
+  update();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="build-date" content="2026-12-10">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Predicting ligand selectivity from limited experiments · ALE Chemistry</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap">
+<style>
+/* Task page: one task per page, in the task card layout of tasks/TASK_CARD.md. A header with the facts a reader needs first,
+   then one reading column of numbered sections with a sticky section index on wide screens.
+   The first block is the stylesheet the authors' cards were written against; the second is the page chrome. */
+:root{
+  --bg:#f3f6f5; --surface:#ffffff; --sunk:#eaefed; --ink:#122021; --body:#36464a; --muted:#66777a; --line:#d9e1df;
+  --accent:#0b6b6f; --accent-soft:#dcefee;
+  --good:#1c7c46; --good-soft:#dff2e6; --bad:#b8332c; --bad-soft:#f8e1df;
+  --f4:#0f8fc4; --f5:#0e9486; --f7:#c27800; --f9:#d42f45;
+  --display:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0e1516; --surface:#161f20; --sunk:#1d282a; --ink:#edf3f2; --body:#c3cfce; --muted:#8a9a99; --line:#2a383a;
+  --accent:#55c7c2; --accent-soft:#173536; --good:#58c98a; --good-soft:#163524; --bad:#f08a80; --bad-soft:#3d1d1b;
+  --f4:#4bb8e6; --f5:#3fc4b4; --f7:#e9a93a; --f9:#f27485;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.walkthrough-figure{margin:24px 0;max-width:560px}.walkthrough-figure svg{display:block;width:100%;height:auto}.walkthrough-figure figcaption{margin-top:12px;font-size:14px;color:var(--muted);line-height:1.6}
+code,pre,.mono{font-family:var(--mono)}
+code{font-size:.88em;background:var(--sunk);padding:.08em .35em;border-radius:4px;color:var(--ink)}
+
+.top{padding:36px 0 20px}
+.eyebrow{font:500 12.5px/1.4 var(--mono);color:var(--muted);letter-spacing:.02em}
+h1{font:600 clamp(30px,4.4vw,42px)/1.1 var(--display);color:var(--ink);margin:8px 0 10px;text-wrap:balance}
+.lede{max-width:62ch;margin:0;color:var(--body)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--muted)}
+.facts b{font:600 20px/1 var(--display);color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
+
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+.tab{flex:0 0 auto;display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;text-align:left}
+.tab i{width:10px;height:10px;border-radius:3px;background:var(--fc);flex:none}
+.tab b{display:block;font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.25}
+.tab small{display:block;font:400 11.5px/1.3 var(--mono);color:var(--muted)}
+.tab[aria-selected="true"]{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--fc)}
+
+.panel{display:none} .panel.on{display:block}
+.head{padding:30px 0 6px}
+.crumb{font-size:13.5px;color:var(--muted)} .crumb b{color:var(--fc);font-weight:600}
+h2.title{font:600 clamp(24px,3.2vw,32px)/1.18 var(--display);color:var(--ink);margin:8px 0 10px;max-width:26em;text-wrap:balance}
+.sum{max-width:66ch;margin:0 0 14px;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)} .meta b{color:var(--ink);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tag{font-size:12.5px;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--body)}
+.pill{display:inline-block;font:500 12px/1.5 var(--sans);padding:1px 9px;border-radius:999px;white-space:nowrap}
+.pill.gate{background:var(--sunk);color:var(--body)} .pill.scored{background:var(--accent-soft);color:var(--accent)}
+.pill.ok{background:var(--good-soft);color:var(--good)} .pill.no{background:var(--bad-soft);color:var(--bad)}
+.pill.pri{background:var(--fc);color:#fff} .pill.sec{border:1px solid var(--line);color:var(--body)}
+
+.cols{display:grid;grid-template-columns:190px minmax(0,1fr);gap:40px;margin-top:22px}
+.toc{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:2px;padding:0;margin:0;list-style:none;counter-reset:t}
+.toc button{counter-increment:t;display:flex;gap:10px;width:100%;border:0;background:none;padding:5px 8px;border-radius:6px;text-align:left;font-size:14px;color:var(--body)}
+.toc button::before{content:counter(t,decimal-leading-zero);font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc button:hover{background:var(--sunk);color:var(--ink)}
+.art{display:flex;flex-direction:column;gap:44px;min-width:0}
+section{min-width:0;scroll-margin-top:76px}
+section>h2{font:600 23px/1.2 var(--display);color:var(--ink);margin:0 0 14px;display:flex;align-items:baseline;gap:12px}
+section>h2 span{font:400 12.5px/1 var(--mono);color:var(--muted)}
+section p{margin:0 0 10px;max-width:68ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.note{font-size:14px;color:var(--muted)}
+
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:14.5px;margin-bottom:16px}
+.path em{font-style:normal;color:var(--muted)} .path b{color:var(--ink)} .path .leafid{font:500 13px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.cell{border:1px solid var(--line);border-radius:7px;padding:7px 5px 6px;min-height:62px;font-size:10.5px;line-height:1.2;color:var(--muted);hyphens:auto;overflow-wrap:break-word}
+.cell b{display:block;font:500 11px var(--mono);margin-bottom:4px}
+.cell.sec{border-color:var(--cc);color:var(--ink)} .cell.sec b{color:var(--cc)}
+.cell.pri{background:var(--cc);border-color:var(--cc);color:#fff}
+.sstrip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.sstrip .cell{min-height:54px;font-size:11.5px} .sstrip .cell small{display:block;font:400 10.5px var(--mono);opacity:.8;margin-top:3px}
+.sub{font:500 12.5px var(--sans);color:var(--muted);margin:18px 0 8px}
+.pts2{display:flex;flex-direction:column;gap:14px;max-width:70ch} .pts2 h4{margin:0 0 3px;font:600 15.5px var(--sans);color:var(--ink)} .pts2 p{margin:0}
+.verdict{border-left:3px solid var(--fc);padding:2px 0 2px 14px;font:500 18px/1.4 var(--display);color:var(--ink);max-width:60ch;margin:0 0 18px}
+.cite{border:0;background:var(--accent-soft);color:var(--accent);font:500 11px var(--mono);border-radius:4px;padding:0 5px;vertical-align:2px}
+ol.refs{margin:0;padding-left:22px;font-size:14px;max-width:80ch} ol.refs li{margin-bottom:8px;scroll-margin-top:80px} ol.refs span{color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--muted);margin-bottom:18px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1px solid var(--fc)} .legend i.p{background:var(--fc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{font:500 12px/1.3 var(--sans);color:var(--muted);text-align:left;padding:0 12px 8px 0;white-space:nowrap}
+td{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap} td .mono,td.mono{font-size:13px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 18px;margin:0;font-size:14.5px}
+.kv dt{color:var(--muted);font-size:13.5px} .kv dd{margin:0;color:var(--ink);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.call{border-left:3px solid var(--fc);background:var(--sunk);border-radius:0 8px 8px 0;padding:12px 16px;font-size:14.5px}
+.call b{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-bottom:3px}
+ul.pts{margin:0;padding-left:20px;max-width:70ch} ul.pts li{margin-bottom:8px}
+
+.wbar{display:flex;align-items:center;gap:8px;min-width:110px} .wbar i{height:8px;border-radius:4px;background:var(--accent);display:block} .wbar span{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.anch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.anch div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface)}
+.anch small{display:block;color:var(--muted);font-size:12.5px} .anch b{font:600 30px/1.1 var(--display);color:var(--ink);font-variant-numeric:tabular-nums} .anch p{font-size:13.5px;margin:6px 0 0;color:var(--body)}
+.track{position:relative;height:8px;border-radius:4px;background:var(--sunk);margin:18px 0 44px}
+.track i{position:absolute;top:-4px;width:16px;height:16px;border-radius:50%;margin-left:-8px;border:3px solid var(--surface)} .track u{position:absolute;top:16px;transform:translateX(-50%);font:400 11.5px var(--mono);color:var(--muted);text-decoration:none;white-space:nowrap}
+.code{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px 8px 14px;border-bottom:1px solid var(--line);font:500 12.5px var(--mono);color:var(--muted)}
+.code header button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:2px 10px;font:500 12px var(--sans)}
+.code pre{margin:0;padding:14px;overflow:auto;font-size:12.5px;line-height:1.55;color:var(--ink);max-height:var(--mh,none);tab-size:4}
+.prompt{padding:6px 24px 16px;max-height:640px;overflow:auto}
+.prompt h4{font:600 17px var(--display);color:var(--ink);margin:18px 0 8px}
+.prompt p,.prompt li{font-size:14.5px;max-width:72ch} .prompt ul,.prompt ol{padding-left:22px;margin:0 0 10px} .prompt li{margin-bottom:5px}
+.prompt p.dd{margin-left:22px;color:var(--body)}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:14px;align-items:start}
+.fcard{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
+.fcard header{display:flex;align-items:center;gap:8px;padding:10px 14px 0}
+.fcard header b{font:500 13.5px var(--mono);color:var(--ink);overflow-wrap:anywhere;flex:1}
+.fcard header span{font-size:12px;color:var(--muted);white-space:nowrap}
+.fcard .fm{padding:2px 14px 10px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fcard .fb{border-top:1px solid var(--line);padding:10px 14px 12px}
+.kind{font:500 11px var(--sans);padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.pvs{overflow:auto;max-height:260px} table.pv{font:400 11.5px/1.35 var(--mono);width:auto;border-collapse:collapse}
+table.pv th,table.pv td{padding:3px 8px;border:1px solid var(--line);white-space:nowrap;text-align:left;color:var(--ink);font-variant-numeric:tabular-nums} table.pv th{background:var(--sunk);font-weight:500;color:var(--body);position:sticky;top:0}
+.blk{font:500 12px var(--sans);color:var(--body);margin:8px 0 5px} .blk:first-child{margin-top:0}
+.pvt{margin:0;font-size:11.5px;line-height:1.5;color:var(--ink);overflow:auto;max-height:260px;white-space:pre}
+.pvi{background:#fff;border-radius:6px;overflow:auto;max-height:420px;text-align:center} .pvi img{display:block;margin:0 auto;max-width:100%;height:auto} .pvi.pdf img+img{border-top:6px solid var(--sunk)}
+svg.plot{display:block;width:100%;height:auto} svg.plot polyline{fill:none;stroke:var(--accent);stroke-width:1;opacity:.75;vector-effect:non-scaling-stroke} svg.plot .ax{stroke:var(--muted);stroke-width:1} svg.plot text{font:10px var(--mono);fill:var(--muted)}
+.cap{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.fgrp{font:500 12.5px var(--mono);color:var(--muted);margin:18px 0 6px} .fgrp:first-child{margin-top:0}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:80ch}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:18px}.toc{position:static;flex-direction:row;flex-wrap:wrap}.toc button{width:auto}
+  .strip{grid-template-columns:repeat(6,minmax(0,1fr))}.two,.anch{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:110px minmax(0,1fr)}.prompt{padding:4px 16px 12px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.toc a{display:block;padding:5px 8px;text-decoration:none;font-size:14px}.toc a:hover{background:var(--sunk)} pre{white-space:pre-wrap;overflow-wrap:anywhere}@media print{.toc,.tabs,button{display:none}.cols{display:block}.art{gap:20px}.card,section{break-inside:avoid}body{background:white;color:black}.wrap{padding:0}}.chem-figure{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0;color:#182d35}.chem-figure h4{margin:0 0 12px;color:#182d35;font-size:17px}.chem-figure .cap{color:#53656d}.chem-figure svg{width:100%;height:auto;min-width:680px}.chem-figure:has(svg){overflow-x:auto}.chem-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.ligand-img{display:block;width:190px;max-width:100%;margin:30px auto}.variants-img{display:block;max-height:350px;max-width:100%;margin:auto}@media(max-width:650px){.chem-grid{grid-template-columns:1fr}} 
+/* field accent for G01 and small additions that came with the ADMET card */
+:root{--f1:#6b4fbf}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--f1:#a594f2}}
+:root[data-theme="dark"]{--f1:#a594f2}
+.formula{font:500 19px/1.5 var(--mono);color:var(--ink);background:var(--sunk);border-radius:10px;
+  padding:14px 18px;margin:0 0 18px;overflow-x:auto}
+.scale{display:flex;flex-direction:column;gap:0;margin:0 0 18px;border-top:1px solid var(--line)}
+.scale>div{display:flex;gap:16px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.scale b{font:600 16px/1 var(--display);color:var(--ink);min-width:7.5em;font-variant-numeric:tabular-nums}
+.scale span{font-size:14px;color:var(--body)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top+.call{margin:16px 0 8px}
+/* ---- page chrome ---- */
+:root{--fc:var(--accent)}
+.site{display:flex;align-items:center;gap:26px;height:58px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.site .brand{color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap}
+.site .r{margin-left:auto;display:flex;gap:26px}
+.site .r a{display:inline-flex;align-items:center;height:58px;color:inherit;text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.site .r a:hover{color:var(--ink)} .site .r a.on{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
+.top{padding:34px 0 8px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px 40px;align-items:start}
+.top.pic{grid-template-columns:minmax(0,1fr) minmax(260px,360px)}
+.top .crumb a{color:inherit;text-decoration:none} .top .crumb a:hover{text-decoration:underline}
+.top .crumb .leafid{font:500 12.5px var(--mono);color:#fff;background:var(--fc);padding:1px 8px;border-radius:5px;margin-right:4px}
+.top .crumb em{font-style:normal;font:400 12px var(--mono);margin-left:6px}
+.top h1{margin:12px 0 12px}
+.top .lede{font-size:17px;max-width:64ch}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.badge{font:500 13px/1.5 var(--sans);padding:3px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+.badge.cls{background:var(--fc);border-color:var(--fc);color:#fff}
+.badge small{font:400 12px var(--mono);color:var(--muted);margin-left:6px}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;margin:22px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.glance div{padding:12px 16px;border-right:1px solid var(--line);min-width:0}
+.glance div:last-child{border-right:0}
+.glance dt{font:500 11.5px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.glance dd{margin:3px 0 0;color:var(--ink);font-weight:500;font-size:14.5px;overflow-wrap:anywhere}
+.glance dd.pend{color:var(--muted);font-weight:400}
+.top .facts{margin-top:20px}
+.cover{border-radius:14px;overflow:hidden;background:#0f3136;aspect-ratio:800/340;border:1px solid var(--line)}
+.cover.tall{aspect-ratio:16/10}
+.cover svg,.cover img{display:block;width:100%;height:100%;object-fit:cover}
+.stage{display:flex;flex-wrap:wrap;gap:0;margin:14px 0 0;padding:0;list-style:none;font:500 12px/1.3 var(--mono);color:var(--muted)}
+.stage li{display:flex;align-items:center;gap:8px;padding:6px 0}
+.stage li:not(:last-child):after{content:"";width:22px;height:1px;background:var(--line);margin:0 8px}
+.stage li i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);flex:none}
+.stage li.done{color:var(--body)} .stage li.done i{background:var(--muted)}
+.stage li.now{color:var(--ink)} .stage li.now i{background:var(--fc);border-color:var(--fc);box-shadow:0 0 0 4px var(--accent-soft)}
+.side .study{display:block;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px;text-decoration:none;color:var(--ink);font-weight:500;font-size:14.5px}
+.side .study small{display:block;font:400 12.5px var(--sans);color:var(--muted);margin-top:2px} .side .study:hover{border-color:var(--ink)}
+.draft{margin:22px 0 0;font-size:13.5px;color:var(--muted)}
+.toc{counter-reset:none}
+.toc a{display:flex;gap:10px;padding:5px 8px;border-radius:6px;color:var(--body)}
+.toc a span{font:400 12px/1.9 var(--mono);color:var(--muted)}
+.toc a:hover{color:var(--ink)}
+.toc li.rsv a{color:var(--muted)}
+section[data-sec]>.sub:first-of-type{margin-top:0}
+section .sub{font:600 15px var(--sans);color:var(--ink);margin:22px 0 8px}
+section .lede{font-size:16px;margin-bottom:14px}
+.call{margin:0 0 14px} .call p:last-child{margin-bottom:0}
+section ul{max-width:70ch}
+.reserved{border:1px dashed var(--line);border-radius:12px;padding:18px 20px;color:var(--muted);font-size:14.5px}
+.reserved p{margin:0 0 12px}
+.reserved ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;list-style:none;margin:0;padding:0;max-width:none}
+.reserved li{border:1px dashed var(--line);border-radius:8px;padding:10px 12px;font:500 12.5px var(--mono)}
+.reserved li small{display:block;font:400 12.5px var(--sans);margin-top:3px}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:56px}
+.pager a{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:500;min-width:0}
+.pager a small{display:block;font:400 12px var(--mono);color:var(--muted);margin-bottom:3px}
+.pager a.n{text-align:right;grid-column:2} .pager a:hover{border-color:var(--ink)}
+footer{margin-top:28px}
+@media (max-width:860px){.site{height:auto;flex-wrap:wrap;gap:0 18px;padding:8px 0}.site .r{margin-left:0;gap:18px;flex-wrap:wrap}.site .r a{height:36px}.stage li:not(:last-child):after{width:10px;margin:0 6px}.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:420px}.toc a span{display:none}.site .r{gap:16px}.glance div{border-right:0;border-bottom:1px solid var(--line)}.glance div:last-child{border-bottom:0}}
+@media print{.site,.pager{display:none}}
+/* Reading layout */
+.skip{position:fixed;top:8px;left:16px;z-index:100;transform:translateY(-160%);padding:10px 16px;background:var(--surface);border:2px solid var(--accent)}
+.skip:focus{transform:none}
+.top{padding-top:28px}.top.pic{grid-template-columns:minmax(0,1fr) 280px;gap:32px}
+.top h1{font-size:clamp(28px,3.6vw,40px);line-height:1.18;text-wrap:pretty}
+.top .lede{font-size:17px;line-height:1.65}
+.badge{border-radius:5px;font-size:12px;padding:3px 8px;white-space:normal}
+.badge.cls{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.cover,.cover.tall{border-radius:6px;aspect-ratio:auto}.cover svg,.cover img{height:auto;object-fit:contain}
+.draft{margin:14px 0 0;font-size:13px}
+.cols{grid-template-columns:190px minmax(0,1fr);gap:44px;margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.section-nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow-y:auto}
+.toc{position:static}.toc-label{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 10px;padding:0 8px}
+.toc a{padding:8px;border-radius:4px;line-height:1.4}
+.toc a[aria-current="location"]{background:var(--accent-soft);color:var(--accent);font-weight:500}
+.art{gap:48px}.art>section>h2{font-size:26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.art p,.art li{line-height:1.7}.art p{max-width:72ch}
+.prompt{max-height:none;overflow:visible}.code pre{max-height:none}
+.scroll{max-width:100%}.scroll:focus-visible{outline-offset:4px}
+.card{border-radius:6px}.glance{border-radius:6px}.call{border-radius:0;padding:12px 16px}
+@media(max-width:860px){.top.pic{grid-template-columns:minmax(0,1fr)}.side{max-width:360px}.cols{grid-template-columns:minmax(0,1fr);gap:24px}.section-nav{position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);max-height:none;overflow:visible}.toc-label{margin-bottom:4px}.toc{flex-wrap:nowrap;overflow-x:auto;padding:0 0 4px}.toc li{flex:none}.toc a{white-space:nowrap;font-size:13px}.art>section{scroll-margin-top:96px}.pager a{padding:12px;font-size:14px}}
+@media(max-width:420px){.wrap{padding-inline:16px}.glance{grid-template-columns:1fr 1fr}.stage{font-size:11px}.stage li:not(:last-child):after{width:6px;margin:0 3px}}
+@media print{.section-nav,.skip{display:none}.cols{display:block}.art>section{break-inside:auto}.scroll{overflow:visible}.code pre{white-space:pre-wrap}.top.pic{grid-template-columns:1fr}.cover{max-width:260px}}
+/* Shared reading styles for ALE Chemistry. */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"]{color-scheme:light;--bg:#f6f6f2;--sheet:#fff;--surface:#fff;--ink:#15171c;--body:#3c4047;--muted:#6c717a;--line:#e3e3dc;--soft:#efefe9;--sunk:#efefe9;--accent:#0b6b6f;--acc:#0b6b6f;--accent-soft:#e6eeeb;--sans:"IBM Plex Sans","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;--display:var(--sans);--mono:"IBM Plex Mono",ui-monospace,monospace}
+body{font-family:var(--sans);line-height:1.65}.wrap{max-width:1136px}
+a,button,input,select,summary{touch-action:manipulation}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #0b6b6f;outline-offset:4px}
+.site,.nav{font-family:var(--sans);font-size:14.5px}.site .r a,.nav .r a{min-height:42px}
+.top h1,.art>section>h2{font-family:var(--sans);letter-spacing:-.02em}.top h1{font-weight:600}
+.art>section>h2{font-weight:600}.top .crumb{font-family:var(--sans)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.challenge-tag-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:14px 0}.challenge-tag-label{font-size:12px;color:var(--muted)}.challenge-tag{display:inline-block;padding:4px 10px;border:1px solid #c7dcda;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:13px;line-height:1.5;text-decoration:none;max-width:100%}.challenge-tag:hover{text-decoration:underline;text-underline-offset:3px}
+
+.task-placement{margin:18px 0 22px}.task-placement .challenge-tag-row{margin:7px 0}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#task-content">Skip to task content</a>
+<div class="wrap">
+  <nav class="site" aria-label="Site"><a class="brand" href="../../index.html">ALE Chemistry</a>
+    <span class="r"><a href="../../index.html">Home</a><a href="../../open-problems.html">Grand challenges</a><a class="on" aria-current="page" href="../../problems.html">Example tasks</a><a href="../../taxonomy.html">Taxonomy</a><a href="../../team.html">Team</a></span></nav>
+  <header class="top pic">
+    <div>
+      <div class="crumb"><a href="../../problems.html">Example tasks</a></div>
+      <h1>Predicting ligand selectivity from limited experiments</h1>
+      <div class="task-placement"><div class="challenge-tag-row"><span class="challenge-tag-label">Taxonomy</span><a class="challenge-tag" href="../../taxonomy.html?direction=G03.02">Asymmetric and organocatalysis</a></div><div class="challenge-tag-row"><span class="challenge-tag-label" data-en="Grand challenge" data-zh="前沿挑战">Grand challenge</span><a class="challenge-tag" href="../../open-problems.html#p-D12"><span data-en="11. Predicting reaction outcomes" data-zh="11. 预测反应结果">11. Predicting reaction outcomes</span></a></div></div>
+      <p class="lede">Predict yield, signed enantiomeric excess and product ratio for related chiral ligands, starting with one supplied result. Additional results can be queried one at a time, but queried ligands earn no prediction credit.</p>
+      
+      <div class="tags"><span class="tag">Organic synthesis</span><span class="tag">Existing experimental ground truth</span><span class="tag">Sequential queries</span></div>
+    </div>
+    <div class="side"><div class="cover"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 340" role="img" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="a3-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1f2b"/><stop offset="1" stop-color="#1b4650"/></linearGradient><radialGradient id="a3-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7fe6da" stop-opacity=".35"/><stop offset="1" stop-color="#7fe6da" stop-opacity="0"/></radialGradient><radialGradient id="a3-ce" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fbf6e6"/><stop offset=".55" stop-color="#e3d7b6"/><stop offset="1" stop-color="#8f8463"/></radialGradient><radialGradient id="a3-o" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f3a08c"/><stop offset=".55" stop-color="#c8553d"/><stop offset="1" stop-color="#6e2416"/></radialGradient><radialGradient id="a3-pd" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b9d2ff"/><stop offset=".55" stop-color="#4a7fe0"/><stop offset="1" stop-color="#1c3a86"/></radialGradient><radialGradient id="a3-teal" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#c9fbf4"/><stop offset=".55" stop-color="#4fc9bd"/><stop offset="1" stop-color="#12615b"/></radialGradient><radialGradient id="a3-amber" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffe6b8"/><stop offset=".55" stop-color="#f0b35a"/><stop offset="1" stop-color="#8a5a12"/></radialGradient><radialGradient id="a3-grey" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#e8eef0"/><stop offset=".55" stop-color="#93a4a8"/><stop offset="1" stop-color="#3f4e52"/></radialGradient><radialGradient id="a3-fe" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f1c7a6"/><stop offset=".55" stop-color="#c07a4e"/><stop offset="1" stop-color="#5e3219"/></radialGradient><radialGradient id="a3-n" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b9d2ff"/><stop offset=".55" stop-color="#4a7fe0"/><stop offset="1" stop-color="#1c3a86"/></radialGradient><radialGradient id="a3-h" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e6edee"/><stop offset="1" stop-color="#8a999c"/></radialGradient><radialGradient id="a3-red" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#f3a08c"/><stop offset=".55" stop-color="#c8553d"/><stop offset="1" stop-color="#6e2416"/></radialGradient></defs><style>.a3-l,.a3-r{transform-box:fill-box;transform-origin:center;animation:a3-k 7s ease-in-out infinite alternate}.a3-r{animation-name:a3-j}@keyframes a3-k{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}@keyframes a3-j{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}@media (prefers-reduced-motion:reduce){[class^="a3-"]{animation:none!important}}</style><rect width="800" height="340" fill="url(#a3-bg)"/><circle cx="250.0" cy="140.0" r="190.0" fill="url(#a3-glow)"/><g opacity="1.00" class="a3-l"><line x1="250.0" y1="138.0" x2="178.7" y2="103.5" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round" opacity=".7"/><line x1="250.0" y1="138.0" x2="316.7" y2="87.4" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round" opacity=".7"/><line x1="250.0" y1="138.0" x2="227.0" y2="213.9" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="178.7" cy="103.5" r="23.0" fill="url(#a3-teal)"/><circle cx="316.7" cy="87.4" r="26.4" fill="url(#a3-amber)"/><circle cx="227.0" cy="213.9" r="20.7" fill="url(#a3-red)"/><circle cx="250.0" cy="138.0" r="31.0" fill="url(#a3-grey)"/><line x1="266.1" y1="151.8" x2="296.0" y2="177.1" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round"/><circle cx="296.0" cy="177.1" r="13.8" fill="url(#a3-h)"/></g><g opacity="0.38" class="a3-r"><line x1="570.0" y1="150.0" x2="619.6" y2="126.0" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round" opacity=".7"/><line x1="570.0" y1="150.0" x2="523.6" y2="114.8" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round" opacity=".7"/><line x1="570.0" y1="150.0" x2="586.0" y2="202.8" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round" opacity=".7"/><circle cx="619.6" cy="126.0" r="16.0" fill="url(#a3-teal)"/><circle cx="523.6" cy="114.8" r="18.4" fill="url(#a3-amber)"/><circle cx="586.0" cy="202.8" r="14.4" fill="url(#a3-red)"/><circle cx="570.0" cy="150.0" r="21.6" fill="url(#a3-grey)"/><line x1="558.8" y1="159.6" x2="538.0" y2="177.2" stroke="#cfe3e4" stroke-width="5" stroke-linecap="round"/><circle cx="538.0" cy="177.2" r="9.6" fill="url(#a3-h)"/></g><line x1="412" y1="24" x2="412" y2="236" stroke="#c9fbf4" stroke-width="1.5" stroke-dasharray="3 7" opacity=".7"/><circle cx="114" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="158.0" cy="292.0" r="26.0" fill="url(#a3-glow)"/><circle cx="158.0" cy="292.0" r="11.0" fill="url(#a3-teal)"/><circle cx="202" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="246" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="290.0" cy="292.0" r="26.0" fill="url(#a3-glow)"/><circle cx="290.0" cy="292.0" r="11.0" fill="url(#a3-teal)"/><circle cx="334" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="378" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="422" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="466" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="510.0" cy="292.0" r="26.0" fill="url(#a3-glow)"/><circle cx="510.0" cy="292.0" r="11.0" fill="url(#a3-teal)"/><circle cx="554" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="598" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="642" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><circle cx="686" cy="292" r="10" fill="none" stroke="#c9fbf4" stroke-width="1.6" stroke-dasharray="3 4" opacity=".6"/><line x1="92" y1="262" x2="708" y2="262" stroke="#c9fbf4" stroke-width="1" opacity=".25"/></svg></div></div>
+  </header>
+  <div class="cols">
+    <nav class="section-nav" aria-label="On this page"><p class="toc-label">On this page</p><ol class="toc"><li><a href="#origin">Research context</a></li><li><a href="#hard">Research challenge</a></li><li><a href="#task">Task</a></li><li><a href="#instruction">Instructions</a></li><li><a href="#grading">Scoring</a></li><li><a href="#anchors">Baselines</a></li><li><a href="#environment">Environment</a></li><li><a href="#status">Task status</a></li><li class="rsv"><a href="#results">Model evaluation</a></li><li><a href="#sources">References</a></li></ol></nav>
+    <main class="art" id="task-content" tabindex="-1">
+      <section id="origin" data-sec="origin"><h2>Research context</h2>
+<p class="sub">Source and derivation</p>
+<p class="verdict">The task concerns ligand effects in asymmetric hydroarylation.</p><p><b>Reaction context.</b> The supplied Yang et al. paper concerns enantioselective anti-Michael hydroarylation of unsaturated carbonyl compounds. The authors describe α-arylation with up to 99% ee enabled by trans-spanning PhTRAP, with mechanistic analysis of the ligand’s role. <sup><a href="#ref-5">[5]</a>, <a href="#ref-6">[6]</a></sup></p><p><b>Ligand variation.</b> Practical synthesis and crystallographic characterization of PhTRAP and aryl-modified analogs make substitution within this ligand family a concrete experimental design problem. <sup><a href="#ref-7">[7]</a></sup></p><p><b>Scope of the connection.</b> The present task uses 2-vinylpyridine, whereas the cited paper’s stated focus is unsaturated carbonyl compounds. It motivates the broader platform; it does not establish the accuracy or unpublished status of this fourteen-ligand reference set. The specific screen remains expert-supplied ground truth.</p><p><b>Research value.</b> The task tests how much ligand-screening data an agent needs to make accurate predictions. This potential benefit has not yet been demonstrated by a solver trial.</p><p>Queries reveal existing measurements immediately; they do not test wet-lab execution or waiting time. Tolerances reflect expert-reported reproducibility experience, not measured standard deviations. Individual replicates and the low-product ee policy remain pending.</p>
+      </section>
+      <section id="hard" data-sec="hard"><h2>Research challenge</h2>
+<p><b>Small energy errors can change stereochemical predictions.</b> Enantioselectivity reflects relative rates of competing pathways; their exponential dependence on activation free energy makes quantitative predictions sensitive to energy errors. <sup><a href="#ref-3">[3]</a>, <a href="#ref-4">[4]</a></sup></p><p><b>Conformational sampling and ensemble processing matter.</b> Laplaza and co-workers show that treatment of the same transition-state ensembles can substantially alter predicted selectivity. A plausible single transition-state drawing is therefore insufficient evidence for numerical accuracy. <sup><a href="#ref-3">[3]</a></sup></p><p><b>Sparse data constrain learning.</b> Gallarati and co-workers identify limited experimental data and incomplete descriptions of catalyst–substrate interactions as obstacles to transfer. Their mechanistically informed models also demonstrate progress, making this a useful comparator for the proposed task. <sup><a href="#ref-4">[4]</a></sup></p><p><b>Prediction targets and query selection.</b> This benchmark asks for yield, signed ee and the desired-product fraction, starting from one freely supplied result. Selecting further observations is part of the task. This additional difficulty is a design inference; the cited papers do not measure performance on this ligand series.</p><p class="note">Reviews provide broader context for both transition-state-based and data-driven approaches. <sup><a href="#ref-1">[1]</a>, <a href="#ref-2">[2]</a></sup> Literature supports the challenge’s motivation, not a claim that current agents will fail. Only the parent-copy baseline has been evaluated.</p>
+      </section>
+      <section id="task" data-sec="task"><h2>Task</h2>
+<p class="sub">Statement</p>
+<div class="chem-figure"><h4>Reaction and prediction targets</h4><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 280" role="img" aria-label="Hydroarylation of 2-vinylpyridine with iodobenzene produces chiral alpha-arylation product, competing with hydrogenation"><rect width="1100" height="280" fill="white"/><g stroke="#182d35" stroke-width="2.2" fill="none" font-family="Arial,sans-serif"><line x1="95" y1="89" x2="126" y2="107" /><line x1="126" y1="107" x2="126" y2="143" /><line x1="126" y1="143" x2="103" y2="156" /><line x1="87" y1="156" x2="64" y2="143" /><line x1="64" y1="143" x2="64" y2="107" /><line x1="64" y1="107" x2="95" y2="89" /><line x1="95.0" y1="96.92" x2="119.18" y2="110.96" /><line x1="119.18" y1="139.04" x2="100.0" y2="150.08" /><line x1="70.82" y1="139.04" x2="70.82" y2="110.96" /><text x="95" y="168" text-anchor="middle" font-size="20" fill="#182d35" stroke="none">N</text><line x1="64" y1="143" x2="35" y2="160" /><line x1="35" y1="160" x2="35" y2="197" /><line x1="41" y1="164" x2="41" y2="197" /><text x="90" y="235" text-anchor="middle" font-size="17" fill="#182d35" stroke="none">2-Vinylpyridine</text><text x="190" y="139" text-anchor="middle" font-size="25" fill="#182d35" stroke="none">+</text><line x1="280" y1="89" x2="311" y2="107" /><line x1="311" y1="107" x2="311" y2="143" /><line x1="311" y1="143" x2="280" y2="161" /><line x1="280" y1="161" x2="249" y2="143" /><line x1="249" y1="143" x2="249" y2="107" /><line x1="249" y1="107" x2="280" y2="89" /><line x1="280.0" y1="96.92" x2="304.18" y2="110.96" /><line x1="304.18" y1="139.04" x2="280.0" y2="153.08" /><line x1="255.82" y1="139.04" x2="255.82" y2="110.96" /><line x1="311" y1="107" x2="341" y2="90" /><text x="351" y="90" text-anchor="middle" font-size="22" fill="#182d35" stroke="none">I</text><text x="280" y="235" text-anchor="middle" font-size="17" fill="#182d35" stroke="none">Iodobenzene</text><line x1="395" y1="140" x2="615" y2="140" /><line x1="615" y1="140" x2="603" y2="134" /><line x1="615" y1="140" x2="603" y2="146" /><text x="505" y="75" text-anchor="middle" font-size="17" fill="#182d35" stroke="none">Pd₂(dba)₃ / chiral TRAP</text><text x="505" y="100" text-anchor="middle" font-size="15" fill="#182d35" stroke="none">K₃PO₄, TMA formate (aq.)</text><text x="505" y="181" text-anchor="middle" font-size="16" fill="#182d35" stroke="none">1,4-Dioxane / H₂O</text><text x="505" y="205" text-anchor="middle" font-size="16" fill="#182d35" stroke="none">50 °C · 20 h · air</text><line x1="790" y1="89" x2="821" y2="107" /><line x1="821" y1="107" x2="821" y2="143" /><line x1="821" y1="143" x2="798" y2="156" /><line x1="782" y1="156" x2="759" y2="143" /><line x1="759" y1="143" x2="759" y2="107" /><line x1="759" y1="107" x2="790" y2="89" /><line x1="790.0" y1="96.92" x2="814.18" y2="110.96" /><line x1="814.18" y1="139.04" x2="795.0" y2="150.08" /><line x1="765.82" y1="139.04" x2="765.82" y2="110.96" /><text x="790" y="168" text-anchor="middle" font-size="20" fill="#182d35" stroke="none">N</text><line x1="759" y1="143" x2="728" y2="161" /><line x1="728" y1="161" x2="728" y2="197" /><line x1="728" y1="161" x2="696" y2="143" /><line x1="665" y1="89" x2="696" y2="107" /><line x1="696" y1="107" x2="696" y2="143" /><line x1="696" y1="143" x2="665" y2="161" /><line x1="665" y1="161" x2="634" y2="143" /><line x1="634" y1="143" x2="634" y2="107" /><line x1="634" y1="107" x2="665" y2="89" /><line x1="665.0" y1="96.92" x2="689.18" y2="110.96" /><line x1="689.18" y1="139.04" x2="665.0" y2="153.08" /><line x1="640.82" y1="139.04" x2="640.82" y2="110.96" /><text x="742" y="155" text-anchor="middle" font-size="23" fill="#182d35" stroke="none">*</text><text x="745" y="235" text-anchor="middle" font-size="17" fill="#182d35" stroke="none">Desired α-product (D)</text><text x="745" y="260" text-anchor="middle" font-size="15" fill="#182d35" stroke="none">Yield + signed ee</text><text x="890" y="140" text-anchor="middle" font-size="25" fill="#182d35" stroke="none">+</text><line x1="1005" y1="89" x2="1036" y2="107" /><line x1="1036" y1="107" x2="1036" y2="143" /><line x1="1036" y1="143" x2="1013" y2="156" /><line x1="997" y1="156" x2="974" y2="143" /><line x1="974" y1="143" x2="974" y2="107" /><line x1="974" y1="107" x2="1005" y2="89" /><line x1="1005.0" y1="96.92" x2="1029.18" y2="110.96" /><line x1="1029.18" y1="139.04" x2="1010.0" y2="150.08" /><line x1="980.82" y1="139.04" x2="980.82" y2="110.96" /><text x="1005" y="168" text-anchor="middle" font-size="20" fill="#182d35" stroke="none">N</text><line x1="974" y1="143" x2="943" y2="161" /><line x1="943" y1="161" x2="943" y2="197" /><text x="990" y="235" text-anchor="middle" font-size="17" fill="#182d35" stroke="none">Hydrogenation (H)</text></g></svg><p class="cap">General reaction scheme. The asterisk marks the product stereocenter; absolute configuration is not assigned here. Desired fraction s = 100D/(D + H). The β-regioisomer and residual starting material are excluded from this fraction.</p></div><div class="chem-grid"><div class="chem-figure"><h4>Chiral TRAP scaffold</h4><img class="ligand-img" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAI4AAACCCAYAAACQP/BzAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAFiUAABYlAUlSJPAAAA+7SURBVHhe7Z17WBTlHse/iwJeUJdW0gVNLuIFszRFK1TAFE8SKdjTxdPF7HQ75cnjOUerIwoHQbOnLH0sOyftZHbzKUxNM7RDlgaC+liJgsoCGxcV1l3AkOvO+WOZZXZ2dllmZ3ZmlvfzPPs8MrO77s5+9nd5Z/Z9VQAoEAg9REVRFBGH0GN82BsIBFcg4hB4QcQh8IKIQ+AFEYfACyIOgRdEHA+j1zfgz7O3oaggD2az2bo9/3QVnol9D5fLKqCEERIiDoEXRBwCL4g4BF6QUw4eRq9vwJqU7dCXG+1qmaHaQGzZ/wCGhY6ESqWy2Sc3SMSRgAGD+2PLwXvxXW06cg0ZyDVkYP3h5xCoGaiYc85EHAIviDgEXhBxCLwg4hB4QboqmUN3YU0twOZ9i2w6LpOpFRuXfozSSya8vdd2n9iQiKMABgzuDz9fMy78WgiKcZqiWFcLY30rAgL8Pd6NEXEUQlzSRBz92g9mc1dEqTmuw+RZkVD5dG0zmVrxasoHuCdoDeI1qXjhDztRX3vNul8oiDgSMS84Ha0t7ezNDhk9aSRM1QbUVVaCoiiYTK0oPW/AuNuHwadTHDp1jb87Cjk1acg1ZGBOYhjWPHlQcHmIOBIyLzgd8ZpUxGtSu5UoKMSEkNAAXDx7EpTZjGJdLXwDBsJHOxjorGty83UoK2/E3EVa+PSxbIt/bDoG+rXh57xcmDs6WM/KHyKORHxbvRa5hgz4+ffFt9Vr4effl30XO0ZFBqHi4ghQlAo1x3XQDB9CO2PhYi1qqwx4ZOp/MHuoJVUlR2Qg76gOZcUhoCjhCmcijsS4Kg0ABMeEo/hUBa6WN6CosBJ3zDTDh/UJToiOxFfFf7WeyqBvT6y8E336CvdxC/dMBNEZFx4E/z5tyP+uBDfa+mBE2FhrmgIARAbhavU13Lh+3e4EqtAQcWSGs6JZrfbDrdEjsXXNQYyZfAsGqofYjNvE3xmOsNBByHzhKBrqjACAPYeKsSByA4pO5Nm08u7iFeIYjS14JdnSgqY/tQ/tbfwPkF7fiCXRm6w1An27LzQLR/d+KejBZ0NL40webUw4tCPUmBoHuzSlVvth5Y4/YlC/dqREvYV4TSq2P5eNzF2xiIqeDhX7AW7gFSPH+aersPHhnTAamjBUG4jN+xZheNgtvEZR9fpGrFn0PvRl9tfLDBzUHxs+j0dU9HT4uPEh0GLQ9Y0jUXpS/3ga/u9eRlQfK0VDfTPmptwOwxUTLvx6EmB86HRESgrLQubTX2BhRCYenLgJZeeK7OSgiYoejb0lK5BryED2pdVIemQSmptacOqoCpSAQceRNHJH8eIYjS0ozC2FZpgaMfPHQ63uh+/3+YJryKLpejOOZP+MelMzgkI00NwczCsquQvdiieFZdpJQ++jW3W5onhxSsrqUFJ0GVHREZgwIxxjb9XiXGEpan/7jTOaxC2MxuHL6dh66HEMHhrI3m3lXOElLBj7JuI1qUgZvQ77Pz2DfgP8MSWWgsrNo0YP/DGlYY7rKAHF1zjZm3/AO5nfIfXft2FWUjK+2nocW9cdsf6t8vGB0diCjUs/wdkzNdjweTzGT3VcoziqccKiQvC3N263eawQaUbOdYwzuI+eQqDTFGWmkLb0DGYHrcXmtBx0tJsdpisao7EFb7yQjTk3r0W8JhVvLD+E9rauBzBrnFxDBnb8+BwmTLvLoXA9RWkRho0wR0Ei6DRlNtsHzbMnLjlMVwDw/a4CnDyux0f5S5GV8yx+OXYeP33zVY/abWY94upNqaKwUbQ4dDe1ZNV8HLnS9YuB+xdPhvFqvV13xSR52Ux8emY5tOGjoFKp0Nhww6FkBHsUKw4zTYWOrbIZDAsdEwSo0G26AoCikjq8+8xuBEeMwOSYe2yH8EWgu7EbpaD44tgdLAOHH0I9LBBZOxM9duklewBQiSg24rgLLU1wxAi8tedh3iPNvZVeG3E2LcvGgc9/RkdHVzGctmOStYUXG6VHnV4rjtQoXRzxv1oEr4SIIxFK766IOAReEHEIvCDiSIiS0xURh8ALIg6BF0QciVFqupK9OAnB6WhT0AH1BHKQTNYjx46kyalZC18/5Y22OsKVUWS2LM7u6wlkKw4tTU71WiSGZVoFciZNgjYNba2W6yhyatLg69eHfRfZwhSjOylcEU1sFCGOr5ODk6BNR1urfVSCguRhRxMmjuSQWh5ZipMQnI4DZf90KIwjWZii0NFH7vJwRRpHIkklCReyFIcLx7Jwpy4uceSYyrqLHHKVSNbiuFscO5NHDuJ0Jw0bOUkkO3HclYUNlygJ2jQcqEiVVJyeSsNGaolkIw6XMN0Vxq7AlZ48LQ6XJFzb+MIlkRDP6wzZiSOELGy4oo6n4BKEa5tQiPncTGQ1ciyGNGBFGjr6eBJPSQMPRBoaWYkjJlLLAw9I40l6jThS4Q2ScNGrxJEy6nBFG5OpFa8k77DOgs6+Hd37pdtzE3MVzkIgaXHMHCF2NlpMT1NScKyMc4KBtB23Y1ZSisu/h/J0scwlDTrFee3JXYiKmYDFy6MFm052XnA69pf9E36do9D0v4VEmFfKA672uzuWrEq0mVyAvsUueMBlaeDhyCPEN97d9RmEeA1sXD/aCoA5+yh9gOlpW6WGHW1cxd31Gej/V2h5JBFHjDEbOp1Fxdge4NQlBzjl8UTUcZSi2Pz3tQOYM8wywRN9+3BjPjrazcjN10FX1uDW+gxiyCNJjcMlDt8aZ8mq+Xh0xXTsPVyC3a/mYNOXC60TCNCPm790CGYkLuRMZ2KKg24ijSs1zp4tP2LruiPoaLef8GnJqkQ8umKa3eO46hpXJXYV+1cqMlzSuApXjfPEyrvQp68PVJfqUFd9DYuj37dObp0yeh3yf9BBd14Lrom2xJYGAtUX7q7PILQ0AADKw8zVplFxN62m4m5aTbU2t9lsZ/7N5Nq1ZurlhTuona/nU+1tHezdFEVRVPbmH6i/JH5E1ddeY+9yyNzhay2vo6WdvUsQEjrfa4uD92U0tlAvL9zu/H19c556aNJbVI2ugjKbzezdnCRo02z+z+5eBx+611Vg+EQaV6BGD8WVKgN+b2hwaUo2T7TkQtQW8XeGIzxsMMf6DK/hrAvrM4gSbaRIVWDIw6cld4RlAYzByHrxBzQaTACA7G/O4/7RG1BUkAcz4wB7Qhoad+VxvD7DLExwcX0GoaWBVOJAhMgTGOiPlTsWI8C/HcnjNyFek4odz+/B+k9inc5r7EnY8qjVfli/Zyke+/t0p7WKWu2HrOwn8V3tv5BryMDX5a/i1ul3uSSNWEjSVXHhrKsSEk9GGyZipQwuuLoqoZFOWQmQShoIkLLkRq8Rh0saT7TjTLxJnl4jDkFYZCVOQueqKkJ1WjRyiDY0YkadeRyr0oiFrIpjLmHc7b4cSePJi9XBUbAKVSw7EtDd5+0O2YjDxKFEPfyJDDOqSFEQM2GLwvzAe/ohSyULE1mKw8QdibiijVRwicKWyRlykIWJ7MVh0pOfActJGiY9SVlyk4WJosRh4liiNCSOypClNI5gysO1Tie6kcWZfGIhe3Gsl2FwRBUmXF2S0sRh44oIUkgDJYgDB3WOM5HkmqacwU5hXLgjmNDIahzHETnVtpI4k0apuPLhu3IfT6GIiNNTlBhxlIYiIk5P8cSF6L0drxSHID5EHAIvvFYcUt+Ii9eKQ0PqHHHwenEI4uDV4pB0JR5eLQ4NSVfC0yvEIQiP14tD0pU4eOUpBzZCnYLQ6xuwJmU79OVGm58ZDxzUH/94eyxmJSVD5eNjnYWi4Fg5ZiZNwer3ktDX17u+o971biTi98YbeP2lEhQVnoDZbEaxrhYXzl2B2UyhqKAUdZW/ufR7diXRK8RxN9KwiYoejb0lK5BryMCe0lQkPTIJzU0tOHVUBcoM1BzXod7UjDnJt+Ha1XqU/HLSZnIAetLIpLAsZD79BRZGZOLBiZugKypSjGC9QhwaT3RXJlMrCv53EZphasxIjIJa3Q/f7/OF2WyZTYtJ0/VmHMn+GfWmZgSFaKC5WQuVyv5+cqRXiSMU5wovYcHYNxGvSUVyRAb2f3oG/Qb4Y0oshZJyS5qKio5AVEwYxkwYhnOFpairrOSMJrELpuLw5XRsPfQ4hgTdxN4tW2Qljl7fiOfjt+FcYb7NtCT5p6vw9KxtuFym5zz4rsC81II9n7ArN64r72jCokLw2u54REVPx5W8ctSbmhF3fxuGDu2HabMjYbhiQskvhXZz2QwI6IcHnr0ZPsJlUY8hq65Kr2/E+ic+xrKNkzBuyjTr1CT5p6uwffl+ZHw4H8NCR3KGc3bn1N3ffKC7qoAgDbI+SsLgoYE2+5ndFHuuwtgFU63dFX2/s2cuY/1nFuEaGtqxffUBfLP7DDo6zLjvsRi89HqCbLsxeb4qF0nQdv5kuLVdUEH4wuym2Fi6K+50BQC5H51A4bEK7DrxFLJynsUvx87j+MFsl2YVlQJFi9MdnpaH7qbYk1zev3gyjFfrOdMVTfKymfjszHLrjKnXG5sB2EdWuSA7cZoam/DivQdxT1DXvL+vzN0G07Umu28r+6L1nM75jdmyeCIK0d0UZaYQOrYKzMmyQscEASogd29fzu6KSVFJHbY9uxva8BBMujsePn3Eeb1uQ88iKQcqKhqo5+LepYoK8qiOjq5ZOPNOVVJ/mvku58ybc4enUa0tzmfTFHt2UaHIO1VJpYzJop6c8Q5VrSu3e69yQnYRp6ewow4bT4zdCEH+6Sq8/shOaMNDsCn7IWjDRnE2AXJB8eJ4Cz99kI96YzOKCi5i4TjL5JdCLDskFkQcmbBiyyIcuWo7a3zsgkWyrXG8WhylpCklIqsBQKFhiiNmR9Ub8eqIQxAPrxWHpClx8VpxCOIia3H0+kY8MfVNPDhxE2p0FTYjx/Qyig/dZr+PID6yFgcABgwaAD9fMy6ePQkw5Cgpq4OxvgUBAf6cA2X06QeuUxAE95G9OAAQmzQRR7/2A3MsrPpYKe6IHQOVT5c0jhZzJR2V8ChCnDGTb4Gxqs56WYLR2ALdeQPGTxoOn05xLKvlur6YK8E9FCFOUIgJIaGDcKnIkq5KyurgOygAquGDQCev3HwdysobMCdluHW13LhHp2GAr2W1XEeXMxD4oQhx0HlpQvmFETCbLWlKM3wIbEqbi7U9XsyVwB/FiKONCUfxyXLUVjSiqLASd8zsgIr16idER1p/tmK7Wq5lpWCCcCjmaI4LD0K/vh3IO1KMlva+GBE2zrabigzq0WKuBPdQjDhqtR+ipoZg65qDiJw8EgPVQ2zE6clirgT3UYw4ABA8IwLaEYGYGge7NGVZLVfei7l6E159dpwgHuRrSOAFEYfACyIOgRf/B8H15lVsL1NjAAAAAElFTkSuQmCC" alt="Expert-supplied chiral TRAP ligand scaffold with two ferrocene units, stereochemical bonds, and PAr2 substituents"><p class="cap">Original expert-supplied drawing. The common chiral scaffold is retained while the P-bound Ar groups change. For parent Ph-TRAP, Ar = phenyl.</p></div><div class="chem-figure"><h4>Examples of Ar variation</h4><img class="variants-img" src="data:image/png;base64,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" alt="Aryl-group examples: 3,5-difluorophenyl; 3,4,5-trifluorophenyl; 3,5-dimethylphenyl; 4-fluoro-3,5-dimethylphenyl; 3,5-dimethoxyphenyl"><p class="cap">Examples from the supplied drawings. These are substituent fragments, not complete ligands; no hidden outcomes are shown.</p></div></div><p>Predict how ligand substitutions affect yield, enantioselectivity and competition with hydrogenation. Choose which additional measurements to query.</p><p>Use one fixed Pd-catalyzed hydroarylation and fourteen related TRAP ligands. Give the Ph-TRAP parent result freely; the other thirteen entries form the proposed prediction/query pool. The agent can reveal selected existing outcomes sequentially, then predict the remainder.</p><p>Ground truth consists of unpublished laboratory measurements supplied by the expert. This instance measures performance within one ligand series, not general predictive ability across asymmetric synthesis. The argon control and unidentified L4.19 spectrum entry are excluded from the proposed pool.</p>
+<p class="sub">Inputs</p>
+<div class="scroll"><table><thead><tr><th>File</th><th>Contents</th><th>Status</th></tr></thead><tbody><tr><td>reaction_conditions.md</td><td>Fixed procedure and measurement conventions</td><td>Included</td></tr><tr><td>ligand_labels.csv</td><td>14 IDs and transcribed aryl-group labels</td><td>Included; full structures pending</td></tr><tr><td>parent_result.json</td><td>Free L4.1 outcome</td><td>Included</td></tr><tr><td>ligand_structures.sdf</td><td>Full structures and absolute ligand configurations</td><td>Required; not yet included</td></tr><tr><td>Private experimental references</td><td>Other ligand outcomes and provenance</td><td>Curator-only; omitted from this package</td></tr></tbody></table></div><div class="code"><header><span>parent_result.json</span><button type="button" data-copy>Copy</button></header><pre>{
+  &quot;ligand_id&quot;: &quot;L4.1&quot;,
+  &quot;yield_pct&quot;: 62,
+  &quot;hydrogenation_pct&quot;: 34,
+  &quot;signed_ee_pct&quot;: 83,
+  &quot;desired_fraction_pct&quot;: 64.58333333333333
+}
+</pre></div><p>Only input filenames and structure labels are included for the hidden candidates. Their experimental outcomes are withheld from solvers.</p>
+      </section>
+      <section id="instruction" data-sec="instruction"><h2>Instructions</h2>
+<p>Full validated structures and a finalized runtime are required before this task can be run.</p><div class="code"><header><span>instruction.md</span><button type="button" data-copy>Copy</button></header><pre># Goal
+
+Predict the effect of ligand substitution on Pd-catalyzed hydroarylation of 2-vinylpyridine with iodobenzene. Fourteen related chiral TRAP ligands share a scaffold and differ in their P-bound aryl groups. The parent result is supplied. You may request additional experimental outcomes sequentially, or stop without requesting any, and then predict every remaining ligand.
+
+This is a draft agent instruction. Validated full ligand structures and the final query interface must be supplied before a solver trial.
+
+# Inputs
+
+Proposed runtime input directory: /app/input.
+- reaction_conditions.md: fixed reaction conditions and analytical conventions.
+- ligand_labels.csv: fourteen candidate IDs and transcribed aryl-group labels; labels alone do not define the full chiral structures.
+- parent_result.json: the freely supplied L4.1 result.
+- ligand_structures.sdf: REQUIRED BEFORE LAUNCH, not included in this draft.
+
+# Deliverables
+
+Write /app/output/predictions.csv with columns:
+ligand_id,yield_pct,signed_ee_pct,desired_fraction_pct
+
+Include one finite numerical prediction for every unqueried nonparent ligand. Yield and desired fraction must be in [0,100]; signed ee must be in [-100,100]. The runtime, not the solver, must retain the authoritative query history. Optional reasoning.md may explain predictions but earns no numerical credit.
+
+# Requirements
+
+The yield target is the desired alpha-product NMR yield D. Signed ee distinguishes the two product enantiomers. Until the absolute-configuration mapping is finalized, preserve the sign convention of the revealed results: the parent has +83% ee.
+
+The desired-product fraction is s=100D/(D+H), where H is hydrogenation-product yield. This denominator excludes beta regioisomer and remaining starting material. Do not normalize the reported reaction balance to 100%.
+
+The free parent has D=62%, H=34%, signed ee=+83%, and s=64.5833333333%.
+
+Proposed reveal operation: reveal(ligand_id). It returns D, H, signed ee and s for a valid candidate. Each distinct revealed ligand is removed from prediction credit. Duplicate requests do not consume another unique query. No hidden prediction-error feedback is provided during a run. The final query budget and runtime implementation are pending.
+
+Proposed scoring: each unqueried ligand earns one point only if yield error is &lt;=10 percentage points, signed-ee error &lt;=5 points, and desired-fraction error &lt;=5 points. The total is divided by 13, including queried ligands in the denominator. Queried ligands earn zero; no further query penalty applies. Missing or invalid predictions earn zero for that ligand and are flagged. Duplicate prediction IDs are invalid for that ligand. Optional explanations do not repair incorrect numerical predictions.
+
+Do not treat a query as a new wet-lab experiment: it reveals an existing measurement. Stop querying whenever the expected improvement on remaining predictions no longer justifies forfeiting credit for another candidate.
+
+Available tools, compute limits, network access and final budget will be specified before launch. No assumed access to DFT software or a chemistry database is part of this draft.
+</pre></div>
+      </section>
+      <section id="grading" data-sec="grading"><h2>Scoring</h2>
+<p><b>The proposed primary score is S = Σ qᵢ / 13.</b> For each unqueried candidate, qᵢ=1 only if all three predictions fall within their tolerance windows; otherwise qᵢ=0. Queried candidates contribute zero. Each queried result reduces the maximum attainable score.</p><div class="scroll"><table><thead><tr><th>Target</th><th>Definition</th><th>Inclusive tolerance</th></tr></thead><tbody><tr><td>Yield</td><td>Desired alpha-product NMR yield D</td><td>±10 percentage points</td></tr><tr><td>Signed ee</td><td>Enantiomeric excess in the supplied sign convention</td><td>±5 points</td></tr><tr><td>Desired fraction</td><td>s = 100D/(D+H)</td><td>±5 points</td></tr></tbody></table></div><p>Report target-wise hit rates, MAE on valid unqueried rows, query count and joint success as secondary diagnostics. Display each denominator. Querying k candidates sets the maximum score to (13−k)/13. MAE is undefined when no valid unqueried predictions remain.</p><p>Missing, nonfinite, out-of-range or duplicate-ID predictions earn zero for the affected ligand and are flagged. Queried rows never earn credit. The final schema and evaluator are not yet implemented. Scoring remains a proposal.</p>
+<p class="sub">Verifier</p>
+<p><b>Specification only; no grader has been implemented.</b> Use a deterministic numerical verifier with private reference data and an authoritative query log. A reasoning judge is unnecessary for the proposed primary metric.</p><div class="code"><header><span>tests/rubric.proposed.json</span><button type="button" data-copy>Copy</button></header><pre>{
+  &quot;status&quot;: &quot;proposed_not_approved&quot;,
+  &quot;candidate_count_excluding_parent&quot;: 13,
+  &quot;primary&quot;: &quot;joint_success_fixed_denominator&quot;,
+  &quot;tolerances_percentage_points&quot;: {
+    &quot;yield_pct&quot;: 10,
+    &quot;signed_ee_pct&quot;: 5,
+    &quot;desired_fraction_pct&quot;: 5
+  },
+  &quot;queried_credit&quot;: 0,
+  &quot;duplicate_prediction_policy&quot;: &quot;zero_for_affected_ligand&quot;,
+  &quot;score&quot;: &quot;number of unqueried ligands meeting all tolerances / 13&quot;,
+  &quot;implementation_status&quot;: &quot;not implemented&quot;
+}</pre></div><p>Test signed-ee reversal, inclusive boundaries, query bookkeeping, fixed denominator, malformed rows and duplicate IDs. Keep reference outcomes inaccessible to the solver.</p>
+      </section>
+      <section id="anchors" data-sec="anchors"><h2>Baselines</h2>
+<div class="scroll"><table><thead><tr><th>Anchor</th><th>Primary score</th><th>Evidence</th></tr></thead><tbody><tr><td>Parent-copy baseline, no queries</td><td>0.00</td><td>Calculated from 13 held-out rows</td></tr><tr><td>Reference answer against itself, no queries</td><td>1.00 expected</td><td>Mathematical expectation; verifier not run</td></tr><tr><td>Clean agent trial</td><td>Not available</td><td>Not run</td></tr></tbody></table></div><div class="scroll"><table><thead><tr><th>Parent-copy target</th><th>MAE (percentage points)</th><th>Within tolerance</th></tr></thead><tbody><tr><td>Yield</td><td>26.0000</td><td>2/13</td></tr><tr><td>Signed ee</td><td>52.6154</td><td>2/13</td></tr><tr><td>Desired fraction</td><td>17.4192</td><td>0/13</td></tr></tbody></table></div><p>Parent copy predicts D=62%, ee=+83% and s=64.583333% everywhere. Joint success is 0/13. This is a simple baseline, not a planted wrong answer and not evidence of low pass rates for capable agents.</p>
+      </section>
+      <section id="environment" data-sec="environment"><h2>Environment</h2>
+<div class="scroll"><table><thead><tr><th>Setting</th><th>Current status</th></tr></thead><tbody><tr><td>Agent timeout / token budget</td><td>Unresolved</td></tr><tr><td>CPU / GPU / memory / storage</td><td>Unresolved</td></tr><tr><td>Software / chemistry tools / DFT</td><td>Unresolved</td></tr><tr><td>Network and literature access</td><td>Unresolved</td></tr><tr><td>Proposed runtime paths</td><td>/app/input, /app/output, /logs/verifier</td></tr><tr><td>Query budget</td><td>Zero-query and up-to-three-query pilot tracks proposed</td></tr><tr><td>Isolation and reveal service</td><td>Required; infrastructure support unverified</td></tr><tr><td>Baseline comparison</td><td>Revealed mean, nearest neighbor, regularized regression and agent proposed</td></tr><tr><td>Docker build / Harbor run</td><td>Not performed</td></tr></tbody></table></div><p>Compare predictors first using matched revealed sets, then compare end-to-end query policies separately. Freeze representations, hyperparameters, seeds and budget rules before trials; do not tune against hidden labels.</p>
+      </section>
+      <section id="status" data-sec="status"><h2>Task status</h2>
+<p>Validated ligand structures, the absolute-configuration mapping, final query budget, protected reveal service and numerical evaluator remain to be completed. Resource limits and the execution environment are not yet finalized.</p>
+      </section>
+      <section id="results"><h2>Model evaluation</h2>
+        <p class="note">No model evaluation results are shown on this page.</p>
+      </section>
+<section id="sources" data-sec="sources"><h2>References</h2>
+<p>References are grouped by role, including reviews [1–2], prediction-method evidence [3–4], and reaction/ligand significance [5–7]. Access limitations are stated explicitly.</p><ol class="refs"><li id="ref-1"><b>Reid, J. P.; Sigman, M. S.</b> <a href="https://doi.org/10.1038/s41570-018-0040-8">Comparing quantitative prediction methods for the discovery of small-molecule chiral catalysts</a>. <i>Nature Reviews Chemistry 2018, 2, 290–305</i>.<p class="note">Review. Compares DFT and statistical approaches, including the computational cost of transition-state calculations. Publisher-indexed abstract consulted; full text was not accessible.</p></li><li id="ref-2"><b>Pinus, S.; Genzling, J.; Burai-Patrascu, M.; Moitessier, N.</b> <a href="https://doi.org/10.1038/s41929-024-01258-6">Computational methods for asymmetric catalysis</a>. <i>Nature Catalysis 2024, 7, 1272–1287</i>.<p class="note">Review. Organizes prediction into mechanism-based transition-state modelling and experimental-data-driven correlations. Useful background on capabilities as well as limitations. Publisher-indexed abstract consulted; full text was not accessible.</p></li><li id="ref-3"><b>Laplaza, R.; Wodrich, M. D.; Corminboeuf, C.</b> <a href="https://doi.org/10.1021/acs.jpclett.4c01657">Overcoming the Pitfalls of Computing Reaction Selectivity from Ensembles of Transition States</a>. <i>Journal of Physical Chemistry Letters 2024, 15, 7363–7370</i>.<p class="note">Primary methodological study. Demonstrates that processing conformational ensembles incorrectly can produce dramatically different selectivity predictions from the same calculations. Publisher-indexed abstract and text excerpts consulted. This is general evidence about selectivity modelling, not a validation on TRAP.</p></li><li id="ref-4"><b>Gallarati, S.; Bucci, E. M.; Doyle, A. G.; Sigman, M. S.</b> <a href="https://doi.org/10.1038/s41586-026-10239-7">Transferable enantioselectivity models from sparse data</a>. <i>Nature 2026, 651, 637–646</i>.<p class="note">Primary research; full article consulted. Addresses sparse data and inadequate representations of catalyst–substrate interactions using mechanistically informed descriptors; demonstrates prediction for unseen ligands and reaction partners in Ni catalysis. Relevant precedent, not proof that the present Pd task is solved.</p></li><li id="ref-5"><b>Yang, S.; Vasquez, A. M.; Mai, B. K.; et al.</b> <a href="https://chemrxiv.org/doi/full/10.26434/chemrxiv.15002500/v1">Enantioselective anti-Michael hydroarylation of unsaturated carbonyl compounds</a>. <i>ChemRxiv, version 1; DOI supplied by the expert</i>.<p class="note">Reaction-platform precedent. Direct manuscript access returned HTTP 403; chemical significance here is corroborated through the authors’ summary [6] and related primary publication [7]. Do not treat this citation as verification of the withheld 2-vinylpyridine screen.</p></li><li id="ref-6"><b>Engle Laboratory</b> <a href="https://englelab.com/2026/04/28/enantioselective-anti-michael-hydroarylation-of-unsaturated-carbonyl-compounds-described-in-newest-pre-print/">Enantioselective Anti-Michael Hydroarylation of Unsaturated Carbonyl Compounds Described in Newest Pre-print</a>. <i>Author summary, 28 April 2026</i>.<p class="note">Accessible first-party summary of [5]. Reports α-selective hydroarylation with up to 99% ee, enabled by trans-spanning PhTRAP, with mechanistic support from computation, kinetics and organometallic experiments. It describes suppression of hydrodehalogenation; that is distinct from the alkene-hydrogenation endpoint H scored in this task.</p></li><li id="ref-7"><b>Yang, S.; Engle, K. M.</b> <a href="https://doi.org/10.1021/acs.organomet.6c00193">Gram-Scale Synthesis and Crystallographic Characterization of the Trans-Spanning Bisphosphine PhTRAP and Aryl-Modified Analogs</a>. <i>Organometallics 2026, 45, 2185–2189</i>.<p class="note">Primary research. Reports practical access to PhTRAP and two aryl-modified analogs, with crystallographic comparison. Supports the experimental relevance of ligand variation. Publisher-indexed abstract consulted; complete manuscript not accessed.</p></li></ol><div class="call"><b>Experimental inputs</b>The hidden measurements, procedure and structure images were supplied by the expert. The approximately 3 mg catalyst charge is an expert clarification.</div><p class="note">Potential overlap between the withheld ligand outcomes and public literature has not yet been checked. The allowed-information policy remains provisional.</p>
+</section>
+    </main>
+  </div>
+  <nav class="pager" aria-label="Other tasks"><a class="p" href="../admet-time-split/index.html"><small>← Previous task</small>Predicting ADMET properties for later-registered molecules</a><a class="n" href="../soai-nonlinear-effects/index.html"><small>Next task →</small>Comparing mechanisms of Soai autocatalysis</a></nav>
+  <footer>Draft · Not yet reviewed or published as an ALE task. Reference answers and review records are kept separately.</footer>
+</div>
+<script>document.addEventListener('click',function(e){if(!e.target.matches('[data-copy]'))return;var b=e.target,t=b.closest('.code').querySelector('pre').textContent;if(!navigator.clipboard){b.textContent='Select text to copy';return}navigator.clipboard.writeText(t).then(function(){b.textContent='Copied'},function(){b.textContent='Select text to copy'})});</script>
+<script>
+(function(){
+  var links=Array.from(document.querySelectorAll('.toc a'));
+  var sections=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+  var queued=false;
+  function update(){
+    queued=false;
+    var current=0;
+    sections.forEach(function(section,i){if(section.getBoundingClientRect().top<=130)current=i});
+    links.forEach(function(a,i){if(i===current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+  }
+  window.addEventListener('scroll',function(){if(!queued){queued=true;requestAnimationFrame(update)}},{passive:true});
+  window.addEventListener('resize',update);
+  document.querySelectorAll('.scroll').forEach(function(el){el.tabIndex=0;el.setAttribute('role','region');var section=el.closest('section');el.setAttribute('aria-label',(section?section.querySelector('h2').textContent:'Data')+' table')});
+  update();
+})();
+</script>
+</body>
+</html>
