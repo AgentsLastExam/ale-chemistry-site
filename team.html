@@ -153,7 +153,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 .nav .r a{display:inline-flex;align-items:center;height:60px;border-bottom:2px solid transparent;margin-bottom:-1px;color:inherit;text-decoration:none}
 .nav .r a:hover{color:var(--ink)}
 .nav .r{gap:20px}
-@media(max-width:820px){.nav{height:auto;flex-wrap:wrap;gap:4px 16px;padding:10px 0}.nav .r{order:3;flex:0 0 100%;margin:0;gap:16px;flex-wrap:wrap}.nav .r a{height:36px}.nav .lang{margin-left:auto}}
+@media(max-width:900px){.nav{height:auto;flex-wrap:wrap;gap:4px 16px;padding:10px 0}.nav .r{order:3;flex:0 0 100%;margin:0;gap:2px 16px;flex-wrap:wrap}.nav .r a{height:36px}.nav .lang{margin-left:auto}}
 .nav .r a.on{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
 .btn{display:inline-flex;align-items:center;height:42px;padding:0 20px;border-radius:10px;background:var(--ink);color:var(--bg,#fff);font-weight:500;text-decoration:none;font-size:15px}
@@ -197,7 +197,7 @@ footer{max-width:none}
 html{scroll-behavior:smooth}
 body{overflow-x:clip}
 .nav{position:sticky;top:0;z-index:30;border-bottom-color:transparent}
-.nav:before{content:"";position:absolute;inset:0 -100vw;z-index:-1;background:var(--bg,#f7f7f4);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.nav:before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background:var(--bg,#f7f7f4);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .hero{position:relative;overflow:hidden;margin-top:26px;padding:64px 56px 58px;border-radius:26px;text-align:left;color:#dfeeee;
   background:#0a2a31}
 .hero .crumb{color:#8fb8b8}.hero .crumb b{color:#7fe3da}
@@ -282,7 +282,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 <title>Team · ALE Chemistry</title>
 <div class="wrap">
   <nav class="nav" aria-label="Site"><span class="brand"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M24 12 L34.4 18 V30 L24 36 L13.6 30 V18 Z"/><circle class="af" cx="24" cy="24" r="3.2"/></svg>ALE Chemistry</span>
-    <span class="r"><a href="index.html" data-en="Home" data-zh="首页">Home</a><a href="open-problems.html" data-en="Grand challenges" data-zh="前沿挑战">Grand challenges</a><a href="problems.html" data-en="Example tasks" data-zh="示例题目">Example tasks</a><a href="taxonomy.html" data-en="Taxonomy" data-zh="分类">Taxonomy</a><a class="on" aria-current="page" href="team.html" data-en="Team" data-zh="团队">Team</a></span><button type="button" class="lang" id="langBtn" aria-label="Change language">中文</button>
+    <span class="r"><a href="index.html" data-en="Home" data-zh="首页">Home</a><a href="blog.html" data-en="Blog" data-zh="博客">Blog</a><a href="open-problems.html" data-en="Grand challenges" data-zh="前沿挑战">Grand challenges</a><a href="problems.html" data-en="Example tasks" data-zh="示例题目">Example tasks</a><a href="taxonomy.html" data-en="Taxonomy" data-zh="分类">Taxonomy</a><a class="on" aria-current="page" href="team.html" data-en="Team" data-zh="团队">Team</a></span><button type="button" class="lang" id="langBtn" aria-label="Change language">中文</button>
   </nav>
   <main>
   <header class="team-intro">
@@ -310,7 +310,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,su
 var LANG="en"; try{LANG=localStorage.getItem("ale-lang")||"en"}catch(e){}
 function FOOT(L){var z=L!=="en";return '<div class="ft"><div class="fa"><b>ALE Chemistry</b><p>'+
   (z?"面向化学与化工的 Agents\u2019 Last Exam。":"Agents\u2019 Last Exam for chemistry and chemical engineering.")+
-  '</p></div><nav class="fl" aria-label="Footer"><a href="index.html">'+(z?"首页":"Home")+'</a><a href="problems.html">'+(z?"示例题目":"Example tasks")+'</a><a href="open-problems.html">'+(z?"前沿挑战":"Grand challenges")+'</a><a href="taxonomy.html">'+(z?"分类":"Taxonomy")+'</a><a href="team.html">'+(z?"团队":"Team")+
+  '</p></div><nav class="fl" aria-label="Footer"><a href="index.html">'+(z?"首页":"Home")+'</a><a href="blog.html">'+(z?"博客":"Blog")+'</a><a href="problems.html">'+(z?"示例题目":"Example tasks")+'</a><a href="open-problems.html">'+(z?"前沿挑战":"Grand challenges")+'</a><a href="taxonomy.html">'+(z?"分类":"Taxonomy")+'</a><a href="team.html">'+(z?"团队":"Team")+
   '</a><a href="https://agents-last-exam.org/">Agents\u2019 Last Exam</a></nav></div><div class="fc">Copyright \u00a9 2026 ALE Chemistry</div>'}
 function paint(){document.documentElement.lang=LANG==="en"?"en":"zh-CN";
   [].forEach.call(document.querySelectorAll("[data-en]"),function(e){e.textContent=e.getAttribute(LANG==="en"?"data-en":"data-zh")});
