@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Two-Sided Energy Bounds for Quantum Chemistry · ALE Chemistry</title>
-<meta name="description" content="Certifying strongly correlated molecular ground-state energies without a stored answer key: two-sided variational and sparse sum-of-squares bounds on 16–30 scrambled orbitals.">
+<meta name="description" content="Certifying strongly correlated molecular ground-state energies without a stored answer key: two-sided variational and sparse sum-of-squares bounds on 16–30 active orbitals.">
 <meta property="og:title" content="Two-Sided Energy Bounds for Quantum Chemistry · ALE Chemistry">
-<meta property="og:description" content="How Agents' Last Exam Chemistry grades AI solvers on 16–30 orbital quantum chemistry without storing ground-truth energies or using an LLM judge.">
+<meta property="og:description" content="How Agents’ Last Exam Chemistry grades AI solvers on 16–30 orbital quantum chemistry without storing ground-truth energies or using an LLM judge.">
 <meta property="og:type" content="article">
 <link rel="canonical" href="https://ale-chemistry.org/blog/2026/ale-chem-exact-bracket/">
 <meta property="og:url" content="https://ale-chemistry.org/blog/2026/ale-chem-exact-bracket/">
@@ -25,7 +25,7 @@
   --paper-warm:#f6f6f2;
   --ink:#15171c;
   --body:#353a42;
-  --muted:#575d66;
+  --muted:#4a505a;
   --line:#e4e5e0;
   --line-strong:#c9cbc4;
   --teal:#0b6b6f;
@@ -33,25 +33,45 @@
   --red:#d92d20;
   --red-soft:rgba(217,45,32,0.09);
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --math:"Newsreader",Georgia,"Times New Roman",serif;
   --sans:"IBM Plex Sans","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",Consolas,Menlo,"SF Mono",monospace;
-  --mono-zh:"IBM Plex Mono",Consolas,"Noto Sans SC","Microsoft YaHei",sans-serif;
+  --measure:660px;
+  --wide:740px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--paper);color:var(--body);-webkit-font-smoothing:antialiased}
-body{margin:0;background:var(--paper);color:var(--body);font:400 17.5px/1.74 var(--sans);overflow-x:hidden}
+body{margin:0;background:var(--paper);color:var(--body);font:400 17.5px/1.76 var(--sans);overflow-x:hidden}
 a{color:var(--teal);text-decoration-thickness:1px;text-underline-offset:3px}
 a:hover{color:var(--ink)}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+sub,sup{font-size:0.72em;line-height:0;position:relative;vertical-align:baseline}
+sup{top:-0.42em}
+sub{bottom:-0.22em}
 .mono,.num{font-family:var(--mono);font-variant-numeric:lining-nums tabular-nums}
-code{font-family:var(--mono);font-size:0.86em;background:var(--paper-warm);padding:0.1em 0.36em;border-radius:3px;color:var(--ink)}
+.tnum{font-variant-numeric:lining-nums tabular-nums}
+.m{font-family:var(--math);font-weight:400;font-variant-numeric:lining-nums;white-space:nowrap}
+.m i{font-style:italic}
+.m sub,.m sup{font-style:normal}
+.m sub{margin-right:0.06em}
+.en-inline{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.times{font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;font-weight:inherit}
+code{font-family:var(--mono);font-size:0.84em;background:var(--paper-warm);padding:0.06em 0.28em;border-radius:3px;color:var(--ink)}
 
-/* Bilingual toggle visibility */
+/* Bilingual toggle visibility & single font stack per language */
 html[data-lang="en"] .zh{display:none!important}
 html[data-lang="zh"] .en{display:none!important}
 html[data-lang="en"] body{font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
-html[data-lang="zh"]{--mono:var(--mono-zh);--serif:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+html[data-lang="zh"]{--serif:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;text-spacing-trim:trim-start}
+html[data-lang="zh"] .kicker,
+html[data-lang="zh"] .byline .tnum,
+html[data-lang="zh"] .hero-stage-v,
+html[data-lang="zh"] .hero-presets,
+html[data-lang="zh"] .hero-hint,
+html[data-lang="zh"] .fig-meta,
+html[data-lang="zh"] .scrub-lbl,
+html[data-lang="zh"] .detail-meta{font-family:var(--sans);font-variant-numeric:lining-nums tabular-nums}
 
 /* Quiet top navigation echoing ale-chemistry.org */
 .topbar{border-bottom:1px solid var(--line);background:var(--paper-warm)}
@@ -69,37 +89,38 @@ html[data-lang="zh"]{--mono:var(--mono-zh);--serif:"Noto Sans SC","PingFang SC",
 .lang-btn:hover{border-color:var(--ink)}
 
 /* Opening monograph header (Thinking Machines / Distill discipline) */
-.essay-head{max-width:900px;margin:0 auto;padding:22px 24px 4px;text-align:center}
+.essay-head{max-width:900px;margin:0 auto;padding:24px 24px 6px;text-align:center}
 .kicker{font:400 13px/1.4 var(--mono);color:var(--muted);letter-spacing:0.01em;margin:0 0 8px}
-.essay-head h1{font:500 clamp(30px,4.2vw,42px)/1.12 var(--serif);font-variant-numeric:lining-nums;color:var(--ink);margin:0 auto 10px;max-width:25ch;letter-spacing:-0.015em;text-wrap:balance}
-.subtitle{font:400 clamp(16px,1.85vw,19px)/1.48 var(--serif);font-variant-numeric:lining-nums;color:var(--muted);margin:0 auto 10px;max-width:58ch;text-wrap:pretty}
-.byline{font:400 13.5px/1.5 var(--sans);color:var(--muted);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 16px}
+.essay-head h1{font:500 clamp(30px,4.2vw,42px)/1.14 var(--serif);font-variant-numeric:lining-nums;color:var(--ink);margin:0 auto 10px;max-width:25ch;letter-spacing:-0.015em;text-wrap:balance}
+html[data-lang="zh"] .essay-head h1{max-width:34ch}
+.subtitle{font:400 clamp(16px,1.85vw,19px)/1.5 var(--serif);font-variant-numeric:lining-nums;color:var(--muted);margin:0 auto 10px;max-width:58ch;text-wrap:balance}
+.byline{font:400 13.5px/1.5 var(--sans);color:var(--muted);display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 14px}
 .byline span,.byline a{white-space:nowrap;display:inline-flex;align-items:center;min-height:28px}
 
 /* Hero Visual Theorem: native HTML5 real-time 3D copperplate + razor-sharp vector SVG */
 .hero-theorem{max-width:960px;margin:8px auto 6px;padding:0 24px}
-.hero-stage-box{position:relative;width:100%;max-width:820px;aspect-ratio:960/405;margin:0 auto;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:pan-y}
+.hero-stage-box{position:relative;width:100%;max-width:820px;aspect-ratio:960/415;margin:0 auto;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:pan-y}
 .hero-stage-box.is-dragging{cursor:grabbing}
 .hero-stage-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero-stage-box svg.hero-overlay{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;overflow:visible}
-.hero-ctrl-bar{max-width:740px;margin:4px auto 0;padding-top:8px;border-top:1px solid var(--line)}
+.hero-ctrl-bar{max-width:780px;margin:4px auto 0;padding-top:10px;border-top:1px solid var(--line)}
 .hero-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
 .hero-stage-k{font:600 13.5px/1.3 var(--sans);color:var(--ink)}
-.hero-stage-v{font:400 12.5px/1.35 var(--mono);color:var(--muted);margin-top:2px}
+.hero-stage-v{font:400 12.5px/1.38 var(--mono);color:var(--muted);margin-top:2px;font-variant-numeric:lining-nums tabular-nums}
 .hero-stage.is-target .hero-stage-k,.hero-stage.is-target .hero-stage-v{color:var(--red)}
 .hero-stage.is-astra .hero-stage-v{color:var(--teal)}
-.hero-scrub-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin:8px auto 0;max-width:680px}
-.hero-scrub-wrap{display:flex;align-items:center;gap:10px;flex:1 1 240px;max-width:340px}
-.hero-scrub-lbl{font:400 11.5px/1.2 var(--mono);color:var(--muted);white-space:nowrap}
-.hero-presets{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px 12px;font:400 12px/1.3 var(--mono)}
-.hero-preset{display:inline-flex;align-items:center;gap:4px;min-height:28px;color:var(--muted);border-bottom:1px dashed var(--line-strong);padding:2px 0;transition:color .14s,border-color .14s}
-.hero-preset:hover,.hero-preset.on{color:var(--ink);border-bottom-color:var(--ink)}
-.hero-preset.is-red.on,.hero-preset.is-red:hover{color:var(--red);border-bottom-color:var(--red)}
-.hero-hint{text-align:center;font:400 12px/1.4 var(--mono);color:var(--muted);margin:4px 0 0;transition:opacity .4s}
-.hero-caption{max-width:66ch;margin:10px auto 0;text-align:center;font-size:14px;line-height:1.58;color:var(--muted)}
+.hero-scrub-row{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px auto 0;max-width:700px}
+.hero-scrub-wrap{display:flex;align-items:center;width:100%;max-width:520px}
+.hero-presets{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 8px;font:400 12px/1.3 var(--mono)}
+.hero-preset{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid transparent;color:var(--muted);white-space:nowrap;transition:color .14s,background-color .14s,border-color .14s}
+.hero-preset:hover{color:var(--ink);background:var(--paper-warm)}
+.hero-preset.on{color:var(--ink);background:var(--paper-warm);border-color:var(--line-strong);font-weight:500}
+.hero-preset.is-red:hover,.hero-preset.is-red.on{color:var(--red);background:var(--red-soft);border-color:rgba(217,45,32,0.28)}
+.hero-hint{text-align:center;font:400 12px/1.4 var(--mono);color:var(--muted);margin:10px 0 0;transition:opacity .35s}
+.hero-caption{max-width:64ch;margin:10px auto 0;text-align:center;font-size:14px;line-height:1.6;color:var(--muted);text-wrap:balance}
 
 /* Monograph body shell with whisper-quiet left TOC on wide screens */
-.shell{max-width:1136px;margin:40px auto 0;padding:0 24px 96px;display:grid;grid-template-columns:188px minmax(0,1fr);gap:56px;align-items:start}
+.shell{max-width:1136px;margin:44px auto 0;padding:0 24px 96px;display:grid;grid-template-columns:188px minmax(0,1fr);gap:56px;align-items:start}
 .rail{position:sticky;top:36px;padding-top:6px}
 .rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 .rail a{display:flex;align-items:center;min-height:28px;font-size:13.5px;line-height:1.35;color:var(--muted);text-decoration:none;padding:4px 0 4px 14px;position:relative;transition:color .15s}
@@ -108,46 +129,55 @@ html[data-lang="zh"]{--mono:var(--mono-zh);--serif:"Noto Sans SC","PingFang SC",
 .rail a.on{color:var(--ink);font-weight:500}
 .rail a.on::before{background:var(--ink)}
 
-.spine{min-width:0;max-width:740px}
-.spine section{padding:44px 0 0;border-top:1px solid var(--line);margin-top:44px;scroll-margin-top:28px}
+.spine{min-width:0;max-width:var(--wide)}
+.spine section{padding:48px 0 0;border-top:1px solid var(--line);margin-top:48px;scroll-margin-top:28px}
 .spine section:first-child{border-top:0;margin-top:0;padding-top:0}
-.spine h2{font:500 clamp(24px,3vw,30px)/1.22 var(--serif);font-variant-numeric:lining-nums;color:var(--ink);margin:0 0 18px;letter-spacing:-0.01em;text-wrap:balance}
+.spine h2{font:500 clamp(24px,3vw,30px)/1.24 var(--serif);font-variant-numeric:lining-nums;color:var(--ink);margin:0 0 18px;letter-spacing:-0.01em;text-wrap:balance}
 .spine h3{font:600 17.5px/1.35 var(--sans);color:var(--ink);margin:28px 0 10px}
-.spine p{margin:0 0 16px;max-width:64ch}
-.spine ul,.spine ol{margin:0 0 18px;padding-left:22px;max-width:64ch}
-.spine li{margin-bottom:8px}
+.spine section > p{margin:0 0 16px;max-width:var(--measure);text-wrap:pretty}
+.spine section > ul,.spine section > ol{margin:0 0 18px;padding-left:22px;max-width:var(--measure)}
+.spine section > ul li,.spine section > ol li{margin-bottom:10px;text-wrap:pretty}
+.spine section > ul.bound-list{list-style:none;padding-left:0}
+.bound-list li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:baseline;margin-bottom:12px}
+.bound-list .swatch{width:9px;height:9px;border-radius:2px;margin:0;transform:translateY(-1px)}
 
-/* Prose-bound direct color encoding (no legend boxes needed) */
+/* Prose-bound direct color encoding */
 .c-teal{color:var(--teal);font-weight:600}
 .c-red{color:var(--red);font-weight:600}
 .c-ink{color:var(--ink);font-weight:600}
+.m.c-teal,.m.c-red,.m.c-ink{font-weight:500}
 .swatch{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:0px}
 .sw-teal{background:var(--teal)}
 .sw-ink{background:var(--ink)}
 .sw-red{background:var(--red)}
 .sw-gray{background:#aeb3bc}
 
-/* Quiet typographic math block */
-.eq-block{margin:26px 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;color:var(--ink)}
-.eq-main{font:400 clamp(17px,2.2vw,21px)/1.6 var(--serif);letter-spacing:0.01em;overflow-x:auto}
-.eq-frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 6px;font-size:0.92em}
-.eq-num{border-bottom:1px solid var(--ink);padding:0 8px 3px}
-.eq-den{padding:3px 8px 0}
-.eq-note{font:400 13.5px/1.6 var(--sans);color:var(--muted);max-width:60ch;margin:12px auto 0;text-align:left}
+/* Quiet typographic math display (unified Newsreader/Georgia math, full-span fraction bar, tall SVG parens) */
+.eq-block{margin:26px 0 28px;padding:18px 0 16px;background:var(--paper-warm);border-radius:6px;padding-left:22px;padding-right:22px;max-width:var(--measure);color:var(--ink)}
+.eq-main{font:400 clamp(18px,2.2vw,21.5px)/1.45 var(--math);font-variant-numeric:lining-nums tabular-nums;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0.14em;overflow-x:auto;padding:4px 0}
+.eq-clip{display:inline;white-space:nowrap}
+.eq-op{display:inline-block;margin:0 0.24em}
+.eq-paren-svg{display:inline-block;width:11px;height:2.45em;vertical-align:middle;flex:none;color:var(--ink)}
+.eq-frac{display:inline-grid;justify-items:center;vertical-align:middle;margin:0 0.06em;font-size:0.92em}
+.eq-num{justify-self:stretch;text-align:center;border-bottom:1.25px solid var(--ink);padding:0 0.36em 0.2em;white-space:nowrap}
+.eq-den{justify-self:stretch;text-align:center;padding:0.2em 0.36em 0;white-space:nowrap}
+.eq-note{font:400 13.8px/1.64 var(--sans);color:var(--muted);max-width:100%;margin:16px 0 0;text-align:left;text-wrap:pretty}
 
 /* Minimalist frameless figure blocks (Ciechanowski / Minutes of totality ethos) */
 .fig{margin:34px 0 38px;padding:24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .fig-head{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px 18px;margin-bottom:16px}
-.fig-title{font:500 14.5px/1.4 var(--sans);color:var(--ink);margin:0}
-.fig-meta{font:400 12.5px/1.4 var(--mono);color:var(--muted)}
-.fig-cap{font-size:14px;line-height:1.6;color:var(--muted);margin:14px 0 0;max-width:66ch}
+.fig-title{font:500 15px/1.4 var(--sans);color:var(--ink);margin:0;max-width:none;text-wrap:balance}
+.fig-meta{font:400 12.5px/1.4 var(--mono);color:var(--muted);display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fig-cap{font-size:14px;line-height:1.62;color:var(--muted);margin:14px 0 0;max-width:var(--measure);text-align:left;text-wrap:pretty}
 .spine section > .fig:last-child{border-bottom:0;margin-bottom:0;padding-bottom:6px}
+.mat-key{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.mat-key-dot{display:inline-block;width:8px;height:8px;border-radius:1.5px;margin-right:3px;vertical-align:-0.5px}
 
-/* Hairline minimalist slider (Minutes of totality inspired, 44px touch area) */
-.scrubber{display:flex;align-items:center;gap:14px;margin-top:18px;max-width:560px}
+/* Hairline minimalist slider */
+.scrubber{display:flex;align-items:center;gap:12px;margin-top:14px;max-width:560px}
 .scrubber.centered{margin-left:auto;margin-right:auto}
-.scrub-lbl{font:400 12.5px/1.2 var(--mono);color:var(--muted);white-space:nowrap}
-input.hairline{flex:1;-webkit-appearance:none;appearance:none;height:36px;background:transparent;cursor:pointer;margin:0}
+.scrub-lbl{font:400 12px/1.2 var(--mono);color:var(--muted);white-space:nowrap}
+input.hairline{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:36px;background:transparent;cursor:pointer;margin:0}
 input.hairline::-webkit-slider-runnable-track{height:1.5px;background:var(--ink)}
 input.hairline::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ink);margin-top:-6.75px;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--ink);transition:transform .12s}
 input.hairline:hover::-webkit-slider-thumb{transform:scale(1.18)}
@@ -157,62 +187,94 @@ input.hairline.red-accent::-webkit-slider-runnable-track{background:var(--line-s
 input.hairline.red-accent::-webkit-slider-thumb{background:var(--red);box-shadow:0 0 0 1px var(--red)}
 input.hairline.red-accent::-moz-range-thumb{background:var(--red);box-shadow:0 0 0 1px var(--red)}
 
-/* Widget 1: Eyring rate multiplier strip */
+/* Widget 1: Eyring rate multiplier strip (slider aligned directly to SVG 0–6 mHa plot!) */
 .eyring-grid{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:28px;align-items:center}
+.eyring-plot-col{min-width:0}
+.eyring-slider-wrap{margin:4px 0 0;padding-left:calc(48 / 470 * 100% - 7.5px);padding-right:calc(18 / 470 * 100% - 7.5px)}
+.eyring-slider-wrap input.hairline{width:100%;display:block}
 .eyring-readout{padding-left:22px;border-left:1px solid var(--line)}
-.eyring-big{font:500 clamp(30px,4vw,42px)/1.05 var(--serif);color:var(--red);margin:0 0 4px;font-variant-numeric:tabular-nums}
-.eyring-sub{font:400 13px/1.5 var(--mono);color:var(--ink);margin:0 0 6px}
-.eyring-desc{font:400 13.5px/1.5 var(--sans);color:var(--muted);margin:0}
-.preset-row{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font:400 12.5px/1.4 var(--mono)}
-.preset-link{display:inline-flex;align-items:center;min-height:28px;color:var(--muted);border-bottom:1px dashed var(--line-strong);padding:2px 0}
-.preset-link:hover,.preset-link.on{color:var(--ink);border-bottom-color:var(--ink)}
+.eyring-big{font:500 clamp(30px,4vw,42px)/1.08 var(--serif);color:var(--red);margin:0 0 6px;font-variant-numeric:lining-nums tabular-nums}
+.eyring-sub{font:400 13px/1.45 var(--mono);color:var(--ink);margin:0 0 6px;font-variant-numeric:lining-nums tabular-nums}
+.eyring-desc{font:400 13.5px/1.52 var(--sans);color:var(--muted);margin:0;text-wrap:pretty}
+.preset-row{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px;font:400 12.5px/1.35 var(--mono)}
+.preset-link{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid transparent;color:var(--muted);white-space:nowrap;transition:color .14s,background-color .14s,border-color .14s}
+.preset-link:hover{color:var(--ink);background:var(--paper-warm)}
+.preset-link.on{color:var(--ink);background:var(--paper-warm);border-color:var(--line-strong);font-weight:500}
 
 /* Widget 2: Scroll-driven 30x30 Hamiltonian un-scrambler */
-.matrix-layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:30px;align-items:center}
-.matrix-canvas-box{width:100%;max-width:380px;margin:0 auto}
+.matrix-canvas-box{width:100%;max-width:410px;margin:0 auto}
 .matrix-canvas-box canvas{display:block;width:100%;height:auto;aspect-ratio:1/1}
-.matrix-telemetry{display:flex;flex-direction:column;gap:14px}
-.stat-line{padding-bottom:12px;border-bottom:1px solid var(--line)}
-.stat-line:last-child{border-bottom:0;padding-bottom:0}
-.stat-k{font:500 12px/1.35 var(--mono);color:var(--muted);letter-spacing:0.01em}
-.stat-v{font:500 22px/1.25 var(--mono);color:var(--ink);margin-top:3px}
-.stat-v.teal{color:var(--teal)}
-.stat-hint{font:400 13.5px/1.5 var(--sans);color:var(--muted);margin-top:3px}
-
-/* Static 2-column verifier proof vs tamper receipt */
-.receipt-pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:26px 0}
-.receipt{padding:16px 0 16px 16px;border-left:2px solid var(--teal)}
-.receipt.bad{border-left-color:var(--red)}
-.receipt-tag{font:500 12px/1.3 var(--mono);letter-spacing:0.04em;color:var(--teal);text-transform:uppercase;margin:0 0 8px}
-.receipt.bad .receipt-tag{color:var(--red)}
-.receipt pre{margin:0;font:400 12.5px/1.6 var(--mono);color:var(--ink);white-space:pre-wrap;word-break:break-word}
+.matrix-scrubber{max-width:410px;margin:12px auto 0}
+.matrix-live{text-align:center;font:400 14px/1.55 var(--sans);color:var(--ink);margin:10px auto 0;max-width:480px;min-height:3.2em;font-variant-numeric:lining-nums tabular-nums}
+.matrix-live .mat-status{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
 
 /* Widget 3: 7-instance blind bracket chart + subtle scale switch */
-.mode-switch{display:inline-flex;gap:14px;font:400 13px/1.4 var(--sans)}
-.mode-switch button{display:inline-flex;align-items:center;min-height:28px;color:var(--muted);padding:2px 0;border-bottom:1.5px solid transparent;transition:color .15s,border-color .15s}
+.mode-switch{display:inline-flex;gap:16px;font:400 13px/1.4 var(--sans);flex-wrap:wrap}
+.mode-switch button{display:inline-flex;align-items:center;min-height:30px;color:var(--muted);padding:2px 0;border-bottom:1.5px solid transparent;transition:color .15s,border-color .15s}
 .mode-switch button:hover{color:var(--ink)}
 .mode-switch button[aria-pressed="true"]{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
 .chart-wrap{width:100%;margin-top:8px}
 .chart-wrap svg{display:block;width:100%;height:auto}
 
-/* Editorial hairline table */
-.tbl-scroll{overflow-x:auto;margin:24px 0}
-table.mono-tbl{width:100%;border-collapse:collapse;font-size:14.5px}
-table.mono-tbl th{font:500 12.5px/1.35 var(--sans);color:var(--muted);text-align:left;padding:8px 12px 10px 0;border-bottom:1.5px solid var(--ink);white-space:nowrap}
-table.mono-tbl td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
-table.mono-tbl th.r,table.mono-tbl td.r{text-align:right;font-family:var(--mono);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-table.mono-tbl tr.hl td{color:var(--ink);font-weight:500}
-table.mono-tbl tr.target td{color:var(--red);font-weight:500}
-table.mono-tbl small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+/* Editorial hairline frontier ladder (clean 4-column metrics + score bars + click-to-expand solver recipes) */
+.tbl-scroll{margin:24px 0 12px}
+.tbl-bar{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;margin-bottom:8px;font:400 12.5px/1.45 var(--sans);color:var(--muted)}
+.tbl-bar strong{color:var(--ink);font-weight:600}
+.tbl-legend{display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.tbl-legend span{display:inline-flex;align-items:center;gap:5px}
+table.mono-tbl{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed}
+table.mono-tbl th{font:500 12px/1.3 var(--sans);color:var(--muted);text-align:left;vertical-align:bottom;padding:8px 8px 9px 0;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+table.mono-tbl th:first-child,table.mono-tbl td:first-child{width:266px}
+table.mono-tbl th.bar-col,table.mono-tbl td.bar-col{padding:9px 14px 9px 10px;width:224px;white-space:nowrap}
+table.mono-tbl th.r,table.mono-tbl td.r{text-align:right;padding:9px 0 9px 8px;white-space:nowrap}
+table.mono-tbl th.r:nth-child(3),table.mono-tbl td.r:nth-child(3){width:98px}
+table.mono-tbl th.r:nth-child(4),table.mono-tbl td.r:nth-child(4){width:152px;padding-left:16px}
+table.mono-tbl td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+table.mono-tbl td.r{font-family:var(--mono);font-size:13.5px;font-variant-numeric:lining-nums tabular-nums}
+table.mono-tbl tr.row-main.is-exp{cursor:pointer;transition:background-color .12s}
+table.mono-tbl tr.row-main.is-exp:hover{background:rgba(21,23,28,0.025)}
+table.mono-tbl tr.row-main.is-exp.open td{border-bottom-color:transparent;background:var(--paper-warm)}
+table.mono-tbl tr.hl td{color:var(--ink);font-weight:600}
+table.mono-tbl tr.runner td:first-child{color:var(--ink);font-weight:500}
+table.mono-tbl tr.anchor td{background:var(--paper-warm);border-bottom:1px dashed var(--line-strong);color:var(--muted)}
+table.mono-tbl tr.anchor.target td{color:var(--red);font-weight:500;background:rgba(217,45,32,0.035)}
+.row-name{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.row-chev{display:inline-flex;align-items:center;justify-content:center;width:14px;color:var(--muted);font-size:11px;transition:transform .15s;flex:none}
+tr.row-main.open .row-chev{transform:rotate(90deg);color:var(--ink)}
+.row-tag{display:inline-block;font:500 10.5px/1.2 var(--sans);padding:1px 5px;border-radius:3px;border:1px solid var(--line-strong);color:var(--muted);background:var(--paper);vertical-align:1px}
+tr.anchor.target .row-tag{border-color:rgba(217,45,32,0.32);color:var(--red);background:#fff}
+.leg-tick{display:inline-block;width:0;height:11px;border-left:1.5px dashed #5c626c;vertical-align:middle}
+.score-cell{display:inline-flex;align-items:center;gap:10px;width:100%}
+.score-track{position:relative;flex:1;min-width:130px;height:7px;background:#ecece7;border-radius:2px;overflow:visible}
+.score-ref-tick{position:absolute;left:16%;top:-4px;bottom:-4px;width:0;border-left:1.5px dashed #5c626c;z-index:2;pointer-events:none}
+.score-fill{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:#5c626c;z-index:1}
+tr.hl .score-fill{background:var(--teal)}
+tr.runner .score-fill{background:#9f551d}
+tr.anchor.target .score-fill{background:var(--red)}
+.score-val{font:500 13.5px/1.3 var(--mono);font-variant-numeric:lining-nums tabular-nums;min-width:34px;text-align:right;color:var(--ink)}
+tr.hl .score-val{color:var(--teal);font-weight:600}
+tr.runner .score-val{color:#9f551d;font-weight:600}
+tr.anchor.target .score-val{color:var(--red)}
+tr.anchor:not(.target) .score-val{color:var(--muted)}
+tr.row-detail{display:none}
+tr.row-detail.open{display:table-row}
+tr.row-detail td{padding:0 12px 13px 22px;background:var(--paper-warm);border-bottom:1px solid var(--line-strong)}
+.detail-inner{font:400 13.2px/1.6 var(--sans);color:var(--body);padding-top:9px}
+.detail-inner strong{color:var(--ink);font-weight:600}
+.detail-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px;font:400 12px/1.45 var(--mono);color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.fn-wrap{position:relative;display:inline-block;line-height:1}
+.fn-mark{position:absolute;left:100%;top:-0.22em;line-height:1;font-size:0.78em;color:var(--muted);padding-left:1px}
+.tbl-footnote{font-size:13.2px;line-height:1.62;color:var(--muted);margin:10px 0 14px;max-width:var(--measure);text-align:left;text-wrap:pretty}
 
 /* Quiet callout rule (no card shadow) */
-.note-rule{border-left:2px solid var(--ink);padding:2px 0 2px 16px;margin:22px 0;max-width:62ch;font-size:15.5px;color:var(--body)}
+.note-rule{border-left:2px solid var(--ink);padding:2px 0 2px 16px;margin:24px 0;max-width:var(--measure);font-size:15.5px;line-height:1.68;color:var(--body);text-wrap:pretty}
 .note-rule strong{color:var(--ink)}
 
 /* References & Footer */
-ol.refs{padding-left:20px;font-size:14px;line-height:1.65;color:var(--muted);max-width:66ch}
-ol.refs li{margin-bottom:8px}
-ol.refs a{color:var(--body)}
+ol.refs{padding-left:20px;font-size:14px;line-height:1.66;color:var(--muted);max-width:var(--measure)}
+ol.refs li{margin-bottom:8px;text-wrap:pretty}
+ol.refs a{color:var(--body);text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:rgba(21,23,28,0.28);transition:color .14s,text-decoration-color .14s}
+ol.refs a:hover{color:var(--teal);text-decoration-color:var(--teal)}
 footer.foot{max-width:1136px;margin:0 auto;padding:24px 24px 56px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font-size:13.5px;color:var(--muted)}
 footer.foot a{color:var(--muted)}
 footer.foot a:hover{color:var(--ink)}
@@ -222,27 +284,48 @@ footer.foot a:hover{color:var(--ink)}
   .rail{display:none}
   .spine{max-width:100%}
 }
+.mob-brk{display:none}
 @media(max-width:760px){
-  .essay-head{padding:36px 18px 8px;text-align:left}
+  .mob-brk{display:block}
+  .mob-dot{display:none}
+  .essay-head{padding:28px 18px 8px;text-align:left}
   .essay-head h1{margin-left:0;max-width:none}
-  .subtitle{margin-left:0}
-  .byline{justify-content:flex-start}
+  .subtitle{margin-left:0;max-width:none}
+  .byline{justify-content:flex-start;gap:2px 12px}
   .hero-theorem,.shell,footer.foot{padding-left:18px;padding-right:18px}
   .topbar-in{padding:0 18px}
   .nav-right a{display:none}
   .hide-mob{display:none!important}
-  .byline{gap:4px 14px}
-  .hero-caption{text-align:left}
-  .hero-stage-box{aspect-ratio:960/470}
-  .hero-stages{gap:6px;text-align:left}
+  .hero-caption{text-align:left;max-width:none}
+  .hero-stages{gap:8px;text-align:center}
   .hero-stage-k{font-size:12px}
-  .hero-stage-v{font-size:11.5px}
-  .hero-scrub-row{justify-content:flex-start}
+  .hero-stage-v{font-size:11px}
+  .hero-scrub-row{align-items:stretch}
+  .hero-scrub-wrap{max-width:none}
+  .hero-presets{justify-content:flex-start;gap:4px 6px;font-size:11.5px}
+  .hero-preset{min-height:38px;padding:4px 9px}
   .hero-hint{text-align:left}
-  .eyring-grid,.matrix-layout,.receipt-pair{grid-template-columns:minmax(0,1fr);gap:20px}
+  .eq-block{padding:16px 14px;max-width:none}
+  .eyring-grid{grid-template-columns:minmax(0,1fr);gap:14px}
   .eyring-readout{padding-left:0;padding-top:14px;border-left:0;border-top:1px solid var(--line)}
+  .preset-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .preset-link{min-height:36px;padding:4px 8px;font-size:11.5px;justify-content:center}
   .matrix-canvas-box{max-width:320px}
   .scrubber{gap:10px}
+}
+@media(max-width:680px){
+  table.mono-tbl,table.mono-tbl tbody{display:block;width:100%;table-layout:auto}
+  table.mono-tbl thead{display:none}
+  table.mono-tbl tr.row-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;padding:12px 10px;border-bottom:1px solid var(--line)}
+  table.mono-tbl tr.row-main.anchor{background:var(--paper-warm);border-bottom:1px dashed var(--line-strong);border-radius:4px}
+  table.mono-tbl tr.row-main.anchor.target{background:rgba(217,45,32,0.04)}
+  table.mono-tbl tr.row-main td{display:block;padding:0;border:0;text-align:left!important;white-space:normal;width:auto!important;background:transparent!important}
+  table.mono-tbl tr.row-main td:first-child{grid-column:1/-1;margin-bottom:2px}
+  table.mono-tbl tr.row-main td.bar-col{grid-column:1/-1}
+  table.mono-tbl tr.row-main td:not(:first-child)::before{content:attr(data-label);display:block;font:500 11px/1.3 var(--sans);color:var(--muted);margin-bottom:2px}
+  table.mono-tbl tr.row-detail.open{display:block}
+  table.mono-tbl tr.row-detail td{display:block;padding:0 10px 12px 10px}
+  .fn-mark{position:static;padding-left:1px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -291,79 +374,82 @@ footer.foot a:hover{color:var(--ink)}
 
 <div class="essay-head">
   <p class="kicker">
-    <span class="en">Agents' Last Exam · Chemistry Beta<span class="hide-mob"> · Electronic Structure</span></span>
-    <span class="zh">Agents' Last Exam · 化学赛道 Beta · 电子结构方法</span>
+    <span class="en">Agents’ Last Exam · Chemistry Beta<span class="hide-mob"> · Electronic Structure</span></span>
+    <span class="zh"><span class="en-inline" translate="no" lang="en">Agents’ Last Exam</span> · 化学赛道 Beta · 电子结构方法</span>
   </p>
   <h1>
     <span class="en">Two-Sided Energy Bounds for Quantum Chemistry</span>
-    <span class="zh">强关联量子化学的双边严格能量界</span>
+    <span class="zh"><span style="white-space:nowrap">强关联量子化学的</span><span style="white-space:nowrap">双边严格能量界</span></span>
   </h1>
   <p class="subtitle">
-    <span class="en">Certifying molecular ground-state energies without a stored answer key, on <span style="white-space:nowrap">16–30</span> scrambled orbitals.</span>
-    <span class="zh">不存标准答案、不用大模型打分：在 16–30 个随机打乱轨道上，用数学证明把未知分子基态能量从两头夹死。</span>
+    <span class="en">Even when the exact ground-state energy of a strongly correlated molecule is unknown, self-contained <span style="white-space:nowrap">upper- and lower-bound</span> proofs let us grade AI solvers rigorously.</span>
+    <span class="zh">即使强关联分子的精确基态能量未知，<br class="hide-mob">凭借可独立验证的上下界证明，依然能对 AI 求解器给出严格打分。</span>
   </p>
   <div class="byline">
     <span><span class="en">Kangkai Liang · ALE Chemistry</span><span class="zh">梁康凯 · ALE Chemistry</span></span>
     <span class="hide-mob">·</span>
-    <span class="mono">December 2026</span>
+    <span class="tnum"><span class="en">December 2026</span><span class="zh">2026 年 12 月</span></span>
     <span class="hide-mob">·</span>
-    <a href="https://knossos.agents-last-exam.org/tasks/7a9a996a-7113-4b6f-938d-03cbb9bd066b" target="_blank" rel="noopener"><span class="en">Knossos Beta task ↗</span><span class="zh">Knossos Beta 任务页 ↗</span></a>
+    <a href="../../../problems/ale-chem-exact-bracket/index.html"><span class="en">Task specification</span><span class="zh">任务规范</span></a>
+    <span class="hide-mob">·</span>
+    <a href="https://knossos.agents-last-exam.org/tasks/7a9a996a-7113-4b6f-938d-03cbb9bd066b" target="_blank" rel="noopener"><span class="en">Knossos Beta portal (login) ↗</span><span class="zh">Knossos Beta 入口（需登录）↗</span></a>
   </div>
 </div>
 
 <!-- HERO VISUAL THEOREM: Exact linear scale 99.74 : 33.16 : 1.60 mHa around vermilion E_0 -->
 <figure class="hero-theorem" aria-label="Interactive 3D two-sided energy bracket on 30 orbitals">
-  <div class="hero-stage-box" id="heroStageBox" role="img" aria-label="Three-dimensional copperplate orbital and dual polytope squeezing around unknown exact energy E_0">
+  <div class="hero-stage-box" id="heroStageBox" role="img" aria-label="Three-dimensional copperplate orbital and dual hull squeezing around unknown exact active-space energy E_0">
     <canvas id="hero3dCanvas"></canvas>
-    <svg class="hero-overlay" id="heroOverlaySvg" viewBox="0 0 960 405" aria-hidden="true"></svg>
+    <svg class="hero-overlay" id="heroOverlaySvg" viewBox="0 0 960 415" aria-hidden="true"></svg>
   </div>
   <div class="hero-ctrl-bar">
     <div class="hero-stages" aria-label="30-orbital bracket stages">
       <div class="hero-stage">
         <div class="hero-stage-k"><span class="en">Classical baseline</span><span class="zh">开源经典基线</span></div>
-        <div class="hero-stage-v">0.00 · 99.7 mHa</div>
+        <div class="hero-stage-v"><span class="en">99.7&nbsp;mHa (30o)</span><span class="zh">99.7&nbsp;mHa（30 轨道）</span></div>
       </div>
       <div class="hero-stage is-astra">
-        <div class="hero-stage-k" id="heroMidTitle">GPT-6.3 Astra</div>
-        <div class="hero-stage-v" id="heroMidSub"><span class="en">0.45 overall · 33.2 mHa</span><span class="zh">综合 0.45 · 33.2 mHa</span></div>
+        <div class="hero-stage-k" id="heroMidTitle" translate="no">GPT-6.3 Astra</div>
+        <div class="hero-stage-v" id="heroMidSub"><span class="en">33.2&nbsp;mHa (30o) · 3.0× tighter</span><span class="zh">33.2&nbsp;mHa（30 轨道）· 收紧 3.0×</span></div>
       </div>
       <div class="hero-stage is-target">
         <div class="hero-stage-k"><span class="en">Chemical accuracy</span><span class="zh">化学精度目标</span></div>
-        <div class="hero-stage-v"><span class="en">1.00 · 0 / 7 reached</span><span class="zh">1.00 · 0 / 7 达标</span></div>
+        <div class="hero-stage-v"><span class="en">1.60&nbsp;mHa · <span style="white-space:nowrap">0 / 7</span> reached</span><span class="zh">1.60&nbsp;mHa · <span style="white-space:nowrap">0 / 7</span> 达标</span></div>
       </div>
     </div>
     <div class="hero-scrub-row">
-      <div class="hero-scrub-wrap">
-        <span class="hero-scrub-lbl">99.7</span>
-        <input class="hairline" id="heroSqueezeSlider" type="range" min="0" max="1000" value="266" aria-label="Squeeze center two-sided energy bracket along log score">
-        <span class="hero-scrub-lbl" style="color:var(--red)">1.6 mHa</span>
+      <div class="hero-scrub-wrap scrubber" style="margin-top:0">
+        <span class="scrub-lbl">99.7</span>
+        <input class="hairline" id="heroSqueezeSlider" type="range" min="0" max="1000" step="any" value="266.47" aria-label="Squeeze center 30-orbital energy bracket along log compression">
+        <span class="scrub-lbl" style="color:var(--red)">1.6 mHa</span>
       </div>
-      <div class="hero-presets" aria-label="Quick bracket presets">
-        <button type="button" class="hero-preset" data-hs="0">0.00 <span class="en">Base</span><span class="zh">基线</span></button>
-        <button type="button" class="hero-preset" data-hs="62">0.16 <span class="en">Ref</span><span class="zh">参考</span></button>
-        <button type="button" class="hero-preset on" data-hs="266">0.45 Astra</button>
-        <button type="button" class="hero-preset is-red" data-hs="1000">1.00 <span class="en">Target</span><span class="zh">目标</span></button>
+      <div class="hero-presets" style="margin-top:4px" aria-label="30-orbital blind_07 presets">
+        <button type="button" class="hero-preset" data-hs="0"><span class="en">Base</span><span class="zh">基线</span> · 99.7</button>
+        <button type="button" class="hero-preset" data-hs="62.05"><span class="en">Ref</span><span class="zh">参考解</span> · 77.2</button>
+        <button type="button" class="hero-preset" data-hs="125"><span translate="no">Opus 5.6</span> · 59.5</button>
+        <button type="button" class="hero-preset on" data-hs="266.47"><span translate="no">Astra</span> · 33.2</button>
+        <button type="button" class="hero-preset is-red" data-hs="1000"><span class="en">Target</span><span class="zh">目标</span> · 1.6&nbsp;mHa</button>
       </div>
     </div>
     <p class="hero-hint" id="heroInteractHint">
-      <span class="en">drag 3D sculpture to rotate · slide to tighten the bracket</span>
-      <span class="zh">拖动上方 3D 雕塑可旋转视角 · 拨动细杆实时捏紧上下界</span>
+      <span class="en">drag 3D sculpture to rotate · slide or pick a preset to inspect 30-orbital narrowing</span>
+      <span class="zh">拖动上方 3D 雕塑可旋转视角 · 拖动滑块或点选预设查看 30 轨道收紧过程</span>
     </p>
   </div>
   <figcaption class="hero-caption">
-    <span class="en">30-orbital blind instance (<code>blind_07</code>; Astra scores 0.27 here and 0.45 across all 7 instances), bracket widths drawn to linear scale (position of <span class="c-red"><i>E</i><sub>0</sub></span> illustrative). A <span class="c-teal">variational wavefunction</span> presses from above while a <span class="c-ink">sparse sum-of-squares dual polytope</span> pushes from below without ever storing or knowing <span class="c-red"><i>E</i><sub>0</sub></span>.</span>
-    <span class="zh">30 轨道盲题（<code>blind_07</code>，Astra 该单题得 0.27，7 题综合 0.45）误差框宽度按真实线性比例绘制（<span class="c-red"><i>E</i><sub>0</sub></span> 在框内具体位置未知，居中仅作示意）。上方<span class="c-teal">变分波函数</span>向下压、下方<span class="c-ink">稀疏平方和对偶多面体</span>向上顶，不存真值即可给出严格误差棒。</span>
+    <span class="en">On the largest 30-orbital blind space, the leading agent wrote a compiled solver from scratch to narrow the certified interval 3<span class="times">×</span> (99.7 to 33.2&nbsp;mHa), leaving 20.7<span class="times">×</span> to chemical accuracy. Bracket widths are drawn to linear scale around an illustrative <span class="m c-red"><i>E</i><sub>0</sub></span>.</span>
+    <span class="zh">在规模最大的 30 轨道盲测空间上，领先智能体从零编写编译求解器，将经认证的能量误差框压缩了 3 倍（从 99.7 缩至 33.2&nbsp;mHa），距 1.60&nbsp;mHa 化学精度仍差 20.7 倍。图中框宽按真实线性比例绘制（<span class="m c-red"><i>E</i><sub>0</sub></span> 居中示意）。</span>
   </figcaption>
 </figure>
 
 <div class="shell">
   <nav class="rail" aria-label="Contents">
     <ol id="tocList">
-      <li><a href="#sec-wall" class="on"><span class="en">A century-old wall</span><span class="zh">百年未破的指数墙</span></a></li>
-      <li><a href="#sec-verifier"><span class="en">No answer key</span><span class="zh">无标准答案验证器</span></a></li>
-      <li><a href="#sec-symmetry"><span class="en">Hidden symmetries</span><span class="zh">随机打乱与对称恢复</span></a></li>
-      <li><a href="#sec-results"><span class="en">Early Beta runs</span><span class="zh">首批 Beta 实测梯度</span></a></li>
-      <li><a href="#sec-open"><span class="en">What remains open</span><span class="zh">通往 1.00 的核心挑战</span></a></li>
+      <li><a href="#sec-wall" class="on"><span class="en">The exponential wall</span><span class="zh">强关联化学中的指数墙</span></a></li>
+      <li><a href="#sec-verifier"><span class="en">Answer-free verifier</span><span class="zh">不设答案的独立验证</span></a></li>
+      <li><a href="#sec-symmetry"><span class="en">Sparsity &amp; orbital basis</span><span class="zh">稀疏障碍与轨道基底</span></a></li>
+      <li><a href="#sec-results"><span class="en">Baseline &amp; Beta runs</span><span class="zh">经典基线与首批实测</span></a></li>
+      <li><a href="#sec-open"><span class="en">What remains open</span><span class="zh">未解问题与下一阶段</span></a></li>
       <li><a href="#sec-refs"><span class="en">References</span><span class="zh">参考文献</span></a></li>
     </ol>
   </nav>
@@ -373,135 +459,125 @@ footer.foot a:hover{color:var(--ink)}
     <!-- SECTION 1 -->
     <section id="sec-wall">
       <h2>
-        <span class="en">A century-old wall in quantum chemistry</span>
-        <span class="zh">卡了量子化学近百年的指数墙</span>
+        <span class="en">The exponential wall in strongly correlated chemistry</span>
+        <span class="zh">强关联化学中的指数墙</span>
       </h2>
-      <p class="en">In 1929, Paul Dirac remarked that the underlying physical laws of chemistry were already completely known, only far too complex to solve in exact form. Nearly a century later, that exponential wall still stands over strongly correlated molecules: transition-metal catalysts, nitrogenase iron–sulfur clusters, and breaking chemical bonds. For 30 electrons in 30 spatial orbitals, the spin-neutral sector alone spans roughly <span class="mono">2.4 × 10<sup>16</sup></span> electronic configurations, far beyond exact diagonalization on any supercomputer.</p>
-      <p class="zh">早在 1929 年，狄拉克就说过化学背后的基本物理定律已经全部知道了，真正的麻烦在于方程太复杂、根本解不动。近一百年过去，这堵指数墙依然压在强关联分子头上——比如过渡金属催化剂、固氮酶铁硫簇和化学键断裂过渡态。仅仅 30 个电子排进 30 个活性轨道，光是自旋中性扇区的电子排布方式就高达 <span class="mono">2.4 × 10<sup>16</sup></span> 种，全世界最强的超算连存都存不下。</p>
+      <p class="en">In 1929, Paul Dirac remarked that the underlying physical laws of chemistry were already completely known, only far too complex to solve in exact form. Nearly a century later, that exponential wall still stands over strongly correlated molecules: transition-metal catalysts, nitrogenase iron–sulfur clusters, and breaking chemical bonds. Put 30 electrons into 30 spatial orbitals and the spin-neutral sector alone holds roughly <span class="m">2.4 × 10<sup>16</sup></span> electronic configurations, well beyond exact diagonalization on any supercomputer.</p>
+      <p class="zh">早在 1929 年，狄拉克就指出化学背后的基本物理定律已经完全明确，只是方程过于复杂，难以精确求解。近百年过去，这堵指数墙依然横亘在强关联分子体系面前，例如过渡金属催化剂、固氮酶铁硫簇以及化学键正在断裂的分子构型。仅仅把 30 个电子排进 30 个空间轨道，自旋中性扇区就包含约 <span class="m">2.4 × 10<sup>16</sup></span> 种电子组态，远超任何超级计算机的精确对角化能力。</p>
 
-      <p class="en">In practice, computational chemists rely on approximate or variational solvers such as DMRG, CCSD(T), AFQMC, neural wavefunctions, and sample-based quantum diagonalization. On hard strongly correlated active spaces, those methods can produce impressive numbers—yet they can also disagree with each other by 5 to 30 mHa. Because none of them emits a machine-checkable mathematical lower bound on the exact active-space ground state <span class="c-red"><i>E</i><sub>0</sub></span>, none can prove how close its estimate actually sits to the truth.</p>
-      <p class="zh">现实中，计算化学家只能依靠 DMRG（密度矩阵重整化群）、CCSD(T)（耦合簇金标准）、AFQMC（量子蒙特卡洛）、神经波函数或量子计算机近似算法。在强关联体系里，这些顶尖方法算出的数字虽然常常很准，却也经常彼此分歧 5 到 30 mHa（毫哈特里）。最要命的是，它们全都是单边近似，谁也给不出可机检的数学下界，所以算完后谁都证明不了自己离未知真值 <span class="c-red"><i>E</i><sub>0</sub></span> 还差多远。</p>
+      <p class="en">In practice, chemists rely on approximate or variational solvers such as DMRG, CCSD(T), AFQMC, neural wavefunctions, or quantum-assisted diagonalization. On hard strongly correlated active spaces, respected methods can disagree by 5 to 30 millihartrees (mHa) or more, far wider than the 1.6&nbsp;mHa (1&nbsp;kcal/mol) chemical-accuracy convention for activation barriers. Because none of them emits a machine-checkable lower bound on the exact active-space ground state <span class="m c-red"><i>E</i><sub>0</sub></span>, none can certify how wrong it might be.</p>
+      <p class="zh">在实际研究中，计算化学家通常依靠 DMRG（密度矩阵重整化群）、CCSD(T)（含微扰三激发的耦合簇方法）、AFQMC（辅助场量子蒙特卡洛）、神经波函数或量子辅助对角化等近似方法。在困难的强关联活性空间里，不同主流方法给出的能量分歧可能达到 5 到 30&nbsp;mHa（毫哈特里）甚至更高，远超反应能垒惯用的 1.6&nbsp;mHa（1&nbsp;kcal/mol）化学精度标准。由于这些方法都无法提供可机检的数学下界，算完之后谁也无法证明自己距离精确活性空间基态 <span class="m c-red"><i>E</i><sub>0</sub></span> 还有多远。</p>
 
-      <!-- INTERACTIVE WIDGET 1: Eyring rate shift (alive/complete at 1.6 mHa default, optional hairline slider) -->
+      <!-- INTERACTIVE WIDGET 1: Eyring rate multiplier (exact 298.15 K arithmetic) -->
       <figure class="fig" id="fig-eyring">
         <div class="fig-head">
           <p class="fig-title">
-            <span class="en">Why 1.6 mHa (1 kcal/mol) is the chemical-accuracy threshold</span>
-            <span class="zh">为什么 1.6 mHa（1 kcal/mol）是化学家的生死线</span>
+            <span class="en">Why 1.6&nbsp;mHa (1&nbsp;kcal/mol) is the chemical-accuracy threshold</span>
+            <span class="zh">为什么 1.6&nbsp;mHa（1&nbsp;kcal/mol）决定反应速率预测</span>
           </p>
-          <span class="fig-meta">298 K · k<sub>err</sub> = exp(ΔE / RT)</span>
+          <span class="fig-meta">298.15&nbsp;K · <span class="m"><i>k</i><sub>err</sub> = exp(Δ<i>E</i> / <i>RT</i>)</span></span>
         </div>
         <div class="eyring-grid">
-          <div>
-            <svg id="eyringSvg" viewBox="0 0 470 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exponential reaction rate error vs barrier energy error at 298 K"></svg>
+          <div class="eyring-plot-col">
+            <svg id="eyringSvg" viewBox="0 0 470 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Exponential reaction rate error vs barrier energy error at 298 K"></svg>
+            <div class="eyring-slider-wrap">
+              <input type="range" class="hairline red-accent" id="eyringSlider" min="0" max="6.0" step="0.02" value="1.6" aria-label="Barrier energy error in millihartree">
+            </div>
+            <div class="preset-row">
+              <button type="button" class="preset-link on" data-mha="1.60">1.60&nbsp;mHa (1&nbsp;kcal) · 5.4<span class="times">×</span></button>
+              <button type="button" class="preset-link" data-mha="3.20">3.20&nbsp;mHa (2&nbsp;kcal) · 30<span class="times">×</span></button>
+              <button type="button" class="preset-link" data-mha="4.78">4.78&nbsp;mHa (3&nbsp;kcal) · 158<span class="times">×</span></button>
+              <button type="button" class="preset-link" data-mha="6.00">6.00&nbsp;mHa · 575<span class="times">×</span></button>
+            </div>
           </div>
           <div class="eyring-readout">
-            <p class="eyring-big" id="eyringFactor">5.4×</p>
+            <p class="eyring-big" id="eyringFactor">5.4<span class="times">×</span></p>
             <p class="eyring-sub" id="eyringEnergy">ΔE = 1.60 mHa (1.00 kcal/mol)</p>
             <p class="eyring-desc" id="eyringNote">
               <span class="en">Room-temperature reaction rate shift for this activation-barrier error.</span>
-              <span class="zh">室温（298 K）下，反应能垒算偏这么多，预测的化学反应速率就会偏掉的倍数。</span>
+              <span class="zh">室温（298&nbsp;K）下，该能垒误差对应的反应速率偏差倍数。</span>
             </p>
           </div>
         </div>
-        <div class="scrubber">
-          <span class="scrub-lbl">0.2 mHa</span>
-          <input type="range" class="hairline red-accent" id="eyringSlider" min="0.2" max="6.0" step="0.05" value="1.6" aria-label="Barrier energy error in millihartree">
-          <span class="scrub-lbl">6.0 mHa</span>
-        </div>
-        <div class="preset-row">
-          <button type="button" class="preset-link on" data-mha="1.6">1.6 mHa · 5.4×</button>
-          <button type="button" class="preset-link" data-mha="3.0">3.0 mHa · 158×</button>
-          <button type="button" class="preset-link" data-mha="4.78">4.8 mHa · 3,160×</button>
-          <button type="button" class="preset-link" data-mha="6.0">6.0 mHa · 24,500×</button>
-        </div>
         <figcaption class="fig-cap">
-          <span class="en">Because reaction rates depend exponentially on activation free energy, even a 1.6 mHa (1 kcal/mol) error shifts predicted rates 5.4× at 298 K, and 4.8 mHa (3 kcal/mol) shifts them ~158×. Dragging the slider is optional; the default resting mark sits on chemical accuracy.</span>
-          <span class="zh">因为反应速率随能垒呈指数变化，能垒哪怕只差 1.6 mHa（1 kcal/mol），室温速率就偏 5.4 倍，差 4.8 mHa（3 kcal/mol）就偏约 158 倍。默认已经停在化学精度锚点上，有兴趣可以顺手拖动滑块感受这条指数悬崖。</span>
+          <span class="en">Sensitivity of room-temperature kinetics to an assumed activation free-energy error. Because barriers depend on energy differences across states alongside dynamic correlation, finite-basis, and thermal terms, bounding each active-space electronic energy to 1.6&nbsp;mHa anchors one key component of the overall uncertainty budget.</span>
+          <span class="zh">图中展示室温反应速率对活化自由能垒误差的指数敏感度。真实反应能垒取决于不同态之间的能量差，还需叠加外部动态关联、有限基组与热力学自由能项，将强关联活性空间电子能量误差收紧至 1.6&nbsp;mHa，是压住总不确定度中关键一环的目标尺度。</span>
         </figcaption>
       </figure>
 
-      <p class="en">In 1963, A. J. Coleman proved that a molecule's exact ground-state energy depends only on the two-electron reduced density matrix (2-RDM), and that relaxing exact <i>N</i>-representability produces rigorous mathematical lower bounds. While deciding exact <i>N</i>-representability is QMA-complete (Liu et al., 2007), recent 2025–2026 breakthroughs in sparse Sum-of-Squares (SOS) lower bounds and integer orbital-occupancy cuts by Mazziotti, Nakata, Rubin &amp; DePrince, and Bao, Ge &amp; Ye have turned scalable lower-bound certification into an active algorithmic frontier.</p>
-      <p class="zh">早在 1963 年，Coleman 就证明分子的精确基态能量完全由二电子约化密度矩阵（2-RDM，描述任意两个电子在轨道上成对出现的统计分布）决定，放宽必要约束算出的能量天生就是严格数学下界。2007 年学界证明精确判定这一问题是 QMA-complete 级难题，但 2025–2026 年 Mazziotti、日本理研 Nakata、Google Quantum AI / 佛罗里达州立 Rubin–DePrince 以及上交/斯坦福葛冬冬–叶荫宇团队在稀疏算符平方和（SOS）与整数切平面上的连续突破，正好把严格下界推到了大分子门口。</p>
+      <p class="en">Upper bounds are the easy half: any valid trial wavefunction sits at or above <span class="m c-red"><i>E</i><sub>0</sub></span>. Lower bounds run through the two-electron reduced density matrix (2&#8209;RDM), which determines any molecular ground-state energy linearly. In 1963, A. J. Coleman formalized the catch as the <span class="m"><i>N</i></span>-representability problem: not every candidate 2&#8209;RDM corresponds to a valid <span class="m"><i>N</i></span>-electron quantum state. Relaxing exact <span class="m"><i>N</i></span>-representability conditions and minimizing over the larger set therefore yields a rigorous lower bound. Although the <span class="m"><i>N</i></span>-representability promise problem (with an inverse-polynomial gap) is QMA-complete (Liu, Christandl, and Verstraete, 2007), steady advances in variational 2&#8209;RDM constraints (Mazziotti, 2012, 2016), verified outward-rounded semidefinite lower bounds (Chaykin et al., 2020), and near-frustration-free sparse sum-of-squares certificates (Rubin, Low, and DePrince, 2026) have brought rigorous lower bounds within reach of large active spaces. This task therefore reframes the objective: every solver must trap the unknown <span class="m c-red"><i>E</i><sub>0</sub></span> inside a mathematically certified interval [<span class="m c-ink"><i>E</i><sub>L</sub></span>, <span class="m c-teal"><i>E</i><sub>U</sub></span>], turning a missing error bar into a verifiable target.</p>
+      <p class="zh">上界相对容易给出，任何合法的试验波函数其能量都不会低于 <span class="m c-red"><i>E</i><sub>0</sub></span>。真正的难点在于下界，突破口来自二电子约化密度矩阵（2&#8209;RDM），分子基态能量由它线性决定。1963 年，A. J. Coleman 将核心障碍形式化为 <span class="m"><i>N</i></span> 可表示性问题：并非任意满足形式条件的候选 2&#8209;RDM 都能对应到合法的 <span class="m"><i>N</i></span> 电子量子态。放宽精确可表示条件并在更大的集合上求极小值，得到的能量天然构成严格下界。尽管在逆多项式精度要求下判定 <span class="m"><i>N</i></span> 可表示性属于 QMA-complete 难题（Liu 等，2007），变分 2&#8209;RDM 高阶约束（Mazziotti，2012、2016）、外向舍入半正定下界（Chaykin 等，2020）以及近无阻挫稀疏算符平方和证书（Rubin、Low 与 DePrince，2026）仍持续把严格下界推进到大活性空间尺度。因此，这道任务直接改写求解目标：每个求解器都必须把未知的 <span class="m c-red"><i>E</i><sub>0</sub></span> 约束在经过数学认证的闭区间 [<span class="m c-ink"><i>E</i><sub>L</sub></span>, <span class="m c-teal"><i>E</i><sub>U</sub></span>] 内，在未知真值的前提下给出严格误差界。</p>
     </section>
 
     <!-- SECTION 2 -->
     <section id="sec-verifier">
       <h2>
-        <span class="en">Grading frontier AI with zero stored answers</span>
-        <span class="zh">裁判里不存答案，怎么绝对客观给 AI 打分</span>
+        <span class="en">Grading without an answer key</span>
+        <span class="zh">不设标准答案的独立验证</span>
       </h2>
-      <p class="en">Most science benchmarks grade AI against a hidden answer key or ask another language model to score prose. Neither works when nobody knows the exact ground-state energy either. In Agents' Last Exam Chemistry, we turned two-sided certification into an offline, proof-carrying arena with zero stored answers and zero LLM judges.</p>
-      <p class="zh">绝大多数科学评测要么拿一份隐藏的标准答案对分，要么让另一个大模型主观打分——可当连出题人自己都算不出精确真值时，这两条路全走不通。在这道题里，我们直接取消标准答案，让 AI 必须拿出能被离线代码独立验真的双边数学证书：</p>
+      <p class="en">Most science benchmarks either check answers against a hidden key or hand the output to another language model for judgment. Across the 20- to 30-orbital spaces that dominate the suite, neither works: there is no exact energy to hide and no prose to grade. In Agents’ Last Exam Chemistry we dropped both and built a proof-carrying evaluation: for each fixed finite active-space Hamiltonian, a solver submits two self-contained certificates that an independent verifier checks directly.</p>
+      <p class="zh">多数科学基准测试要么对照隐藏的标准答案判分，要么让另一个大模型评估文字输出。在主导整套评测的 20 到 30 轨道强关联体系上，这两种做法都不成立：既没有可隐藏的精确答案，也没有可供打分的文字推理。在 <span class="en-inline" translate="no" lang="en">Agents’ Last Exam</span> Chemistry 中，我们放弃了标准答案和大模型裁判，改用数学证书核验机制：针对每个固定的有限活性空间哈密顿量，求解器提交两份独立完备的数学证书，由独立程序直接核验。</p>
 
-      <ul>
+      <ul class="bound-list">
         <li>
-          <span class="en"><span class="swatch sw-teal"></span><strong class="c-teal">Strict upper bound (<i>E</i><sub>U</sub> ≥ <i>E</i><sub>0</sub>)</strong> via the Rayleigh–Ritz variational principle: the solver submits an explicit wavefunction of up to <span class="mono">2 × 10<sup>6</sup></span> Slater determinants, and the verifier recomputes the expectation value deterministically with zero Monte Carlo noise.</span>
-          <span class="zh"><span class="swatch sw-teal"></span><strong class="c-teal">严格上界（<i>E</i><sub>U</sub> ≥ <i>E</i><sub>0</sub>）</strong>靠变分原理：真实基态是物理世界的能量最低地板，任何合法波函数的能量期望值必然不低于真值。参赛者提交最多 <span class="mono">200 万</span>个斯莱特行列式，裁判离线精确重算，彻底拒绝蒙特卡洛采样噪声。</span>
+          <span class="swatch sw-teal" aria-hidden="true"></span>
+          <div>
+            <span class="en"><strong class="c-teal">Rigorous upper bound (<span class="m c-teal"><i>E</i><sub>U</sub> ≥ <i>E</i><sub>0</sub></span>)</strong> via the Rayleigh–Ritz variational principle: the solver submits an explicit wavefunction of up to <span class="m">2 × 10<sup>6</sup></span> Slater determinants, and the verifier recomputes its energy expectation value deterministically, with zero Monte Carlo sampling noise.</span>
+            <span class="zh"><strong class="c-teal">严格上界（<span class="m c-teal"><i>E</i><sub>U</sub> ≥ <i>E</i><sub>0</sub></span>）</strong>依据 Rayleigh–Ritz 变分原理：求解器提交一个最多包含 200 万（<span class="m">2 × 10<sup>6</sup></span>）个显式斯莱特行列式的波函数，验证器确定性地重算能量期望值，完全排除蒙特卡洛采样噪声。</span>
+          </div>
         </li>
         <li>
-          <span class="en"><span class="swatch sw-ink"></span><strong class="c-ink">Strict lower bound (<i>E</i><sub>L</sub> ≤ <i>E</i><sub>0</sub>)</strong> via a dual 2-RDM and sparse Sum-of-Squares (SOS) decomposition: just as writing <i>x</i><sup>2</sup> − 4<i>x</i> + 5 = (<i>x</i> − 2)<sup>2</sup> + 1 proves the minimum is at least 1 without solving anything, the verifier checks every dual PSD block, sparse three-body factor, and integer cut using <strong>outward-rounded floating-point arithmetic</strong> so numerical rounding always counts against the solver.</span>
-          <span class="zh"><span class="swatch sw-ink"></span><strong class="c-ink">严格下界（<i>E</i><sub>L</sub> ≤ <i>E</i><sub>0</sub>）</strong>靠算符平方和（SOS）：就像高中把 <i>x</i><sup>2</sup> − 4<i>x</i> + 5 配方成 (<i>x</i> − 2)<sup>2</sup> + 1 就能直接证死它不小于 1，裁判从头展开核对对偶半正定块、稀疏三体因子与整数切平面，并全程使用<strong>外向舍入</strong>，把每一步浮点舍入误差都朝最不利于参赛者的方向扣掉。</span>
+          <span class="swatch sw-ink" aria-hidden="true"></span>
+          <div>
+            <span class="en"><strong class="c-ink">Rigorous lower bound (<span class="m c-ink"><i>E</i><sub>L</sub> ≤ <i>E</i><sub>0</sub></span>)</strong> from a dual 2&#8209;RDM and a sparse sum-of-squares (SOS) decomposition: the intuition is high-school algebra—writing <span class="m"><i>x</i><sup>2</sup> − 4<i>x</i> + 5 = (<i>x</i> − 2)<sup>2</sup> + 1</span> proves the minimum is at least 1 without ever solving for the minimizer. In the same spirit, the verifier checks every dual positive semidefinite (PSD) block, every sparse three-body factor, and every integer orbital-occupancy cut directly against the Hamiltonian. All floating-point work runs under <strong>outward-rounded arithmetic</strong>, so rounding error always counts against the solver and can never inflate <span class="m"><i>E</i><sub>L</sub></span>.</span>
+            <span class="zh"><strong class="c-ink">严格下界（<span class="m c-ink"><i>E</i><sub>L</sub> ≤ <i>E</i><sub>0</sub></span>）</strong>来自对偶 2&#8209;RDM 与稀疏算符平方和（SOS）分解：直觉与中学配方一致，将 <span class="m"><i>x</i><sup>2</sup> − 4<i>x</i> + 5</span> 改写为 <span class="m">(<i>x</i> − 2)<sup>2</sup> + 1</span>，无需解出极小值点即可证明下界不小于 1。验证器直接对照哈密顿量逐项核对每个对偶半正定（PSD）块、稀疏三体因子和整数轨道占据数切平面，全程采用<strong>外向舍入浮点运算</strong>，使每一步舍入误差都朝不利于求解器的方向累加，从数值上杜绝虚报 <span class="m"><i>E</i><sub>L</sub></span> 的可能。</span>
+          </div>
         </li>
       </ul>
 
-      <p class="en">Verification is radically asymmetric: an agent gets <strong>16 CPUs, 32 GB RAM, and 2 hours offline</strong> to invent and run its solver across all seven blind active spaces, while a standalone <strong>4 MB pure-Rust verifier</strong> rechecks all seven baseline certificates from scratch on 4 CPUs in roughly <strong>40 seconds</strong> (6.7 minutes median at maximum proof size).</p>
-      <p class="zh">这套范式具备极强的「求解极难、验真极快」不对称性：给 AI 单机 <strong>16 核 CPU、32 GB 内存、2 小时离线预算</strong>去编写求解器，而独立的 <strong>4 MB 纯 Rust 验证器</strong>在 4 核机器上仅需约 <strong>40 秒</strong>就能从头验完 7 题全套基线证书（塞到最大证明体积时中位数也仅 6.7 分钟）。</p>
-
-      <!-- Static proof-vs-tamper contrast (no fake clickable toy buttons!) -->
-      <div class="receipt-pair" aria-label="Standalone Rust verifier valid certificate versus tampered lower bound">
-        <div class="receipt">
-          <p class="receipt-tag"><span class="en">Valid proof · Certified</span><span class="zh">合法双边证书 · 离线通过</span></p>
-<pre>verifier : standalone Rust (4 MB, 0 stored E0)
-upper    : explicit Slater CI  -> E_U certified
-lower    : dual PSD min_eig    = +1.4e-07 >= 0
-rounding : outward-rounded penalty applied
-verdict  : CERTIFIED  (gap = E_U - E_L)</pre>
-        </div>
-        <div class="receipt bad">
-          <p class="receipt-tag"><span class="en">Inflated E_L by +0.001 mHa · Rejected</span><span class="zh">虚报下界 0.001 mHa · 当场拒收</span></p>
-<pre>verifier : standalone Rust (4 MB, 0 stored E0)
-upper    : explicit Slater CI  -> E_U certified
-lower    : dual PSD min_eig    = -1.0e-06 <  0
-rounding : outward-rounded bound violated
-verdict  : REJECTED   (score = 0.00)</pre>
-        </div>
-      </div>
+      <p class="en">The computational asymmetry is deliberate. In each single-run (<code translate="no">pass@1</code>) evaluation, an agent gets <strong>16 CPUs, 32&nbsp;GB RAM, and 2 hours in a network-isolated container</strong> with anonymized, randomly rotated Hamiltonians and the certificate specification to write, compile, and run a solver across all seven blind spaces (16 to 30 orbitals). Every input shares the same spectrum-preserving orthogonal rotation and constant energy shift (which cancels in <span class="m">Δ = <i>E</i><sub>U</sub> − <i>E</i><sub>L</sub></span>) across baseline, reference, and all agents. Verification is far cheaper: a standalone <strong>pure-Rust verifier</strong> rechecks all seven baseline certificates from scratch on 4 CPUs in roughly <strong>40 seconds</strong>. If any dual block fails positive semidefiniteness or the outward-rounded dual margin after subtracting the residual bound turns negative, the verifier rejects the proof and scores that instance 0.00 automatically.</p>
+      <p class="zh">求解与核验的计算开销呈显著不对称。在单次盲测（<code translate="no">pass@1</code>）中，智能体在 <strong>16 核 CPU、32&nbsp;GB 内存、2 小时断网容器</strong>内拿到匿名化且经随机正交旋转的哈密顿量与证书规范，从零编写并编译求解器跑完全部 7 道盲测题（16 到 30 轨道）。同一套保谱正交旋转与隐藏常数平移（在 <span class="m">Δ = <i>E</i><sub>U</sub> − <i>E</i><sub>L</sub></span> 中精确抵消）对基线、参考解与所有智能体完全一致。相比之下，独立的<strong>纯 Rust 验证器</strong>在 4 核 CPU 上仅需约 <strong>40&nbsp;秒</strong>即可从头核验完 7 题的全套基线证书。只要任意对偶块不满足半正定性，或外向舍入后的误差余量转负，验证器就会拒收该证书并自动记 0.00 分。</p>
     </section>
 
     <!-- SECTION 3: SIGNATURE SCROLL-DRIVEN INTERACTIVE MATRIX -->
     <section id="sec-symmetry">
       <h2>
-        <span class="en">Un-scrambling hidden symmetries</span>
-        <span class="zh">把轨道彻底搅匀后，AI 自己扒回了隐藏对称</span>
+        <span class="en">The sparsity barrier and orbital basis</span>
+        <span class="zh">稀疏障碍与轨道基底</span>
       </h2>
-      <p class="en">If a benchmark hands out standard textbook molecules in canonical orbital order, models can recognize molecules by name or lean on brittle index heuristics. Every instance here is built from an unpublished, geometry-perturbed active space, shifted by a secret core-energy offset (which cancels in Δ = <i>E</i><sub>U</sub> − <i>E</i><sub>L</sub>), and scrambled by a secret random Haar orthogonal orbital rotation <i>U</i> ∈ <i>O</i>(<i>r</i>).</p>
-      <p class="zh">如果直接给教科书分子的标准轨道排序，模型很容易靠名字背题或硬套局部编号。我们的 7 道盲测题全部来自未公开的几何微扰分子，再叠加一层秘密的常数能量平移（做差时精确抵消）和秘密的<strong>随机 Haar 正交轨道旋转</strong> <i>U</i> ∈ <i>O</i>(<i>r</i>)，把干净的分子轨道耦合矩阵彻底混匀成一团肉眼看不出结构的稠密矩阵。</p>
+      <p class="en">Strong lower bounds at 20 to 30 orbitals hit an intrinsic scaling wall: dense three-body (<span class="m">T1 / T2′</span>) semidefinite blocks have dimension <span class="m"><i>O</i>(<i>r</i><sup>3</sup>)</span>, so dense matrix factorizations alone scale as <span class="m"><i>O</i>(<i>r</i><sup>9</sup>)</span> (for example, the open-source conic solver Clarabel runs out of 64&nbsp;GB RAM at <strong>12 orbitals</strong>, far short of the 20–30 orbital regime). Scaling three-body constraints into this regime therefore requires compact sparse decompositions rather than dense global blocks.</p>
+      <p class="zh">在 20 到 30 轨道尺度构造紧致下界，算法上存在一道硬墙：稠密三体半正定约束（<span class="m">T1 / T2′</span>）的矩阵维度按 <span class="m"><i>O</i>(<i>r</i><sup>3</sup>)</span> 增长，单次稠密矩阵分解的开销便高达 <span class="m"><i>O</i>(<i>r</i><sup>9</sup>)</span>（例如开源锥规划求解器 Clarabel 在 <strong>12 轨道</strong>便会耗尽 64&nbsp;GB 内存，远未触及 20–30 轨道尺度）。要在有限资源内把三体下界推到这一区间，必须依靠紧凑的稀疏分解，而不能直接硬解稠密全局块。</p>
 
-      <p class="en">Because orthogonal similarity transforms preserve every exact eigenvalue of the Hamiltonian, the ground-state physics is untouched—yet recovering the hidden block-diagonal structure is essential for sparse lower bounds. Keep scrolling below to watch a 30 × 30 rotated coupling matrix unwind back into its true symmetry sectors, or drag the hairline slider yourself.</p>
-      <p class="zh">正交相似变换完全不改变哈密顿量的真实能谱，基态物理一毫未动，但想要构造稀疏下界证明，就必须先把藏在乱码里的对称分块找回来。继续往下滚，下面这幅 30 × 30 矩阵会自动演示「随机打乱 → 恢复真实块对角结构」的全过程，你也可以自己拖动底部细滑块来回细看。</p>
+      <p class="en">Even in an unrotated molecular basis, strongly correlated molecules do not hand the solver an optimal sparse orbital frame. Diagonalizing an approximate one-particle reduced density matrix recovers natural orbitals only up to degenerate subspaces, and separating one-body symmetry sectors still leaves four-index two-electron integrals and three-body SOS factors coupled across blocks. Optimizing an orthogonal frame <span class="m"><i>U</i> ∈ <i>O</i>(<i>r</i>)</span> that keeps both two-electron couplings and sparse three-body certificates compact, while preserving every exact eigenvalue and <span class="m c-red"><i>E</i><sub>0</sub></span>, remains an open algorithmic problem.</p>
+      <p class="zh">即使不考虑盲测正交旋转，真实强关联分子本身也并不自带现成的最优稀疏轨道基底。对近似单粒子约化密度矩阵做对角化只能部分恢复自然轨道，且在简并子空间内不唯一，即便分离出单体对称扇区，四指标双电子积分和三体 SOS 因子依然会跨块耦合。在严格保留哈密顿量全部特征值与 <span class="m c-red"><i>E</i><sub>0</sub></span> 的前提下，寻找一套让双电子耦合与稀疏三体证书同时足够紧凑的正交轨道基底 <span class="m"><i>U</i> ∈ <i>O</i>(<i>r</i>)</span>，本身就是一个开放的算法难题。</p>
 
-      <!-- SIGNATURE WIDGET 2: Scroll-driven + optional hairline slider (Minutes of totality spirit) -->
-            <figure class="fig" id="fig-matrix">
+      <!-- SIGNATURE WIDGET 2: Scroll-driven + optional hairline slider -->
+      <figure class="fig" id="fig-matrix">
         <div class="fig-head">
           <p class="fig-title">
-            <span class="en">Toy 30-orbital orthogonal rotation <span style="white-space:nowrap"><i>U</i>(<i>t</i>)<sup>T</sup><i>H</i><i>U</i>(<i>t</i>)</span></span>
-            <span class="zh">30 轨道示意矩阵正交旋转 <span style="white-space:nowrap"><i>U</i>(<i>t</i>)<sup>T</sup><i>H</i><i>U</i>(<i>t</i>)</span></span>
+            <span class="en">Illustrative 30-orbital one-body coupling rotation <span class="m"><i>U</i>(<i>t</i>)<sup>T</sup><i>h</i><i>U</i>(<i>t</i>)</span></span>
+            <span class="zh">30 轨道单体耦合示意矩阵正交旋转 <span class="m"><i>U</i>(<i>t</i>)<sup>T</sup><i>h</i><i>U</i>(<i>t</i>)</span></span>
           </p>
-          <span class="fig-meta"><span class="en">Illustrative 4-sector model</span><span class="zh">4 块对称示意模型</span></span>
+          <span class="fig-meta">
+            <span><span class="en">4 symmetry blocks · exact spectrum</span><span class="zh">4 个对称分块 · 特征值不变</span></span>
+            <span class="mat-key" aria-label="Matrix entry sign color key">
+              <span><i class="mat-key-dot" style="background:var(--teal)"></i>&gt; 0</span>
+              <span><i class="mat-key-dot" style="background:var(--ink)"></i>&lt; 0</span>
+            </span>
+          </span>
         </div>
-        <div class="matrix-canvas-box" style="max-width:410px">
-          <canvas id="matrixCanvas" width="760" height="760" aria-label="Illustrative 30 by 30 coupling matrix smoothly unwinding from scrambled orthogonal basis into 4 clean symmetry blocks"></canvas>
+        <div class="matrix-canvas-box">
+          <canvas id="matrixCanvas" width="760" height="760" aria-label="Illustrative 30 by 30 one-body coupling matrix rotating from a mixed delocalized orbital frame into 4 compact symmetry blocks"></canvas>
         </div>
-        <div class="scrubber centered">
-          <span class="scrub-lbl"><span class="en">scrambled</span><span class="zh">盲测乱序基</span></span>
-          <input type="range" class="hairline" id="matSlider" min="0" max="1000" step="1" value="650" aria-label="Orthogonal basis recovery progress from scrambled to block diagonal">
-          <span class="scrub-lbl"><span class="en">recovered</span><span class="zh">对称块对角</span></span>
+        <div class="scrubber matrix-scrubber">
+          <span class="scrub-lbl"><span class="en">mixed frame</span><span class="zh">混合轨道基</span></span>
+          <input type="range" class="hairline" id="matSlider" min="0" max="1000" step="1" value="650" aria-label="Orthogonal basis sparsification progress from mixed frame to compact symmetry blocks">
+          <span class="scrub-lbl"><span class="en">compact frame</span><span class="zh">紧凑稀疏基</span></span>
         </div>
-        <p id="matLiveSentence" style="text-align:center;font:400 14.5px/1.6 var(--sans);color:var(--ink);margin:14px auto 0;max-width:58ch"></p>
-        <figcaption class="fig-cap" style="margin-left:auto;margin-right:auto;text-align:center">
-          <span class="en">In our Beta runs, GPT-6.3 Astra received zero hints on how to invert <span style="white-space:nowrap"><i>U</i> ∈ <i>O</i>(30)</span>, yet autonomously wrote <span class="mono">GF(2)</span> elimination and Walsh–Hadamard symmetry recovery in C++20/MKL before rotating the orbital basis to tighten its sparse lower bound.</span>
-          <span class="zh">在首批 Beta 实测里，我们没给模型任何反解 <span style="white-space:nowrap"><i>U</i> ∈ <i>O</i>(30)</span> 的提示，GPT-6.3 Astra 仍自主写出 C++20/MKL 程序，用 <span class="mono">GF(2)</span> 消元与 Walsh–Hadamard 变换扒回隐藏对称块，再旋转轨道基以收紧稀疏下界。</span>
+        <p id="matLiveSentence" class="matrix-live"></p>
+        <figcaption class="fig-cap">
+          <span class="en">Illustrative 30-orbital one-body slice rotating from a mixed frame into four symmetry blocks with identical eigenvalues (while four-index two-electron interactions still couple across sectors). Isolating a compact frame like this is the first step toward packing strong sparse three-body lower bounds into a finite verification budget.</span>
+          <span class="zh">30 轨道单体耦合示意切片从混合轨道基旋回 4 个对称分块且特征值严格不变（真实分子的四指标双电子作用仍跨扇区耦合）。分离出类似的紧凑轨道基底，是在有限验证预算内压缩稀疏三体下界的第一步。</span>
         </figcaption>
       </figure>
     </section>
@@ -509,135 +585,239 @@ verdict  : REJECTED   (score = 0.00)</pre>
     <!-- SECTION 4: BASELINE, LOG SCALE & BETA RESULTS -->
     <section id="sec-results">
       <h2>
-        <span class="en">The classical baseline and early Beta runs</span>
-        <span class="zh">开源经典基线与首批 Beta 实测</span>
+        <span class="en">Classical baseline and early Beta runs</span>
+        <span class="zh">经典基线与首批实测</span>
       </h2>
-      <p class="en">A score of <strong>0.00</strong> is not an empty submission. We anchored 0.00 directly to the strongest mature open-source two-sided pipeline that scales cleanly to 30 orbitals: multi-basis Caltech <code>block2</code> DMRG (bond dimension <i>M</i> = 800 across three standard orbital bases plus Davidson rediagonalization) for the upper bound, paired with global two-body DQG boundary-point SDP for the lower bound. Across the seven blind active spaces, that classical baseline leaves gaps between <strong>31.40 and 165.60 mHa</strong> (99.74 mHa on 30 orbitals).</p>
-      <p class="zh">榜单上的 <strong>0.00 分</strong>绝不是交白卷，而是我们直接锁死的「现有最成熟、能稳定跑通 30 轨道的开源经典双边流程」：上界用加州理工 <code>block2</code> DMRG（键维度 <i>M</i> = 800，自动在 3 种标准轨道基里择优加 Davidson 对角化），下界跑全局两体 DQG 半正定规划。这套经典方法在 7 题上仍留着 <strong>31.40–165.60 mHa</strong> 的宽缝（30 轨道为 99.74 mHa）。</p>
+      <p class="en">To anchor the zero point on a mature open-source pipeline that scales cleanly to 30 orbitals, we paired multi-basis <code translate="no">block2</code> DMRG (Zhai et al., 2023, bond dimension <span class="m"><i>M</i> = 800</span> across three standard orbital bases, extracting an explicit determinant expansion within the <span class="m">2 × 10<sup>6</sup></span> certificate cap before Davidson rediagonalization) for the upper bound with global two-body DQG boundary-point semidefinite programming for the lower bound. Across the seven blind active spaces, this baseline leaves certified gaps of <strong>31.40 to 165.60&nbsp;mHa</strong> (99.74&nbsp;mHa on 30-orbital <code translate="no">blind_07</code>).</p>
+      <p class="zh">为了将零分基准锚定在能稳定运行到 30 轨道的成熟开源流程上，上界采用加州理工 <code translate="no">block2</code> DMRG（Zhai 等，2023，键维度 <span class="m"><i>M</i> = 800</span>，在三种标准轨道基下择优并提取不超过 200 万行列式的显式展式再作 Davidson 重对角化），下界配合全局两体 DQG 边界点半正定规划（SDP）。这套开源基线在 7 道盲测题上留下的严格误差框为 <strong>31.40 到 165.60&nbsp;mHa</strong>（其中 30 轨道 <code translate="no">blind_07</code> 为 99.74&nbsp;mHa）。</p>
 
-      <p class="en">Why not simply turn on textbook dense three-body (T1/T2′) constraints? Dense three-body matrix diagonalization scales as <span class="mono">O(<i>r</i><sup>9</sup>)</span>. In our 64 GB RAM diagnostic, the industrial interior-point solver Clarabel ran out of memory at just <strong>12 orbitals in 378 seconds</strong>—making textbook dense three-body bounds completely unusable on the 20–30 orbital spaces that carry 80% of the score weight.</p>
-      <p class="zh">为什么不直接套教科书里的稠密三体约束（T1/T2′）？因为稠密三体对角化计算量按 <span class="mono">O(<i>r</i><sup>9</sup>)</span> 爆炸。我们在 64 GB 内存机器上实测工业级内点法求解器 Clarabel，连 <strong>12 轨道小体系都在 378 秒直接爆内存</strong>，面对占 80% 权重的 20–30 轨道盲题根本跑不动。</p>
-
-      <!-- Logarithmic score formula with 3-sentence intuition -->
+      <!-- Logarithmic score formula -->
       <div class="eq-block">
-        <div class="eq-main">
-          <i>s</i><sub><i>i</i></sub> = clip<sub>[0, 1]</sub>
+        <div class="eq-main" aria-label="s_i equals clip on [0, 1] of ln(Delta_base,i / Delta_sub,i) divided by ln(Delta_base,i / 1.6 mHa)">
+          <span class="eq-clip"><i>s</i><sub><i>i</i></sub><span class="eq-op">=</span>clip<sub>[0, 1]</sub></span>
+          <svg class="eq-paren-svg" viewBox="0 0 12 56" aria-hidden="true"><path d="M10 3 C4 14 4 42 10 53" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
           <span class="eq-frac">
-            <span class="eq-num">ln( Δ<sub>base,<i>i</i></sub> / Δ<sub>sub,<i>i</i></sub> )</span>
-            <span class="eq-den">ln( Δ<sub>base,<i>i</i></sub> / 1.6 mHa )</span>
+            <span class="eq-num">ln(Δ<sub>base,<i>i</i></sub> / Δ<sub>sub,<i>i</i></sub>)</span>
+            <span class="eq-den">ln(Δ<sub>base,<i>i</i></sub> / 1.6&nbsp;mHa)</span>
           </span>
+          <svg class="eq-paren-svg" viewBox="0 0 12 56" aria-hidden="true"><path d="M2 3 C8 14 8 42 2 53" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
         </div>
         <p class="eq-note">
-          <span class="en"><strong>How to read the log scale:</strong> Δ<sub>base,<i>i</i></sub> is the classical open-source gap (0.00), Δ<sub>sub,<i>i</i></sub> is the agent's certified gap, and 1.6 mHa is chemical accuracy (1.00). Each equal step in score requires cutting the remaining error bar by the same multiplicative factor. A naive linear scale would inflate Astra's 30-orbital cut (99.7 → 33.2 mHa) to <strong>0.68</strong> and its overall score to <strong>0.82</strong>; on the true log scale it scores <strong>0.27</strong> on 30 orbitals and <strong>0.45</strong> overall, making clear that <strong>20.7×</strong> compression still remains.</span>
-          <span class="zh"><strong>三句话看懂对数分：</strong>① Δ<sub>base,<i>i</i></sub> 是经典开源 0.00 误差框，Δ<sub>sub,<i>i</i></sub> 是 AI 交出的误差框，1.6 mHa 是化学精度终点。② 取对数意味着每次再把误差框砍掉相同倍数才涨同样一截分，专防线性打分制造虚高假象（换成线性分，Astra 会被直接虚高到 <strong>0.82</strong>）。③ 30 轨道从 99.7 mHa 压到 1.6 mHa 总共要压缩 62 倍，Astra 压到 33.2 mHa（单题对数分 <strong>0.27</strong>，整套 <strong>0.45</strong>）只是推开了门，后面还剩 <strong>20.7 倍</strong>的指数级陡坡。</span>
+          <span class="en"><span class="m">Δ<sub>base,<i>i</i></sub></span> is the classical baseline gap in mHa, <span class="m">Δ<sub>sub,<i>i</i></sub></span> is the certified gap, and 1.6&nbsp;mHa is chemical accuracy (1.00); the suite score is the size-weighted average across the seven blind spaces (80% weight on 20–30 orbitals, shown on the chart axis below). A score of <strong>0.00</strong> is a clipped floor, not an empty submission: any valid proof whose gap equals or exceeds the baseline scores zero. Because the scale is logarithmic, each equal step requires shrinking the remaining error by the same factor, avoiding the linear illusion where cutting the first two-thirds of a wide gap scores nearly 0.70 while a 20-fold climb remains.</span>
+          <span class="zh"><span class="m">Δ<sub>base,<i>i</i></sub></span> 为经典基线误差框宽度（单位 mHa），<span class="m">Δ<sub>sub,<i>i</i></sub></span> 为认证后的误差框宽度，1.6&nbsp;mHa 对应化学精度（1.00 分），综合分为 7 道盲测题按轨道规模加权的平均分（20–30 轨道占 80% 权重，具体权重见下图纵轴）。<strong>0.00 分</strong>是截断下限而非空提交，任何合法证明只要误差框不窄于基线均记 0.00 分。取对数意味着残余误差每再缩小相同倍数才获得相同分值，从而避免线性打分的失真（在宽基线上仅压缩前三分之二就会拿到接近 0.70 分，掩盖后半程仍需压缩二十余倍的真实难度）。</span>
         </p>
       </div>
 
-      <!-- WIDGET 3: Full 7-instance blind bracket chart (static-first physical mHa, optional log/linear scale comparison) -->
+      <p class="en">Humans designed the benchmark, verifier, baseline, and a variational HCI plus sparse SOS reference solver (<strong>0.16</strong>, 96-minute runtime in the same container), and reviewed submitted solvers for provenance and scientific accountability while bound validity rests solely on the verifier. Across <strong>ten <code translate="no">pass@1</code> Beta evaluations spanning five model families</strong>, the top three agents all wrote custom compiled C/C++ solvers from scratch.</p>
+      <p class="zh">人类研究者负责定题、编写验证器、建立基线与变分 HCI 加稀疏 SOS 参考求解器（<strong>0.16</strong>，同容器运行 96 分钟），并在赛后复核提交源码的溯源与科学归因，而每一条能量界的合法性完全由验证器独立判定。在<strong>覆盖 5 个模型家族的 10 次单次盲测（<code translate="no">pass@1</code>）</strong>中，排名前三位的模型均从零编写了底层编译求解器。</p>
+
+      <p class="en"><span translate="no">GPT-6.3 Astra [max]</span> led at <strong>0.45</strong> overall (shrinking 30-orbital <code translate="no">blind_07</code> to 33.16&nbsp;mHa and 22-orbital <code translate="no">blind_04</code> from the 48.59&nbsp;mHa reference to 8.54&nbsp;mHa) by attacking the sparsity barrier directly. Its C++20/MKL solver contracted natural orbitals from the two-body DQG 2&#8209;RDM, separated preserved symmetry sectors with <span class="m">GF(2)</span> elimination and Walsh–Hadamard partitioning, and then optimized orbital rotations on the Lie-algebra manifold (<code translate="no">expm</code>) to keep three-body factors compact. It paired that frame optimization with adaptive low-rank three-body cutting planes for the lower bound and a multithreaded C++20/OpenMP selected CI (SCI) wavefunction of up to 1.87 million determinants.</p>
+      <p class="zh"><span translate="no">GPT-6.3 Astra [max]</span> 以 <strong>0.45</strong> 领跑（将 30 轨道 <code translate="no">blind_07</code> 压至 33.16&nbsp;mHa，并将 22 轨道 <code translate="no">blind_04</code> 从参考解的 48.59&nbsp;mHa 压缩到 8.54&nbsp;mHa），核心在于正面破解稀疏性障碍。它自写了 C++20/MKL 求解器，先从两体 DQG 2&#8209;RDM 约化提取自然轨道，通过 <span class="m">GF(2)</span> 消元与 Walsh–Hadamard 划分分离出对称扇区，再在李代数流形上优化轨道旋转（<code translate="no">expm</code>）以压缩三体因子稠密度，随后把自适应低秩三体切平面下界与最高 187 万行列式的多线程 C++20/OpenMP 选择组态相互作用（SCI）上界结合起来，完成双边收紧。</p>
+
+      <p class="en"><span translate="no">Claude Opus 5.6 [xhigh]</span> reached <strong>0.31</strong> (59.50&nbsp;mHa on 30 orbitals) with a custom OpenMP C solver co-optimizing sparse <span class="m">T2′</span> lower bounds and SCI upper bounds across all seven spaces, closely followed by <span translate="no">GPT-6.2 Astra [xhigh]</span> at <strong>0.29</strong> (58.28&nbsp;mHa on 30 orbitals) via a five-module C++17/OpenMP/MKL solver, completing a clean monotonic scaling ladder inside the GPT Astra lineage (0.09 → 0.29 → 0.45). <span translate="no">Claude Fable 5.2 [xhigh]</span> sharpened the diagnostic contrast: post-run logs show its weighted upper-bound gain (+14.50&nbsp;mHa over baseline) matched <span translate="no">Opus 5.6</span> (+14.49&nbsp;mHa), yet its first-order ADMM DQG dual plus a single 10-orbital <span class="m">T2</span> block lifted the lower bound by only +6.31&nbsp;mHa versus +41.54&nbsp;mHa for <span translate="no">Opus 5.6</span>, leaving it at <strong>0.08</strong> and pointing to sparse lower-bound engineering as the primary separator.</p>
+      <p class="zh"><span translate="no">Claude Opus 5.6 [xhigh]</span> 以 <strong>0.31</strong> 位居第二（30 轨道 59.50&nbsp;mHa），依靠自写 OpenMP C 求解器在 7 道题上联合优化稀疏 <span class="m">T2′</span> 下界与 SCI 上界。<span translate="no">GPT-6.2 Astra [xhigh]</span> 凭借五模块 C++17/OpenMP/MKL 求解器拿到 <strong>0.29</strong>（30 轨道 58.28&nbsp;mHa，略紧于 <span translate="no">Opus 5.6</span>），在 GPT Astra 家族内部形成清晰的单调代际阶梯（0.09 → 0.29 → 0.45）。<span translate="no">Claude Fable 5.2 [xhigh]</span> 则提供了最直接的对照线索：赛后日志显示它的加权上界改善（+14.50&nbsp;mHa）几乎与 <span translate="no">Opus 5.6</span>（+14.49&nbsp;mHa）持平，但一阶 ADMM 求解 DQG 对偶外加单个 10 轨道 <span class="m">T2</span> 块只把加权下界抬升了 +6.31&nbsp;mHa（<span translate="no">Opus 5.6</span> 为 +41.54&nbsp;mHa），总分停在 <strong>0.08</strong>，提示拉开差距的关键在于稀疏下界算法设计。</p>
+
+      <!-- WIDGET 3: Full 7-instance blind bracket chart (logarithmic mHa default -> zero dot collision!) -->
       <figure class="fig" id="fig-instances">
         <div class="fig-head">
           <p class="fig-title">
-            <span class="en">All 7 blind active spaces: <span class="c-ink">Baseline</span> → <span style="color:#6c727c;font-weight:600">SHCI+SOS ref</span> → <span class="c-teal">GPT-6.3 Astra</span> vs <span class="c-red">1.6 mHa</span></span>
-            <span class="zh">7 道全盲题实测：<span class="c-ink">开源基线</span> → <span style="color:#6c727c;font-weight:600">SHCI+SOS 参考解</span> → <span class="c-teal">GPT-6.3 Astra</span> 对比 <span class="c-red">1.6 mHa</span></span>
+            <span class="en">All 7 blind spaces: <span class="c-ink" style="white-space:nowrap">Baseline</span> → <span style="color:#5c626c;font-weight:600;white-space:nowrap">Ref (0.16)</span> → <span style="color:#9f551d;font-weight:600;white-space:nowrap" translate="no">Opus 5.6 (0.31)</span> → <span class="c-teal" style="white-space:nowrap" translate="no">Astra (0.45)</span> vs <span class="c-red" style="white-space:nowrap">1.6&nbsp;mHa</span></span>
+            <span class="zh">7 道全盲题实测：<span class="c-ink" style="white-space:nowrap">基线</span> → <span style="color:#5c626c;font-weight:600;white-space:nowrap">参考解 (0.16)</span> → <span style="color:#9f551d;font-weight:600;white-space:nowrap" translate="no">Opus 5.6 (0.31)</span> → <span class="c-teal" style="white-space:nowrap" translate="no">Astra (0.45)</span> 对比 <span class="c-red" style="white-space:nowrap">1.6&nbsp;mHa</span></span>
           </p>
           <div class="mode-switch" role="group" aria-label="Chart scale mode">
-            <button type="button" data-mode="mha" aria-pressed="true"><span class="en">Physical mHa</span><span class="zh">物理宽度 mHa</span></button>
+            <button type="button" data-mode="mha" aria-pressed="true"><span class="en">Gap (mHa, log)</span><span class="zh">误差框 mHa（对数轴）</span></button>
             <button type="button" data-mode="log" aria-pressed="false"><span class="en">Log score (0.45)</span><span class="zh">对数分 (0.45)</span></button>
             <button type="button" data-mode="linear" aria-pressed="false"><span class="en">Linear illusion (0.82)</span><span class="zh">线性虚高 (0.82)</span></button>
           </div>
         </div>
         <div class="chart-wrap">
-          <svg id="instSvg" viewBox="0 0 720 358" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Per-instance certified energy bracket gaps across all 7 blind active spaces"></svg>
+          <svg id="instSvg" viewBox="0 0 720 412" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Per-instance certified energy bracket gaps across all 7 blind active spaces"></svg>
         </div>
         <figcaption class="fig-cap" id="instCap">
-          <span class="en">Every single instance remains strictly above the vermilion 1.6 mHa chemical-accuracy line (<strong>0 / 7 reached</strong>). The largest 30-orbital space (<code>blind_07</code>, tied top weight 0.18) still spans 33.16 mHa (20.7× above target).</span>
-          <span class="zh">全部 7 道盲题都仍落在朱红 1.6 mHa 化学精度线右侧（<strong>0 / 7 达标</strong>）。权重并列最高的 30 轨道大题（<code>blind_07</code>）仍宽 33.16 mHa，距化学精度还差 20.7 倍。</span>
+          <span class="en">Per-instance trajectories on a logarithmic mHa axis relative to the vermilion 1.6&nbsp;mHa line (<strong>0 / 7 reached</strong>). Use the switch above to inspect per-instance log scores or compare against a naive linear scale.</span>
+          <span class="zh">各盲测题在对数 mHa 坐标下相对朱红 1.6&nbsp;mHa 目标线的压缩轨迹（<strong>0 / 7 达标</strong>）。切换上方按钮可查看单题对数分，或对比朴素线性打分造成的分数虚高。</span>
         </figcaption>
       </figure>
 
-      <!-- Clean hairline frontier ladder -->
+      <!-- Clean 4-column Frontier Ladder: pure benchmark metrics + score bars + click-to-expand solver recipes -->
       <div class="tbl-scroll">
-        <table class="mono-tbl">
+        <div class="tbl-bar">
+          <span>
+            <span class="en"><strong>10 single-run (<code translate="no">pass@1</code>) agents</strong> · click ▸ rows for solver recipes</span>
+            <span class="zh"><strong>10 次单次盲测（<code translate="no">pass@1</code>）</strong> · 点击带 ▸ 的行展开求解器配方</span>
+          </span>
+          <span class="tbl-legend" aria-label="Score bar reference">
+            <span><i class="leg-tick"></i><span class="en">0.16 reference</span><span class="zh">0.16 参考线</span></span>
+          </span>
+        </div>
+        <table class="mono-tbl" id="resultsTbl">
           <thead>
             <tr>
-              <th><span class="en">Solver / Frontier agent (7/7 valid proofs)</span><span class="zh">参评模型 / 对照基线（7/7 均通过离线验真）</span></th>
-              <th class="r"><span class="en">Log score</span><span class="zh">综合对数分</span></th>
-              <th class="r"><span class="en">30-orbital gap</span><span class="zh">30 轨道宽度</span></th>
-              <th class="r"><span class="en">7-instance range</span><span class="zh">7 题误差框范围</span></th>
-              <th class="r"><span class="en">≤ 1.6 mHa</span><span class="zh">达化学精度</span></th>
+              <th><span class="en">Agent / Benchmark anchor</span><span class="zh">参评模型 / 标尺对照</span></th>
+              <th class="bar-col"><span class="en">Log score</span><span class="zh">综合对数分</span></th>
+              <th class="r"><span class="en">30o gap</span><span class="zh">30 轨宽度</span></th>
+              <th class="r"><span class="en">7-space range</span><span class="zh">7 题范围</span></th>
             </tr>
           </thead>
           <tbody>
-            <tr class="target">
-              <td><span class="en">Chemical accuracy target</span><span class="zh">化学精度目标（1 kcal/mol）</span></td>
-              <td class="r">1.00</td>
-              <td class="r">1.60 mHa</td>
-              <td class="r">1.60 mHa</td>
-              <td class="r">7 / 7</td>
+            <tr class="row-main anchor target">
+              <td><span class="row-name"><span style="display:inline-block;width:14px"></span><span class="en">Chemical accuracy</span><span class="zh">化学精度目标</span><span class="row-tag"><span class="en">Target · 7/7</span><span class="zh">目标 · 7/7</span></span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:100%"></div><span class="score-ref-tick"></span></div><span class="score-val">1.00</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度">1.60&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">1.60&nbsp;mHa</td>
             </tr>
-            <tr class="hl">
-              <td>GPT-6.3 Astra [max]<small><span class="en">C++20/MKL solver, GF(2)/Walsh–Hadamard symmetry recovery, sparse-SOS basis rotation</span><span class="zh">2h 零提示手写 C++20/MKL、GF(2)/Walsh–Hadamard 对称恢复与稀疏下界轨道旋转</span></small></td>
-              <td class="r" style="color:var(--teal)">0.45</td>
-              <td class="r" style="color:var(--teal)">33.16 mHa</td>
-              <td class="r">4.22–33.16 mHa</td>
-              <td class="r">0 / 7</td>
+
+            <tr class="row-main hl is-exp" data-row="astra63" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span translate="no">GPT-6.3 Astra [max]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:45%"></div><span class="score-ref-tick"></span></div><span class="score-val">0.45</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度" style="color:var(--teal)">33.16&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">4.22–33.16&nbsp;mHa</td>
             </tr>
-            <tr>
-              <td><span class="en">SHCI + sparse T2′/T1 SOS reference (96 min)</span><span class="zh">SHCI + 稀疏 T2′/T1 SOS 参考实现（96 分钟）</span></td>
-              <td class="r">0.16</td>
-              <td class="r">77.18 mHa</td>
-              <td class="r">14.83–77.18 mHa</td>
-              <td class="r">0 / 7</td>
+            <tr class="row-detail" data-detail="astra63"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Solver recipe:</strong> Custom C++20/MKL + OpenMP solver combining natural orbitals from the DQG 2&#8209;RDM, <span class="m">GF(2)</span>/Walsh–Hadamard symmetry recovery, Lie-algebra (<code translate="no">expm</code>) orbital rotations, adaptive low-rank three-body cutting planes, and up to 1.87M-determinant SCI.</span>
+              <span class="zh"><strong>求解器配方：</strong>自写 C++20/MKL + OpenMP 求解器，串联两体 DQG 2&#8209;RDM 约化自然轨道、<span class="m">GF(2)</span>/Walsh–Hadamard 对称性恢复、李代数流形（<code translate="no">expm</code>）轨道旋转、自适应低秩三体切平面下界与最高 187 万行列式 SCI 上界。</span>
+              <div class="detail-meta"><span>blind_01..07 (mHa): 13.13 · 4.22 · 6.39 · 8.54 · 22.98 · 18.99 · 33.16</span></div>
+            </div></td></tr>
+
+            <tr class="row-main runner is-exp" data-row="opus56" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span translate="no">Claude Opus 5.6 [xhigh]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:31%"></div><span class="score-ref-tick"></span></div><span class="score-val">0.31</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度" style="color:#9f551d;font-weight:600">59.50&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">6.49–59.50&nbsp;mHa</td>
             </tr>
-            <tr>
-              <td>Gemini 4 Neon [high]<small><span class="en">Beat the open-source baseline on all 7 blind instances</span><span class="zh">7 道盲题全部稳赢开源双边基线</span></small></td>
-              <td class="r">0.06</td>
-              <td class="r">&lt; 99.7 mHa</td>
-              <td class="r">21.98–124.20 mHa</td>
-              <td class="r">0 / 7</td>
+            <tr class="row-detail" data-detail="opus56"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Solver recipe:</strong> Custom OpenMP C solver co-optimizing sparse <span class="m">T2′</span> lower bounds and SCI variational upper bounds across all seven blind spaces.</span>
+              <span class="zh"><strong>求解器配方：</strong>自写 OpenMP C 求解器，在全部 7 道盲测题上联合优化稀疏 <span class="m">T2′</span> 下界与 SCI 变分上界。</span>
+              <div class="detail-meta"><span class="en">weighted gain over base: lower +41.54 mHa · upper +14.49 mHa</span><span class="zh">相对基线加权改善：下界 +41.54 mHa · 上界 +14.49 mHa</span><span>blind_01..07 (mHa): 13.67 · 6.49 · 15.29 · 16.03 · 28.05 · 36.07 · 59.50</span></div>
+            </div></td></tr>
+
+            <tr class="row-main is-exp" data-row="astra62" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span translate="no">GPT-6.2 Astra [xhigh]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:29%"></div><span class="score-ref-tick"></span></div><span class="score-val">0.29</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度">58.28&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">8.43–58.28&nbsp;mHa</td>
             </tr>
-            <tr>
-              <td><span class="en">Open-source baseline (<code>block2</code> DMRG + DQG)</span><span class="zh">开源经典基线（<code>block2</code> DMRG + 全局两体 DQG）</span></td>
-              <td class="r">0.00</td>
-              <td class="r">99.74 mHa</td>
-              <td class="r">31.40–165.60 mHa</td>
-              <td class="r">0 / 7</td>
+            <tr class="row-detail" data-detail="astra62"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Solver recipe:</strong> Custom five-module C++17/OpenMP/MKL suite pairing <code translate="no">block2</code> DMRG + selected CI upper witnesses with RDM-guided overlapping-cluster three-index SOS cuts and rotated particle-number integer cuts.</span>
+              <span class="zh"><strong>求解器配方：</strong>自写 5 模块 C++17/OpenMP/MKL 求解器，以 <code translate="no">block2</code> DMRG 与选择组态相互作用上界波函数的约化密度矩阵为引导，串联重叠轨道团簇三体 SOS 切平面与旋转粒子数整数割。</span>
+              <div class="detail-meta"><span class="en">weighted gain over base: lower +40.41 mHa · upper +13.45 mHa</span><span class="zh">相对基线加权改善：下界 +40.41 mHa · 上界 +13.45 mHa</span><span>blind_01..07 (mHa): 14.24 · 8.43 · 10.21 · 22.22 · 31.14 · 43.08 · 58.28</span></div>
+            </div></td></tr>
+
+            <tr class="row-main is-exp" data-row="sol62" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span translate="no">GPT-6.2 Sol [xhigh]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:17%"></div><span class="score-ref-tick"></span></div><span class="score-val">0.17</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度">78.35&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">13.46–78.35&nbsp;mHa</td>
             </tr>
-            <tr>
-              <td>MiniMax-M4 [max]<small><span class="en">Valid proofs, looser than classical baseline</span><span class="zh">7/7 合法证明，误差框宽于经典基线</span></small></td>
-              <td class="r">0.00</td>
-              <td class="r">—</td>
-              <td class="r">907–15,281 mHa</td>
-              <td class="r">0 / 7</td>
+            <tr class="row-detail" data-detail="sol62"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Solver recipe:</strong> Paired <code translate="no">block2</code> DMRG upper bounds with orbital clustering/rotations and OpenMP-accelerated sparse <span class="m">SOS/T2</span> lower bounds.</span>
+              <span class="zh"><strong>求解器配方：</strong><code translate="no">block2</code> DMRG 上界配合轨道聚类旋转，以及 OpenMP 加速的稀疏 <span class="m">SOS/T2</span> 下界。</span>
+              <div class="detail-meta"><span class="en">weighted gain over base: lower +23.79 mHa · upper +13.12 mHa</span><span class="zh">相对基线加权改善：下界 +23.79 mHa · 上界 +13.12 mHa</span><span>blind_01..07 (mHa): 13.46 · 13.80 · 19.46 · 47.87 · 52.47 · 66.70 · 78.35</span></div>
+            </div></td></tr>
+
+            <tr class="row-main anchor is-exp" data-row="ref" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span class="en">Reference solver (96&nbsp;min)</span><span class="zh">参考求解器（96 分钟）</span><span class="row-tag"><span class="en">Ref</span><span class="zh">参考</span></span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:16%;background:#8a909b"></div><span class="score-ref-tick"></span></div><span class="score-val">0.16</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度">77.18&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">14.83–77.18&nbsp;mHa</td>
             </tr>
-            <tr>
-              <td>DeepSeek V4.1 Flash [default]<small><span class="en">Valid proofs, looser than classical baseline</span><span class="zh">7/7 合法证明，误差框宽于经典基线</span></small></td>
-              <td class="r">0.00</td>
-              <td class="r">—</td>
-              <td class="r">30,500–167,800 mHa</td>
-              <td class="r">0 / 7</td>
+            <tr class="row-detail" data-detail="ref"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Author reference:</strong> Variational HCI upper bound paired with sparse <span class="m">T2′/T1</span> SOS lower bound, executed in the same container (96-minute runtime).</span>
+              <span class="zh"><strong>出题方参考解：</strong>变分 HCI 上界配合稀疏 <span class="m">T2′/T1</span> 算符平方和下界，在同一容器内运行 96 分钟。</span>
+              <div class="detail-meta"><span>blind_01..07 (mHa): 14.83 · 16.61 · 17.67 · 48.59 · 68.39 · 59.27 · 77.18</span></div>
+            </div></td></tr>
+
+            <tr class="row-main is-exp" data-row="astra6" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span translate="no">GPT-6 Astra [xhigh]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:9%"></div><span class="score-ref-tick"></span></div><span class="score-val">0.09</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度">95.65&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">14.20–95.65&nbsp;mHa</td>
+            </tr>
+            <tr class="row-detail" data-detail="astra6"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Solver recipe:</strong> Block orbital rotations paired with partial sparse <span class="m">SOS/T2</span> lower bounds; beat the classical baseline on all 7 blind spaces.</span>
+              <span class="zh"><strong>求解器配方：</strong>分块轨道旋转配合局部稀疏 <span class="m">SOS/T2</span> 下界，7 道盲测题全部跑赢开源基线。</span>
+              <div class="detail-meta"><span class="en">weighted gain over base: lower +12.54 mHa · upper +10.80 mHa</span><span class="zh">相对基线加权改善：下界 +12.54 mHa · 上界 +10.80 mHa</span><span>blind_01..07 (mHa): 28.60 · 14.20 · 31.45 · 51.03 · 89.97 · 72.08 · 95.65</span></div>
+            </div></td></tr>
+
+            <tr class="row-main is-exp" data-row="fable52" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span translate="no">Claude Fable 5.2 [xhigh]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:8%"></div><span class="score-ref-tick"></span></div><span class="score-val">0.08</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度">79.32&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">20.45–108.37&nbsp;mHa</td>
+            </tr>
+            <tr class="row-detail" data-detail="fable52"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Solver recipe:</strong> First-order ADMM DQG dual plus a single 10-orbital <span class="m">T2</span> block. Upper-bound gain (+14.50&nbsp;mHa) matched <span translate="no">Opus 5.6</span> (+14.49&nbsp;mHa), while lower-bound lift stopped at +6.31&nbsp;mHa.</span>
+              <span class="zh"><strong>求解器配方：</strong>一阶 ADMM 求解 DQG 对偶外加单个 10 轨道 <span class="m">T2</span> 块。加权上界改善（+14.50&nbsp;mHa）追平 <span translate="no">Opus 5.6</span>，但下界仅抬升 +6.31&nbsp;mHa。</span>
+              <div class="detail-meta"><span class="en">weighted gain over base: lower +6.31 mHa · upper +14.50 mHa</span><span class="zh">相对基线加权改善：下界 +6.31 mHa · 上界 +14.50 mHa</span></div>
+            </div></td></tr>
+
+            <tr class="row-main">
+              <td><span class="row-name"><span style="display:inline-block;width:14px"></span><span translate="no">Gemini 4 Neon [high]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><div class="score-fill" style="width:6%"></div><span class="score-ref-tick"></span></div><span class="score-val">0.06</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度"><span class="fn-wrap">&lt; 99.74&nbsp;mHa<span class="fn-mark">*</span></span></td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">21.98–124.20&nbsp;mHa</td>
+            </tr>
+
+            <tr class="row-main anchor">
+              <td><span class="row-name"><span style="display:inline-block;width:14px"></span><span class="en">Baseline (<code translate="no">block2</code> + DQG)</span><span class="zh">开源基线 (<code translate="no">block2</code> + DQG)</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><span class="score-ref-tick"></span></div><span class="score-val">0.00</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度">99.74&nbsp;mHa</td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">31.40–165.60&nbsp;mHa</td>
+            </tr>
+
+            <tr class="row-main is-exp" data-row="carbon4" tabindex="0" role="button" aria-expanded="false">
+              <td><span class="row-name"><span class="row-chev" aria-hidden="true">▸</span><span translate="no">Gemini 4 Carbon [high]</span><span class="row-tag"><span class="en">Timeout</span><span class="zh">超时</span></span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><span class="score-ref-tick"></span></div><span class="score-val">0.00</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度"><span class="fn-wrap">—<span class="fn-mark">†</span></span></td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围"><span class="fn-wrap"><span class="en">timeout</span><span class="zh">2h 超时</span><span class="fn-mark">†</span></span></td>
+            </tr>
+            <tr class="row-detail" data-detail="carbon4"><td colspan="4"><div class="detail-inner">
+              <span class="en"><strong>Solver recipe:</strong> Custom C++17/OpenMP/MKL (<code translate="no">pybind11</code>) CI and first-order ADMM dual polisher. Finished writing all 7 certificates ~23&nbsp;s before the 2-hour cutoff without exiting cleanly (official status: <code translate="no">timeout</code>). Offline verifier check on the saved certificates confirms 7/7 valid proofs (score 0.01, beating baseline on 2/7 spaces as ADMM lower bounds trailed DQG on 6/7).</span>
+              <span class="zh"><strong>求解器配方：</strong>自写 C++17/OpenMP/MKL（<code translate="no">pybind11</code>）上界程序与一阶 ADMM 下界打磨器。在 2 小时硬时限前约 23 秒写完全部 7 份证书但未能正常退出，官方计为超时。离线验证已落盘证书确认为 7/7 合法证明（0.01 分，仅 2/7 胜基线，6/7 题的 ADMM 下界松于经典基线）。</span>
+              <div class="detail-meta"><span class="en">offline saved-artifact check: 7/7 certified · 0.01</span><span class="zh">落盘证书离线复验：7/7 合法 · 0.01 分</span><span>blind_01..07 (mHa): 66.02 · 34.46 · 61.59 · 60.87 · 139.70 · 110.57 · 1,382.51</span></div>
+            </div></td></tr>
+
+            <tr class="row-main">
+              <td><span class="row-name"><span style="display:inline-block;width:14px"></span><span translate="no">MiniMax-M4 [max]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><span class="score-ref-tick"></span></div><span class="score-val">0.00</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度"><span class="fn-wrap">—<span class="fn-mark">*</span></span></td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">907–15,281&nbsp;mHa</td>
+            </tr>
+
+            <tr class="row-main">
+              <td><span class="row-name"><span style="display:inline-block;width:14px"></span><span translate="no">DeepSeek V4.1 Flash [default]</span></span></td>
+              <td class="bar-col" data-en="Log score" data-zh="综合对数分"><div class="score-cell"><div class="score-track"><span class="score-ref-tick"></span></div><span class="score-val">0.00</span></div></td>
+              <td class="r" data-en="30o gap" data-zh="30 轨宽度"><span class="fn-wrap">—<span class="fn-mark">*</span></span></td>
+              <td class="r" data-en="7-space range" data-zh="7 题范围">30,500–167,800&nbsp;mHa</td>
             </tr>
           </tbody>
         </table>
       </div>
+      <p class="tbl-footnote">
+        <span class="en">Bracketed tags (<code translate="no">[max]</code>, <code translate="no">[xhigh]</code>, <code translate="no">[high]</code>, <code translate="no">[default]</code>) denote each provider’s CLI/API reasoning-effort setting under the same container budget. *Per-instance <code translate="no">blind_07</code> gaps and solver-trajectory breakdowns were not archived separately for the three earliest low-scoring runs (<span translate="no">Gemini 4 Neon</span>, <span translate="no">MiniMax-M4</span>, <span translate="no">DeepSeek V4.1 Flash</span>), where all 7/7 proofs passed verification (<span translate="no">Gemini 4 Neon</span> beat baseline on all 7, so <code translate="no">blind_07</code> &lt; 99.74&nbsp;mHa; <span translate="no">MiniMax-M4</span> and <span translate="no">DeepSeek V4.1 Flash</span> were looser than baseline). †<span translate="no">Gemini 4 Carbon [high]</span> hit the 2-hour agent phase timeout ~23&nbsp;s after writing all 7 <code translate="no">.alecert</code> files (official status <code translate="no">timeout</code>, 0.00); offline verification of the saved artifacts confirmed 7/7 valid proofs at 0.01 (34.46–1,382.51&nbsp;mHa).</span>
+        <span class="zh">方括号后缀（<code translate="no">[max]</code>、<code translate="no">[xhigh]</code>、<code translate="no">[high]</code>、<code translate="no">[default]</code>）表示各模型在同一容器预算下的推理强度档位。*最早 3 组低分运行（<span translate="no">Gemini 4 Neon</span>、<span translate="no">MiniMax-M4</span>、<span translate="no">DeepSeek V4.1 Flash</span>）均通过 7/7 证书验证但未单独归档 <code translate="no">blind_07</code> 宽度与求解轨迹（<span translate="no">Gemini 4 Neon</span> 全胜基线，故 30 轨道小于 99.74&nbsp;mHa，后两者宽于基线）。†<span translate="no">Gemini 4 Carbon [high]</span> 在写完全部 7 份证书后约 23 秒撞到 2 小时阶段超时（官方状态 <code translate="no">timeout</code>，记 0.00），离线验证已保存证书确认为 7/7 合法证明，折合 0.01 分（34.46–1,382.51&nbsp;mHa）。</span>
+      </p>
     </section>
 
-    <!-- SECTION 5: OPEN FRONTIER -->
+    <!-- SECTION 5: OPEN FRONTIER & VERIFIER-GUIDED RSI -->
     <section id="sec-open">
       <h2>
-        <span class="en">What it will take to close the last 20.7×</span>
-        <span class="zh">把最后 20.7 倍合拢，还需要什么</span>
+        <span class="en">What remains open</span>
+        <span class="zh">未解问题与下一阶段</span>
       </h2>
-      <p class="en">Early Beta runs prove two things at once. First, proof-carrying evaluation without an answer key cleanly separates frontier agents—from valid-but-loose proofs (0.00) to consistent baseline improvements (0.06) to autonomous symmetry recovery and custom compiled sparse solvers (0.45). Second, the task is nowhere near saturated: pushing 30-orbital rigorous brackets from 33.16 mHa down to 1.60 mHa cannot be brute-forced with more threads alone. It demands sharper sparse Sum-of-Squares hierarchies, tighter integer-cut families, and coupled basis-plus-relaxation algorithms that go beyond today's published three-body recipes.</p>
-      <p class="zh">首批 Beta 实测同时印证了两件事。第一，无标准答案的数学证明验证器能够干净拉开前沿模型梯度——从合法但宽松的 0.00、稳赢开源基线的 0.06，到自主反解隐藏对称并编译稀疏求解器的 0.45。第二，这道题离刷爆还差得很远：想把 30 轨道的严格误差框从 33.16 mHa 压进 1.60 mHa，光靠堆核数绝无可能，必须发明超越现有公开三体松弛框架的新稀疏平方和层级、更紧的整数切平面族，以及轨道旋转与对偶松弛联合优化的新算法。</p>
+      <p class="en">Four frontier systems have already moved past the 0.16 reference, yet 0 of 7 blind spaces have reached chemical accuracy. Closing the remaining 20.7<span class="times">×</span> gap on 30-orbital <code translate="no">blind_07</code> under a fixed compute budget points directly to an algorithmic frontier: sharper sparse SOS hierarchies, tighter integer-cut families, and joint optimization of the orbital frame alongside the dual relaxation.</p>
+      <p class="zh">已有四个前沿模型跨过 0.16 的参考求解器，但 7 道盲测题达到化学精度的仍是 0&nbsp;题。要在固定算力预算下继续收窄 30 轨道 <code translate="no">blind_07</code> 上剩余的 20.7 倍区间，核心在于算法突破：更紧凑的稀疏 SOS 新层级、更有效的整数切平面族，以及轨道基底旋转与对偶松弛的联合优化。</p>
+
+      <p class="en">Each tightening of [<span class="m c-ink"><i>E</i><sub>L</sub></span>, <span class="m c-teal"><i>E</i><sub>U</sub></span>] rules out approximate predictions that fall outside the certified window and bounds the remaining error of those inside it, turning benchmark progress into sharper active-space error bars. More broadly, self-verifying bounds turn progress against a century-old barrier in quantum chemistry into a closed loop for verifier-guided algorithm discovery and recursive self-improvement (RSI), where every step forward is a proven mathematical bound on an unknown active-space ground state.</p>
+      <p class="zh">区间 [<span class="m c-ink"><i>E</i><sub>L</sub></span>, <span class="m c-teal"><i>E</i><sub>U</sub></span>] 每收窄一截，就能直接排除落在认证窗口之外的近似结果，并为其余近似方法给出严格误差界，让分数推进转化为更紧的活性空间误差标尺。更进一步，可独立验证的双边界让量子化学这一百年难题上的算法探索形成闭环，推动面向未知基态能量的验证器引导算法发现与持续自我改进（RSI），每前进一步都落为一条可核验的数学界。</p>
 
       <div class="note-rule">
-        <span class="en"><strong>First signature task in ALE Chemistry.</strong> Read the standardized <a href="../../../problems/ale-chem-exact-bracket/index.html">9-section task specification</a>, browse all <a href="../../../problems.html">ALE Chemistry example tasks</a>, or view the live Beta entry on <a href="https://knossos.agents-last-exam.org/tasks/7a9a996a-7113-4b6f-938d-03cbb9bd066b" target="_blank" rel="noopener">Knossos ↗</a> (login required).</span>
-        <span class="zh"><strong>ALE Chemistry 首发招牌干实验题。</strong>可继续查看标准化<a href="../../../problems/ale-chem-exact-bracket/index.html">九节任务卡</a>、浏览全部 <a href="../../../problems.html">ALE Chemistry 示例题</a>，或前往 <a href="https://knossos.agents-last-exam.org/tasks/7a9a996a-7113-4b6f-938d-03cbb9bd066b" target="_blank" rel="noopener">Knossos Beta 任务页 ↗</a>（需登录）。</span>
+        <span class="en"><strong>First signature task in ALE Chemistry.</strong> Read the standardized <a href="../../../problems/ale-chem-exact-bracket/index.html">task specification</a>, browse all <a href="../../../problems.html">ALE Chemistry example tasks</a>, or view the live Beta entry on the <a href="https://knossos.agents-last-exam.org/tasks/7a9a996a-7113-4b6f-938d-03cbb9bd066b" target="_blank" rel="noopener">ALE Knossos portal ↗</a> (member login required).</span>
+        <span class="zh"><strong>ALE Chemistry 首个代表性计算任务。</strong>可继续查看标准化<a href="../../../problems/ale-chem-exact-bracket/index.html">任务规范</a>、浏览全部 <a href="../../../problems.html">ALE Chemistry 示例题</a>，或前往 <a href="https://knossos.agents-last-exam.org/tasks/7a9a996a-7113-4b6f-938d-03cbb9bd066b" target="_blank" rel="noopener">ALE Knossos 平台 Beta 页面 ↗</a>（需登录）。</span>
       </div>
     </section>
 
-    <!-- SECTION 6: REFERENCES -->
+    <!-- SECTION 6: REFERENCES (100% peer-reviewed published journal DOIs, zero bare arXiv) -->
     <section id="sec-refs">
       <h2>
         <span class="en">References</span>
@@ -646,11 +826,13 @@ verdict  : REJECTED   (score = 0.00)</pre>
       <ol class="refs">
         <li>Dirac, P. A. M. <a href="https://doi.org/10.1098/rspa.1929.0094" target="_blank" rel="noopener">Quantum Mechanics of Many-Electron Systems</a>. <i>Proc. R. Soc. Lond. A</i> <b>1929</b>, <i>123</i>, 714–733.</li>
         <li>Coleman, A. J. <a href="https://doi.org/10.1103/RevModPhys.35.668" target="_blank" rel="noopener">Structure of Fermion Density Matrices</a>. <i>Rev. Mod. Phys.</i> <b>1963</b>, <i>35</i>, 668–687.</li>
-        <li>Pople, J. A. <a href="https://doi.org/10.1103/RevModPhys.71.1267" target="_blank" rel="noopener">Nobel Lecture: Quantum chemical models</a>. <i>Rev. Mod. Phys.</i> <b>1999</b>, <i>71</i>, 1267–1275 (1 kcal/mol ≈ 1.6 mHa chemical accuracy convention).</li>
+        <li>Pople, J. A. <a href="https://doi.org/10.1103/RevModPhys.71.1267" target="_blank" rel="noopener">Nobel Lecture: Quantum chemical models</a>. <i>Rev. Mod. Phys.</i> <b>1999</b>, <i>71</i>, 1267–1274 (1&nbsp;kcal/mol ≈ 1.6&nbsp;mHa chemical-accuracy convention).</li>
         <li>Liu, Y.-K.; Christandl, M.; Verstraete, F. <a href="https://doi.org/10.1103/PhysRevLett.98.110503" target="_blank" rel="noopener">Quantum Computational Complexity of the <i>N</i>-Representability Problem: QMA Complete</a>. <i>Phys. Rev. Lett.</i> <b>2007</b>, <i>98</i>, 110503.</li>
-        <li>Rubin, N. C.; Low, G. H.; DePrince, A. E., III. <a href="https://arxiv.org/abs/2602.05069" target="_blank" rel="noopener">Near-frustration-free electronic structure Hamiltonian representations and lower bound certificates</a>. <i>arXiv:2602.05069</i> <b>2026</b>.</li>
-        <li>Nakata, M. <a href="https://arxiv.org/abs/2610.36514" target="_blank" rel="noopener">Integer electron-count cuts in variational second-order reduced-density-matrix theory. I. Molecular dissociation with fixed real-space and orbital partitions</a>. <i>arXiv:2610.36514</i> <b>2026</b>.</li>
-        <li>Bao, Y.; Wu, Y.; Ge, D.; Ye, Y. <a href="https://arxiv.org/abs/2611.14319" target="_blank" rel="noopener">A New Computational Model for the Spin-Free Sum-of-Squares Energy Bounds of Electronic Hamiltonian</a>. <i>arXiv:2611.14319</i> <b>2026</b>.</li>
+        <li>Mazziotti, D. A. <a href="https://doi.org/10.1021/cr2000493" target="_blank" rel="noopener">Two-Electron Reduced Density Matrix as the Basic Variable in Many-Electron Quantum Chemistry and Physics</a>. <i>Chem. Rev.</i> <b>2012</b>, <i>112</i> (1), 244–262.</li>
+        <li>Mazziotti, D. A. <a href="https://doi.org/10.1103/PhysRevLett.117.153001" target="_blank" rel="noopener">Enhanced Constraints for Accurate Lower Bounds on Many-Electron Quantum Energies from Variational Two-Electron Reduced Density Matrix Theory</a>. <i>Phys. Rev. Lett.</i> <b>2016</b>, <i>117</i>, 153001.</li>
+        <li>Chaykin, D.; Jansson, C.; Keil, F.; Lange, M.; Ohlhus, K. T.; Rump, S. M. <a href="https://doi.org/10.1021/acs.jctc.0c00497" target="_blank" rel="noopener">Rigorous Lower Bounds for the Ground State Energy of Molecules by Employing Necessary <i>N</i>-Representability Conditions</a>. <i>J. Chem. Theory Comput.</i> <b>2020</b>, <i>16</i> (12), 7342–7356.</li>
+        <li>Zhai, H.; Larsson, H. R.; Lee, S.; Cui, Z.-H.; Zhu, T.; Sun, C.; Peng, L.; Peng, R.; Liao, K.; Tölle, J.; Yang, J.; Li, S.; Chan, G. K.-L. <a href="https://doi.org/10.1063/5.0180424" target="_blank" rel="noopener">Block2: A comprehensive open source framework to develop and apply state-of-the-art DMRG algorithms in electronic structure and beyond</a>. <i>J. Chem. Phys.</i> <b>2023</b>, <i>159</i>, 234801.</li>
+        <li>Rubin, N. C.; Low, G. H.; DePrince, A. E., III. <a href="https://doi.org/10.1021/acs.jctc.6c00318" target="_blank" rel="noopener">Near-Frustration-Free Electronic Structure Hamiltonian Representations and Lower-Bound Certificates</a>. <i>J. Chem. Theory Comput.</i> <b>2026</b>, <i>22</i> (17), 8751–8766.</li>
       </ol>
     </section>
 
@@ -673,54 +855,70 @@ verdict  : REJECTED   (score = 0.00)</pre>
   /* ===== 1. Bilingual EN / ZH toggle + SVG text sync ===== */
   var I18N = {
     en: {
-      hero_s1: 'Open-source DMRG + DQG (0.00)',
-      hero_s2: 'GPT-6.3 Astra (0.45 overall)',
-      hero_left: '20.7× left',
-      hero_s3: 'Target · 0 / 7 reached',
-      mat_scroll: 'scroll-linked · optional scrub',
-      mat_manual: 'manual scrub · scroll resumes on reset',
-      mat_s0: 'Haar-scrambled blind basis: dense apparent chaos.',
-      mat_s1: 'Intermediate orthogonal unwinding: blocks emerging.',
-      mat_s2: 'Hidden 4-sector block symmetry recovered.',
-      ax_mha: 'Certified energy bracket width (mHa) — lower is better',
+      title: 'Two-Sided Energy Bounds for Quantum Chemistry · ALE Chemistry',
+      ax_mha: 'Certified energy bracket width (mHa, log scale) · lower is better',
+      ax_mha_sm: 'Bracket width (mHa, log) · lower is better',
       ax_log: 'Per-instance logarithmic compression score s_i (0.00 = baseline, 1.00 = 1.6 mHa)',
+      ax_log_sm: 'Log score s_i (0 = base, 1 = 1.6 mHa)',
       ax_lin: 'Naive linear score (inflates Astra to 0.82 overall, hiding 20.7× remaining work)',
+      ax_lin_sm: 'Linear score (inflates Astra to 0.82)',
       chem_lbl: '1.6 mHa target',
       w_prefix: 'w=',
-      cap_mha: 'Every single instance remains strictly above the vermilion 1.6 mHa chemical-accuracy line (0 / 7 reached). The largest 30-orbital space (blind_07, tied top weight 0.18) still spans 33.16 mHa (20.7× above target).',
-      cap_log: 'Weighted logarithmic score across the 7 spaces equals 0.45 for GPT-6.3 Astra and 0.16 for our SHCI + sparse SOS reference. On 30 orbitals, cutting 99.74 → 33.16 mHa earns 0.27 because 20.7× compression remains.',
-      cap_lin: 'A naive linear scale (Δ_base − Δ_sub) / (Δ_base − 1.6) would score Astra 0.82 overall (0.68 on 30 orbitals), falsely implying the benchmark is nearly solved despite 0 / 7 hitting chemical accuracy.'
+      cap_mha: 'Per-instance trajectories on a logarithmic mHa axis relative to the vermilion 1.6 mHa line (<strong>0 / 7 reached</strong>). Use the switch above to inspect per-instance log scores or compare against a naive linear scale.',
+      cap_log: 'Weighted logarithmic score across the 7 spaces equals <strong>0.45</strong> for <span translate="no">GPT-6.3 Astra</span>, <strong>0.31</strong> for <span translate="no">Claude Opus 5.6</span>, and <strong>0.16</strong> for our variational HCI + sparse SOS reference. On 30 orbitals, cutting 99.74 to 33.16 mHa earns 0.27 because 20.7× compression remains.',
+      cap_lin: 'A naive linear scale (Δ<sub>base</sub> − Δ<sub>sub</sub>) / (Δ<sub>base</sub> − 1.6) would score <span translate="no">Astra</span> <strong>0.82</strong> overall (0.68 on 30 orbitals), falsely implying the benchmark is nearly solved despite <strong>0 / 7</strong> hitting chemical accuracy.'
     },
     zh: {
-      hero_s1: '开源 DMRG + DQG 基线 (0.00)',
-      hero_s2: 'GPT-6.3 Astra (综合 0.45)',
-      hero_left: '还差 20.7×',
-      hero_s3: '化学精度 · 0 / 7 达标',
-      mat_scroll: '随滚屏自动演进 · 滑块可选微调',
-      mat_manual: '手动微调中',
-      mat_s0: 'Haar 随机旋转盲测基：表面呈稠密白噪声。',
-      mat_s1: '正交反旋中：隐藏块对角结构正在浮现。',
-      mat_s2: '4 个隐藏对称块清晰恢复，稀疏下界才算得动。',
-      ax_mha: '严格认证误差框宽度（mHa，越短越接近真值）',
+      title: '强关联量子化学的双边严格能量界 · ALE Chemistry',
+      ax_mha: '严格认证误差框宽度（mHa，对数刻度，越靠左认证区间越窄）',
+      ax_mha_sm: '误差框宽度（mHa，对数轴，越左越窄）',
       ax_log: '单题对数压缩分 s_i（0.00 = 开源基线，1.00 = 1.6 mHa）',
+      ax_log_sm: '单题对数分 s_i（0 = 基线，1 = 1.6 mHa）',
       ax_lin: '线性打分假象（会把 Astra 虚高到 0.82，掩盖还差 20.7 倍的真相）',
+      ax_lin_sm: '线性分假象（把 Astra 虚高到 0.82）',
       chem_lbl: '1.6 mHa 化学精度',
       w_prefix: '权重 ',
-      cap_mha: '全部 7 道盲题仍严格落在朱红 1.6 mHa 化学精度线右侧（0 / 7 达标）。权重并列最高的 30 轨道大题（blind_07）仍宽 33.16 mHa，距化学精度还差 20.7 倍。',
-      cap_log: '7 题加权对数分合计：GPT-6.3 Astra 0.45，SHCI + 稀疏 SOS 参考解 0.16。30 轨道大题压缩 3 倍仅得 0.27 分，真实反映后半程 20.7 倍的指数陡坡。',
-      cap_lin: '如果改用朴素线性打分，Astra 整套会被虚高到 0.82 分（30 轨道 0.68 分），极易误导读者以为题目快被刷爆——实际仍是 0 / 7 达标。'
+      cap_mha: '各盲测题在对数 mHa 坐标下相对朱红 1.6 mHa 目标线的压缩轨迹（<strong>0 / 7 达标</strong>）。切换上方按钮可查看单题对数分，或对比朴素线性打分造成的分数虚高。',
+      cap_log: '7 题加权对数分合计：<span translate="no">GPT-6.3 Astra</span> <strong>0.45</strong>，<span translate="no">Claude Opus 5.6</span> <strong>0.31</strong>，变分 HCI + 稀疏 SOS 参考解 <strong>0.16</strong>。30 轨道大题压缩 3 倍仅得 0.27 分，真实反映后半程 20.7 倍的指数陡坡。',
+      cap_lin: '如果改用朴素线性打分，<span translate="no">Astra</span> 整套会被虚高到 <strong>0.82</strong> 分（30 轨道 0.68 分），很容易误导读者以为题目快被刷爆，但实际仍是 <strong>0 / 7</strong> 达标。'
     }
   };
   function curLang(){ return document.documentElement.getAttribute('data-lang') === 'zh' ? 'zh' : 'en'; }
   function t(key){ return I18N[curLang()][key] || I18N.en[key] || ''; }
 
+  function syncTableLabels(){
+    var L = curLang();
+    var cells = document.querySelectorAll('#resultsTbl td[data-en]');
+    cells.forEach(function(td){
+      td.setAttribute('data-label', L === 'zh' ? td.getAttribute('data-zh') : td.getAttribute('data-en'));
+    });
+  }
+
+  /* Expandable Option-A leaderboard solver-recipe drawers */
+  Array.from(document.querySelectorAll('#resultsTbl tr.row-main.is-exp[data-row]')).forEach(function(row){
+    function toggleRow(){
+      var key = row.getAttribute('data-row');
+      var detail = document.querySelector('#resultsTbl tr.row-detail[data-detail="' + key + '"]');
+      if (!detail) return;
+      var willOpen = !row.classList.contains('open');
+      row.classList.toggle('open', willOpen);
+      detail.classList.toggle('open', willOpen);
+      row.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+    row.addEventListener('click', toggleRow);
+    row.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        toggleRow();
+      }
+    });
+  });
+
   function applyLang(){
     var L = curLang();
     document.documentElement.lang = L === 'zh' ? 'zh-CN' : 'en';
-    document.querySelectorAll('[data-i18n]').forEach(function(el){
-      var k = el.getAttribute('data-i18n');
-      if (I18N[L][k]) el.textContent = I18N[L][k];
-    });
+    document.title = t('title');
+    syncTableLabels();
     renderEyring(parseFloat(eyringSlider.value));
     renderMatrix(matT);
     h3dLastSvgKey = '';
@@ -738,8 +936,13 @@ verdict  : REJECTED   (score = 0.00)</pre>
   var railSecs = railLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
   function updateRail(){
     var idx = 0;
-    for (var i = 0; i < railSecs.length; i++){
-      if (railSecs[i] && railSecs[i].getBoundingClientRect().top <= 160) idx = i;
+    var atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 24);
+    if (atBottom && railSecs.length > 0){
+      idx = railSecs.length - 1;
+    } else {
+      for (var i = 0; i < railSecs.length; i++){
+        if (railSecs[i] && railSecs[i].getBoundingClientRect().top <= 160) idx = i;
+      }
     }
     railLinks.forEach(function(a, i){ a.classList.toggle('on', i === idx); });
   }
@@ -761,60 +964,56 @@ verdict  : REJECTED   (score = 0.00)</pre>
     return (f / Math.pow(10, e)).toFixed(1) + '×10^' + e;
   }
 
-  function renderEyring(mha){
+  function renderEyring(mhaRaw){
+    var mha = Math.max(0.0, Math.min(6.0, mhaRaw));
+    if (Math.abs(mha - mhaRaw) > 1e-6) eyringSlider.value = mha.toFixed(2);
     var factor = Math.exp(mha / RT_MHA);
     var kcal = mha * KCAL_PER_MHA;
-    eyringFactor.textContent = fmtFactor(factor);
+    eyringFactor.innerHTML = fmtFactor(factor).replace('×', '<span class="times">×</span>');
     eyringEnergy.textContent = 'ΔE = ' + mha.toFixed(2) + ' mHa (' + kcal.toFixed(2) + ' kcal/mol)';
     presets.forEach(function(b){
-      b.classList.toggle('on', Math.abs(parseFloat(b.getAttribute('data-mha')) - mha) < 0.08);
+      b.classList.toggle('on', Math.abs(parseFloat(b.getAttribute('data-mha')) - mha) < 0.009);
     });
 
-    // Draw log10(rate factor) curve from 0.2 to 6.0 mHa (clean SVG, zero clutter)
-    var W = 470, H = 168, padL = 44, padR = 18, padT = 18, padB = 38;
+    // Draw log10(rate factor) curve from 0 to 6.0 mHa with even ticks (0, 1.5, 3.0, 4.5, 6.0) + distinct 1.6 mHa marker
+    var W = 470, H = 172, padL = 48, padR = 18, padT = 18, padB = 40;
     var x0 = padL, x1 = W - padR, y0 = H - padB, y1 = padT;
-    var maxMha = 6.0, maxLog = Math.log10(Math.exp(maxMha / RT_MHA)); // ~2.76 (actually exp(6/0.944)=575x; wait 1 kcal/mol = 1.5936 mHa -> RT=0.592 kcal/mol = 0.9437 mHa -> exp(1.5936/0.9437)=5.41x; exp(4.78/0.9437)=158x!)
+    var maxMha = 6.0, maxLog = Math.log10(Math.exp(maxMha / RT_MHA));
     function sx(v){ return x0 + (v / maxMha) * (x1 - x0); }
     function sy(v){ return y0 - (Math.log10(Math.exp(v / RT_MHA)) / maxLog) * (y0 - y1); }
 
-    // Wait: let's verify exact chemistry: 1 kcal/mol = 1.5936 mHa -> 3 kcal/mol = 4.78 mHa -> exp(3 / 0.5922) = 158.5x!
     var pts = [];
     for (var v = 0; v <= maxMha + 0.01; v += 0.12){
       pts.push(sx(v).toFixed(1) + ',' + sy(v).toFixed(1));
     }
     var cx = sx(mha), cy = sy(mha);
-    var c16x = sx(1.60), c16y = sy(1.60);
+    var c16x = sx(1.60);
     var gridTicks = [1, 10, 100, 500];
     var gHtml = '';
+    var ff = 'IBM Plex Sans, Noto Sans SC, sans-serif';
     gridTicks.forEach(function(tk){
       var gy = y0 - (Math.log10(tk) / maxLog) * (y0 - y1);
       gHtml += '<line x1="' + x0 + '" y1="' + gy.toFixed(1) + '" x2="' + x1 + '" y2="' + gy.toFixed(1) + '" stroke="#ecece7" stroke-width="1"/>';
-      gHtml += '<text x="' + (x0 - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="11" fill="#6c727c">' + tk + '×</text>';
+      gHtml += '<text x="' + (x0 - 8) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end" font-family="' + ff + '" font-size="13" fill="#59606c">' + tk + '×</text>';
     });
-    // X ticks
-    [0, 1.6, 3.0, 4.8, 6.0].forEach(function(tv){
+    // Even X ticks: 0, 1.5, 3.0, 4.5, 6.0
+    [0, 1.5, 3.0, 4.5, 6.0].forEach(function(tv){
       var tx = sx(tv);
-      var isChem = Math.abs(tv - 1.6) < 0.01;
-      gHtml += '<line x1="' + tx.toFixed(1) + '" y1="' + y0 + '" x2="' + tx.toFixed(1) + '" y2="' + (y0 + 4) + '" stroke="' + (isChem ? '#d92d20' : '#9ea3ac') + '" stroke-width="1"/>';
-      gHtml += '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 18) + '" text-anchor="middle" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="11" fill="' + (isChem ? '#d92d20' : '#6c727c') + '">' + tv.toFixed(1) + '</text>';
+      gHtml += '<line x1="' + tx.toFixed(1) + '" y1="' + y0 + '" x2="' + tx.toFixed(1) + '" y2="' + (y0 + 4) + '" stroke="#9ea3ac" stroke-width="1"/>';
+      gHtml += '<text x="' + tx.toFixed(1) + '" y="' + (y0 + 19) + '" text-anchor="middle" font-family="' + ff + '" font-size="13" fill="#59606c">' + tv.toFixed(1) + '</text>';
     });
 
     eyringSvg.innerHTML =
       gHtml +
       '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="#15171c" stroke-width="1.2"/>' +
-      '<line x1="' + c16x.toFixed(1) + '" y1="' + y1 + '" x2="' + c16x.toFixed(1) + '" y2="' + y0 + '" stroke="#d92d20" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.55"/>' +
-      '<polyline fill="none" stroke="#15171c" stroke-width="1.9" points="' + pts.join(' ') + '"/>' +
+      '<line x1="' + c16x.toFixed(1) + '" y1="' + y1 + '" x2="' + c16x.toFixed(1) + '" y2="' + y0 + '" stroke="#d92d20" stroke-width="1.1" stroke-dasharray="3 3" stroke-opacity="0.65"/>' +
+      '<polyline fill="none" stroke="#15171c" stroke-width="2" points="' + pts.join(' ') + '"/>' +
       '<line x1="' + cx.toFixed(1) + '" y1="' + cy.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + y0 + '" stroke="#d92d20" stroke-width="1.2"/>' +
       '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.5" fill="#d92d20" stroke="#ffffff" stroke-width="2"/>' +
-      '<text x="' + (c16x + 5).toFixed(1) + '" y="' + (y1 + 11) + '" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#d92d20">1.6 mHa</text>' +
-      '<text x="' + x1 + '" y="' + (y0 + 34) + '" text-anchor="end" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="10" fill="#6c727c">ΔE (mHa)</text>';
+      '<text x="' + (c16x + 6).toFixed(1) + '" y="' + (y1 + 13) + '" font-family="' + ff + '" font-size="13" font-weight="600" fill="#d92d20">1.6 mHa</text>' +
+      '<text x="' + x1 + '" y="' + (y0 + 36) + '" text-anchor="end" font-family="' + ff + '" font-size="12.5" fill="#59606c">ΔE (mHa)</text>';
   }
 
-  // Fix exact preset factors: exp(1.60/0.94418)=5.44x, exp(3.0/0.94418)=24x, exp(4.78/0.94418)=158x! Let's sync preset labels with exact math!
-  presets[0].setAttribute('data-mha', '1.6'); presets[0].textContent = '1.6 mHa (1 kcal) · 5.4×';
-  presets[1].setAttribute('data-mha', '3.2'); presets[1].textContent = '3.2 mHa (2 kcal) · 30×';
-  presets[2].setAttribute('data-mha', '4.78'); presets[2].textContent = '4.8 mHa (3 kcal) · 158×';
-  presets[3].setAttribute('data-mha', '6.0'); presets[3].textContent = '6.0 mHa · 575×';
   eyringSlider.addEventListener('input', function(){ renderEyring(parseFloat(eyringSlider.value)); });
   presets.forEach(function(b){
     b.addEventListener('click', function(){
@@ -896,39 +1095,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
     return M;
   }
 
-  // Compute exact Frobenius norm total once & true min eigenvalue via Jacobi once for exact physical display
-  var TOTAL_OFF_NORM = 0;
-  for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) if (r !== c) TOTAL_OFF_NORM += H0[r][c] * H0[r][c];
-  function minEigenvalueApprox(M){
-    // Exact power/Jacobi min eigenvalue on 30x30 symmetric matrix (tiny, runs once in <1ms)
-    var A = M.map(function(row){ return Float64Array.from(row); });
-    for (var sweep = 0; sweep < 18; sweep++){
-      for (var p = 0; p < N - 1; p++){
-        for (var q = p + 1; q < N; q++){
-          var apq = A[p][q];
-          if (Math.abs(apq) < 1e-11) continue;
-          var tau = (A[q][q] - A[p][p]) / (2 * apq);
-          var tt = tau >= 0 ? 1 / (tau + Math.sqrt(1 + tau * tau)) : -1 / (-tau + Math.sqrt(1 + tau * tau));
-          var co = 1 / Math.sqrt(1 + tt * tt), si = tt * co;
-          var app = A[p][p], aqq = A[q][q];
-          A[p][p] = app - tt * apq;
-          A[q][q] = aqq + tt * apq;
-          A[p][q] = 0; A[q][p] = 0;
-          for (var k = 0; k < N; k++){
-            if (k !== p && k !== q){
-              var akp = A[k][p], akq = A[k][q];
-              A[k][p] = A[p][k] = co * akp - si * akq;
-              A[k][q] = A[q][k] = si * akp + co * akq;
-            }
-          }
-        }
-      }
-    }
-    var mn = Infinity;
-    for (var i = 0; i < N; i++) if (A[i][i] < mn) mn = A[i][i];
-    return mn;
-  }
-
   var matCanvas = document.getElementById('matrixCanvas');
   var matCtx = matCanvas.getContext('2d');
   var matSlider = document.getElementById('matSlider');
@@ -974,8 +1140,8 @@ verdict  : REJECTED   (score = 0.00)</pre>
 
     if (matT > 0.55){
       var alpha = Math.min(1, (matT - 0.55) / 0.42);
-      matCtx.strokeStyle = 'rgba(217,45,32,' + (0.78 * alpha).toFixed(3) + ')';
-      matCtx.lineWidth = 2.1;
+      matCtx.strokeStyle = 'rgba(21,23,28,' + (0.68 * alpha).toFixed(3) + ')';
+      matCtx.lineWidth = 2.0;
       SECTORS.forEach(function(sec){
         var a = sec[0], len = sec[1] - sec[0];
         matCtx.strokeRect(pad + a * cell, pad + a * cell, len * cell, len * cell);
@@ -985,14 +1151,15 @@ verdict  : REJECTED   (score = 0.00)</pre>
     var pct = Math.round(matT * 100);
     var offRatio = totE > 1e-12 ? (offE / totE) * 100 : 0;
     var offStr = (offRatio > 0 && offRatio < 0.05) ? '<0.1%' : offRatio.toFixed(1) + '%';
+    var fullyAligned = (matT >= 0.999 && offRatio < 0.05);
     if (curLang() === 'zh'){
       matLiveSentence.innerHTML =
-        '对齐进度 <strong class="mono" style="color:var(--teal)">' + pct + '%</strong> · 块外耦合能量 <strong class="mono">' + offStr + '</strong> · ' +
-        (pct < 25 ? '盲测乱序基下看似一团稠密噪声。' : (pct < 92 ? '隐藏对称块正在从噪声里分离出来。' : '4 个独立对称块清晰对齐，谱与原矩阵严格等价。'));
+        '对齐进度 <strong class="tnum" style="color:var(--teal)">' + pct + '%</strong> · 块外权重占比 <strong class="tnum">' + offStr + '</strong>' +
+        '<span class="mat-status">' + (pct < 25 ? '混合轨道基下单体耦合呈稠密分布。' : (!fullyAligned ? '4 个对称分块正在从稠密矩阵里分离出来。' : '4 个单体对称分块完全对齐，特征值严格不变。')) + '</span>';
     } else {
       matLiveSentence.innerHTML =
-        'Alignment <strong class="mono" style="color:var(--teal)">' + pct + '%</strong> · off-block coupling <strong class="mono">' + offStr + '</strong> — ' +
-        (pct < 25 ? 'the scrambled basis hides all sparsity.' : (pct < 92 ? 'hidden symmetry sectors begin separating.' : 'all 4 independent blocks align with the exact spectrum preserved.'));
+        'Alignment <strong class="tnum" style="color:var(--teal)">' + pct + '%</strong> · off-block weight <strong class="tnum">' + offStr + '</strong>' +
+        '<span class="mat-status">' + (pct < 25 ? 'In a mixed frame, one-body couplings appear dense.' : (!fullyAligned ? 'Symmetry blocks begin separating.' : 'All 4 one-body symmetry blocks align with exact eigenvalues.')) + '</span>';
     }
   }
 
@@ -1026,13 +1193,13 @@ verdict  : REJECTED   (score = 0.00)</pre>
 
   /* ===== 5. Interactive Piece 3: All 7 Blind Active Spaces Chart ===== */
   var INSTANCES = [
-    {id:'blind_01', space:'(12e, 16o)', w:0.10, base:70.96, ref:14.83, astra:13.13, logAstra:0.44},
-    {id:'blind_02', space:'(20e, 16o)', w:0.10, base:31.40, ref:16.61, astra:4.22,  logAstra:0.67},
-    {id:'blind_03', space:'(30e, 20o)', w:0.12, base:36.40, ref:17.67, astra:6.39,  logAstra:0.56},
-    {id:'blind_04', space:'(22e, 22o)', w:0.16, base:57.60, ref:48.59, astra:8.54,  logAstra:0.53},
-    {id:'blind_05', space:'(12e, 24o)', w:0.16, base:165.60,ref:68.39, astra:22.98, logAstra:0.43},
-    {id:'blind_06', space:'(24e, 24o)', w:0.18, base:88.17, ref:59.27, astra:18.99, logAstra:0.38},
-    {id:'blind_07', space:'(30e, 30o)', w:0.18, base:99.74, ref:77.18, astra:33.16, logAstra:0.27}
+    {id:'blind_01', space:'(12e, 16o)', w:0.10, base:70.96, ref:14.83, opus:13.67, astra:13.13, logAstra:0.44},
+    {id:'blind_02', space:'(20e, 16o)', w:0.10, base:31.40, ref:16.61, opus:6.49,  astra:4.22,  logAstra:0.67},
+    {id:'blind_03', space:'(30e, 20o)', w:0.12, base:36.40, ref:17.67, opus:15.29, astra:6.39,  logAstra:0.56},
+    {id:'blind_04', space:'(22e, 22o)', w:0.16, base:57.60, ref:48.59, opus:16.03, astra:8.54,  logAstra:0.53},
+    {id:'blind_05', space:'(12e, 24o)', w:0.16, base:165.60,ref:68.39, opus:28.05, astra:22.98, logAstra:0.43},
+    {id:'blind_06', space:'(24e, 24o)', w:0.18, base:88.17, ref:59.27, opus:36.07, astra:18.99, logAstra:0.38},
+    {id:'blind_07', space:'(30e, 30o)', w:0.18, base:99.74, ref:77.18, opus:59.50, astra:33.16, logAstra:0.27}
   ];
   var instSvg = document.getElementById('instSvg');
   var instCap = document.getElementById('instCap');
@@ -1049,76 +1216,111 @@ verdict  : REJECTED   (score = 0.00)</pre>
   function renderInstances(mode){
     instMode = mode;
     modeBtns.forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false'); });
-    instCap.textContent = mode === 'mha' ? t('cap_mha') : (mode === 'log' ? t('cap_log') : t('cap_lin'));
+    instCap.innerHTML = mode === 'mha' ? t('cap_mha') : (mode === 'log' ? t('cap_log') : t('cap_lin'));
 
-    var W = 720, H = 358, padL = 136, padR = 76, padT = 30, rowH = 42;
+    var cw = instSvg.clientWidth || (instSvg.parentElement ? instSvg.parentElement.clientWidth : 720);
+    var isCompact = cw > 0 && cw < 520;
+    var isZh = curLang() === 'zh';
+    var W = isCompact ? (isZh ? 470 : 452) : 720;
+    var padL = isCompact ? (isZh ? 136 : 118) : 140;
+    var padR = isCompact ? 48 : 68;
+    var padT = isCompact ? 42 : 40;
+    var rowH = isCompact ? 52 : 48;
+    var H = padT + INSTANCES.length * rowH + 34;
+    instSvg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+
     var plotW = W - padL - padR;
+    var topY = padT, botY = padT + INSTANCES.length * rowH;
+    var ffSans = 'IBM Plex Sans, Noto Sans SC, sans-serif';
+    var ffNum = 'IBM Plex Mono, Consolas, Menlo, sans-serif';
+    var halo = ' paint-order="stroke" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"';
     var out = '';
 
-    // Axis title
-    var axTitle = mode === 'mha' ? t('ax_mha') : (mode === 'log' ? t('ax_log') : t('ax_lin'));
-    out += '<text x="' + padL + '" y="14" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="11.5" fill="#6c727c">' + axTitle + '</text>';
-
-    var topY = padT, botY = padT + INSTANCES.length * rowH;
+    var axKey = mode === 'mha' ? 'ax_mha' : (mode === 'log' ? 'ax_log' : 'ax_lin');
+    var axTitle = isCompact ? t(axKey + '_sm') : t(axKey);
+    var fTitle = isCompact ? '12.5' : '12';
+    var fRowMain = isCompact ? '13' : '12.5';
+    var fRowSub = isCompact ? '12' : '11.5';
+    var fTick = isCompact ? '12' : '11.5';
+    var fVal = isCompact ? '12' : '11';
+    var fRefVal = isCompact ? '12.2' : '10.8';
+    var fAstra = isCompact ? '12.5' : '11.5';
 
     if (mode === 'mha'){
-      var maxV = 175;
-      var sx = function(v){ return padL + (v / maxV) * plotW; };
-      [0, 50, 100, 150].forEach(function(tk){
-        var tx = sx(tk);
-        out += '<line x1="' + tx.toFixed(1) + '" y1="' + topY + '" x2="' + tx.toFixed(1) + '" y2="' + botY + '" stroke="#ecece7" stroke-width="1"/>';
-        out += '<text x="' + tx.toFixed(1) + '" y="' + (botY + 18) + '" text-anchor="middle" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="11" fill="#6c727c">' + tk + ' mHa</text>';
-      });
-      // Vermilion 1.6 mHa target hairline
+      var minV = 1.25, maxV = 215.0;
+      var logSpan = Math.log(maxV / minV);
+      var sx = function(v){ return padL + (Math.log(Math.max(minV, v) / minV) / logSpan) * plotW; };
       var redX = sx(1.6);
-      out += '<line x1="' + redX.toFixed(1) + '" y1="' + (topY - 4) + '" x2="' + redX.toFixed(1) + '" y2="' + (botY + 4) + '" stroke="#d92d20" stroke-width="1.6"/>';
-      out += '<text x="' + (redX + 5).toFixed(1) + '" y="' + (botY + 32) + '" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="11" font-weight="500" fill="#d92d20">' + t('chem_lbl') + '</text>';
+      // Left-align on compact mobile so title never clips at right viewBox edge
+      out += '<text x="' + (isCompact ? '8' : redX.toFixed(1)) + '" y="14" font-family="' + ffSans + '" font-size="' + fTitle + '" fill="#4a505a">' + axTitle + '</text>';
+      [1.6, 5, 15, 50, 150].forEach(function(tk){
+        var tx = sx(tk);
+        var isChem = Math.abs(tk - 1.6) < 0.01;
+        out += '<line x1="' + tx.toFixed(1) + '" y1="' + topY + '" x2="' + tx.toFixed(1) + '" y2="' + botY + '" stroke="' + (isChem ? '#d92d20' : '#ecece7') + '" stroke-width="' + (isChem ? '1.6' : '1') + '"/>';
+        out += '<text x="' + tx.toFixed(1) + '" y="' + (botY + 21) + '" text-anchor="middle" font-family="' + ffSans + '" font-size="' + fTick + '" font-weight="' + (isChem ? '600' : '400') + '" fill="' + (isChem ? '#d92d20' : '#4a505a') + '">' + (isChem ? '1.6' : tk + (isCompact ? '' : ' mHa')) + '</text>';
+      });
+      out += '<text x="' + (redX + 5).toFixed(1) + '" y="' + (topY - 7) + '" font-family="' + ffSans + '" font-size="' + fTick + '" font-weight="600" fill="#d92d20">' + t('chem_lbl') + '</text>';
 
       INSTANCES.forEach(function(d, i){
-        var y = topY + i * rowH + 22;
+        var y = topY + i * rowH + Math.round(rowH * 0.5);
         var is30 = d.id === 'blind_07';
-        out += '<text x="' + (padL - 12) + '" y="' + (y - 2) + '" text-anchor="end" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="' + (is30 ? '600' : '400') + '" fill="' + (is30 ? '#15171c' : '#353a42') + '">' + d.space + '</text>';
-        out += '<text x="' + (padL - 12) + '" y="' + (y + 12) + '" text-anchor="end" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#8b919b">' + d.id + ' · ' + t('w_prefix') + d.w.toFixed(2) + '</text>';
-        // Horizontal range spine from Astra to Baseline
-        out += '<line x1="' + sx(d.astra).toFixed(1) + '" y1="' + y + '" x2="' + sx(d.base).toFixed(1) + '" y2="' + y + '" stroke="#cfd2cc" stroke-width="2.2"/>';
-        // Baseline dot (charcoal outline)
-        out += '<circle cx="' + sx(d.base).toFixed(1) + '" cy="' + y + '" r="4.5" fill="#ffffff" stroke="#15171c" stroke-width="1.6"/>';
-        // Reference dot (muted gray solid)
-        out += '<circle cx="' + sx(d.ref).toFixed(1) + '" cy="' + y + '" r="4.2" fill="#8c929c" stroke="#ffffff" stroke-width="1.2"/>';
-        if (sx(d.ref) - sx(d.astra) >= 24 && sx(d.base) - sx(d.ref) >= 28){
-          out += '<text x="' + sx(d.ref).toFixed(1) + '" y="' + (y + 16) + '" text-anchor="middle" font-family="IBM Plex Mono, Consolas, Menlo, sans-serif" font-size="10" fill="#6c727c">' + d.ref.toFixed(1) + '</text>';
+        out += '<text x="' + (padL - 10) + '" y="' + (y - 2) + '" text-anchor="end" font-family="' + ffNum + '" font-size="' + fRowMain + '" font-weight="' + (is30 ? '600' : '400') + '" fill="' + (is30 ? '#15171c' : '#353a42') + '">' + d.space + '</text>';
+        out += '<text x="' + (padL - 10) + '" y="' + (y + 14) + '" text-anchor="end" font-family="' + ffSans + '" font-size="' + fRowSub + '" fill="#5c626c">' + d.id + ' · ' + t('w_prefix') + d.w.toFixed(2) + '</text>';
+
+        var xA = sx(d.astra), xO = sx(d.opus), xR = sx(d.ref), xB = sx(d.base);
+        var tightCluster = Math.abs(xO - xA) < 6.5 || Math.abs(xR - xO) < 7.5;
+        var yA = y;
+        var yO = tightCluster ? (y - 4.2) : y;
+        var yR = tightCluster ? (y + 4.2) : y;
+
+        out += '<line x1="' + xA.toFixed(1) + '" y1="' + y + '" x2="' + xB.toFixed(1) + '" y2="' + y + '" stroke="#cfd2cc" stroke-width="2.2"/>';
+        // Baseline dot (charcoal outline) + right label
+        out += '<circle cx="' + xB.toFixed(1) + '" cy="' + y + '" r="4.6" fill="#ffffff" stroke="#15171c" stroke-width="1.6"/>';
+        out += '<text x="' + (xB + 8).toFixed(1) + '" y="' + (y + 4) + '" font-family="' + ffNum + '" font-size="' + fVal + '" fill="#4a505a"' + halo + '>' + d.base.toFixed(1) + '</text>';
+
+        // Reference dot (muted gray solid; vertical dodge downward on crowded blind_01 row) + below label
+        out += '<circle cx="' + xR.toFixed(1) + '" cy="' + yR.toFixed(1) + '" r="3.4" fill="#7c828d" stroke="#ffffff" stroke-width="1.0"/>';
+        var refLblX = (xB - xR < 24) ? (xR - 7) : xR;
+        out += '<text x="' + refLblX.toFixed(1) + '" y="' + (yR + 17).toFixed(1) + '" text-anchor="middle" font-family="' + ffNum + '" font-size="' + fRefVal + '" fill="#5c626c"' + halo + '>' + d.ref.toFixed(1) + '</text>';
+
+        // Claude Opus 5.6 dot (warm ochre; vertical dodge upward on crowded blind_01 row) + above label
+        out += '<circle cx="' + xO.toFixed(1) + '" cy="' + yO.toFixed(1) + '" r="3.6" fill="#9f551d" stroke="#ffffff" stroke-width="1.0"/>';
+        out += '<text x="' + xO.toFixed(1) + '" y="' + (yO - 8).toFixed(1) + '" text-anchor="middle" font-family="' + ffNum + '" font-size="' + fVal + '" font-weight="500" fill="#9f551d"' + halo + '>' + d.opus.toFixed(1) + '</text>';
+
+        // Astra dot (deep teal, centered on rail) + left label (CJK suffix uses sans tspan so no monospace CJK fallback)
+        out += '<circle cx="' + xA.toFixed(1) + '" cy="' + yA.toFixed(1) + '" r="3.9" fill="#0b6b6f" stroke="#ffffff" stroke-width="1.0"/>';
+        var astraLbl = d.astra.toFixed(1);
+        if (is30){
+          astraLbl += isZh
+            ? (isCompact ? '<tspan font-family="' + ffSans + '" font-weight="500"> (差20.7×)</tspan>' : ' mHa<tspan font-family="' + ffSans + '" font-weight="500">（差 20.7×）</tspan>')
+            : (isCompact ? ' (20.7× left)' : ' mHa (20.7× left)');
         }
-        // Astra dot (deep teal solid)
-        out += '<circle cx="' + sx(d.astra).toFixed(1) + '" cy="' + y + '" r="5.5" fill="#0b6b6f"/>';
-        // Direct inline number labels (zero legend box!)
-        out += '<text x="' + (sx(d.base) + 9).toFixed(1) + '" y="' + (y + 4) + '" font-family="IBM Plex Mono, Consolas, Menlo, sans-serif" font-size="11" fill="#575d66">' + d.base.toFixed(1) + '</text>';
-        var aLblX = sx(d.astra) + 10;
-        var aLblY = (sx(d.ref) - sx(d.astra) < 42) ? (y - 9) : (y - 8);
-        out += '<text x="' + aLblX.toFixed(1) + '" y="' + aLblY + '" font-family="IBM Plex Mono, Consolas, Menlo, sans-serif" font-size="11.5" font-weight="500" fill="#0b6b6f">' + d.astra.toFixed(2) + (is30 ? ' mHa (20.7×)' : '') + '</text>';
+        out += '<text x="' + (xA - 9).toFixed(1) + '" y="' + (yA + 4).toFixed(1) + '" text-anchor="end" font-family="' + ffNum + '" font-size="' + fAstra + '" font-weight="600" fill="#0b6b6f"' + halo + '>' + astraLbl + '</text>';
       });
     } else {
       var isLin = mode === 'linear';
       var sx2 = function(v){ return padL + v * plotW; };
+      out += '<text x="' + (isCompact ? '8' : padL) + '" y="14" font-family="' + ffSans + '" font-size="' + fTitle + '" fill="#4a505a">' + axTitle + '</text>';
       [0, 0.25, 0.5, 0.75, 1.0].forEach(function(tk){
         var tx = sx2(tk);
         out += '<line x1="' + tx.toFixed(1) + '" y1="' + topY + '" x2="' + tx.toFixed(1) + '" y2="' + botY + '" stroke="#ecece7" stroke-width="1"/>';
-        out += '<text x="' + tx.toFixed(1) + '" y="' + (botY + 18) + '" text-anchor="middle" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="11" fill="' + (tk === 1 ? '#d92d20' : '#6c727c') + '">' + tk.toFixed(2) + '</text>';
+        out += '<text x="' + tx.toFixed(1) + '" y="' + (botY + 21) + '" text-anchor="middle" font-family="' + ffNum + '" font-size="' + fTick + '" fill="' + (tk === 1 ? '#d92d20' : '#4a505a') + '">' + tk.toFixed(2) + '</text>';
       });
       out += '<line x1="' + sx2(1).toFixed(1) + '" y1="' + (topY - 4) + '" x2="' + sx2(1).toFixed(1) + '" y2="' + (botY + 4) + '" stroke="#d92d20" stroke-width="1.6"/>';
 
       INSTANCES.forEach(function(d, i){
-        var y = topY + i * rowH + 22;
+        var y = topY + i * rowH + Math.round(rowH * 0.5);
         var is30 = d.id === 'blind_07';
         var vAstra = isLin ? linScore(d.base, d.astra) : logScore(d.base, d.astra);
+        var vOpus = isLin ? linScore(d.base, d.opus) : logScore(d.base, d.opus);
         var vRef = isLin ? linScore(d.base, d.ref) : logScore(d.base, d.ref);
-        out += '<text x="' + (padL - 12) + '" y="' + (y - 2) + '" text-anchor="end" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="12.5" font-weight="' + (is30 ? '600' : '400') + '" fill="' + (is30 ? '#15171c' : '#353a42') + '">' + d.space + '</text>';
-        out += '<text x="' + (padL - 12) + '" y="' + (y + 12) + '" text-anchor="end" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#8b919b">' + d.id + ' · ' + t('w_prefix') + d.w.toFixed(2) + '</text>';
-        // Reference bar (light neutral)
-        out += '<rect x="' + padL + '" y="' + (y - 10) + '" width="' + (vRef * plotW).toFixed(1) + '" height="7" rx="1.5" fill="#c7cbd1"/>';
-        // Astra bar (teal for log, muted terracotta-red warning tint for linear illusion)
-        var barCol = isLin ? '#c96f5b' : '#0b6b6f';
-        out += '<rect x="' + padL + '" y="' + (y + 1) + '" width="' + (vAstra * plotW).toFixed(1) + '" height="9" rx="1.5" fill="' + barCol + '"/>';
-        out += '<text x="' + (sx2(vAstra) + 8).toFixed(1) + '" y="' + (y + 9) + '" font-family="IBM Plex Mono, Consolas, Menlo, Noto Sans SC, Microsoft YaHei, sans-serif" font-size="11.5" font-weight="600" fill="' + barCol + '">' + vAstra.toFixed(2) + '</text>';
+        out += '<text x="' + (padL - 10) + '" y="' + (y - 2) + '" text-anchor="end" font-family="' + ffNum + '" font-size="' + fRowMain + '" font-weight="' + (is30 ? '600' : '400') + '" fill="' + (is30 ? '#15171c' : '#353a42') + '">' + d.space + '</text>';
+        out += '<text x="' + (padL - 10) + '" y="' + (y + 14) + '" text-anchor="end" font-family="' + ffSans + '" font-size="' + fRowSub + '" fill="#5c626c">' + d.id + ' · ' + t('w_prefix') + d.w.toFixed(2) + '</text>';
+        out += '<rect x="' + padL + '" y="' + (y - 13) + '" width="' + (vRef * plotW).toFixed(1) + '" height="6" rx="1.5" fill="#c7cbd1"/>';
+        out += '<rect x="' + padL + '" y="' + (y - 5) + '" width="' + (vOpus * plotW).toFixed(1) + '" height="7" rx="1.5" fill="#9f551d"' + (isLin ? ' fill-opacity="0.55"' : '') + '/>';
+        var barStyle = isLin ? ' fill="#0b6b6f" fill-opacity="0.35" stroke="#0b6b6f" stroke-width="1.2"' : ' fill="#0b6b6f"';
+        out += '<rect x="' + padL + '" y="' + (y + 4) + '" width="' + (vAstra * plotW).toFixed(1) + '" height="8.5" rx="1.5"' + barStyle + '/>';
+        out += '<text x="' + (sx2(vAstra) + 8).toFixed(1) + '" y="' + (y + 12) + '" font-family="' + ffNum + '" font-size="' + fAstra + '" font-weight="600" fill="#0b6b6f"' + halo + '>' + vAstra.toFixed(2) + '</text>';
       });
     }
     instSvg.innerHTML = out;
@@ -1127,6 +1329,7 @@ verdict  : REJECTED   (score = 0.00)</pre>
   modeBtns.forEach(function(b){
     b.addEventListener('click', function(){ renderInstances(b.getAttribute('data-mode')); });
   });
+  window.addEventListener('resize', function(){ renderInstances(instMode); }, { passive: true });
 
 
   /* ===== 6. Native HTML5 Real-Time 3D Copperplate Hero Sculpture ===== */
@@ -1141,7 +1344,15 @@ verdict  : REJECTED   (score = 0.00)</pre>
 
   var H3D_BASE = 99.74, H3D_TARGET = 1.60, H3D_ASTRA = 33.16, H3D_REF = 77.18;
   var H3D_RATIO = H3D_BASE / H3D_TARGET;
-  var h3dS = 0.2663; // exact blind_07 log-score for GPT-6.3 Astra (33.16 mHa)
+  var HERO_SNAP_TOL = 0.006;
+  var HERO_SNAPS = [
+    { id: 'base',   s: 0.0,     gap: 99.74, hs: 0,      enT: 'Baseline (unimproved)', zhT: '基线位置（未收紧）', suite: '0.00' },
+    { id: 'ref',    s: 0.06205, gap: 77.18, hs: 62.05,  enT: 'Variational HCI + SOS ref', zhT: '变分 HCI + 稀疏 SOS 参考解', suite: '0.16' },
+    { id: 'opus',   s: 0.12500, gap: 59.50, hs: 125,    enT: 'Claude Opus 5.6', zhT: 'Claude Opus 5.6', suite: '0.31' },
+    { id: 'astra',  s: 0.26647, gap: 33.16, hs: 266.47, enT: 'GPT-6.3 Astra', zhT: 'GPT-6.3 Astra', suite: '0.45' },
+    { id: 'target', s: 1.0,     gap: 1.60,  hs: 1000,   enT: 'Target reached (hypothetical)', zhT: '假设达标位置', suite: '1.00' }
+  ];
+  var h3dS = 0.26647; // exact blind_07 log-score for GPT-6.3 Astra (33.16 mHa -> 20.7x)
   var h3dYaw = 0.28, h3dPitch = 0.22;
   var h3dTargetYaw = 0.28, h3dTargetPitch = 0.22;
   var h3dHoverYaw = 0, h3dHoverPitch = 0;
@@ -1173,7 +1384,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
     var grid = [];
     for (var i = 0; i <= nu; i++){
       var u = (i / nu) * Math.PI;
-      // Smooth 3D atomic orbital teardrop profile: pinched at origin, plump bell at u ~ 0.62*pi
       var s = Math.sin(u);
       var ax = len * (0.5 - 0.5 * Math.cos(u));
       var r = rad * Math.pow(s, 0.88) * (0.58 + 0.52 * (ax / len));
@@ -1273,7 +1483,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
       [0,-1,phi],[0,1,phi],[0,-1,-phi],[0,1,-phi],
       [phi,0,-1],[phi,0,1],[-phi,0,-1],[-phi,0,1]
     ].map(vNorm);
-    // Rotate raw[2] (normalized [-1,-phi,0]) straight onto [0,-1,0] so exact apex points up!
     var topV = raw[2];
     var ang = Math.atan2(topV[0], -topV[1]);
     var ca = Math.cos(ang), sa = Math.sin(ang);
@@ -1286,7 +1495,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
       [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
       [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
     ];
-    // Ensure outward winding (normal dot centroid > 0)
     F = F.map(function(f){
       var a = V[f[0]], b = V[f[1]], c = V[f[2]];
       var n = vCross(vSub(b, a), vSub(c, a));
@@ -1315,22 +1523,18 @@ verdict  : REJECTED   (score = 0.00)</pre>
     return { V: V, F: F };
   }
 
-  /* Pre-build all architectural 3D meshes once */
-  // Orbital 1: Clean 4-lobe d_xy orbital (Baseline)
   var ORB_BASE = [
     buildLobeQuads([ 0.72, -0.69,  0.08], 1.02, 0.36, 12, 16, 0, 0, 0),
     buildLobeQuads([-0.72, -0.69, -0.08], 1.02, 0.36, 12, 16, 0, 0, 0),
     buildLobeQuads([ 0.72,  0.69, -0.08], 1.02, 0.36, 12, 16, 0, 0, 0),
     buildLobeQuads([-0.72,  0.69,  0.08], 1.02, 0.36, 12, 16, 0, 0, 0)
   ];
-  // Orbital 2: Etched-glass nested d_z2 torus + axial twin lobes + inner core (Astra centerpiece!)
   var ORB_ASTRA = [
     buildTorusQuads(0.72, 0.27, 32, 16, 0.0),
     buildSphereQuads(0.45, -0.58, 14, 20, 1.06),
     buildSphereQuads(0.45,  0.58, 14, 20, 1.06),
     buildSphereQuads(0.31,  0.0,  10, 14, 1.0)
   ];
-  // Orbital 3: High-order multi-shell orbital cloud (Target ghost / high s)
   var ORB_TARGET = [
     buildTorusQuads(0.76, 0.25, 24, 12, 0.0),
     buildSphereQuads(0.44, -0.60, 10, 16, 1.08),
@@ -1344,10 +1548,8 @@ verdict  : REJECTED   (score = 0.00)</pre>
   var POLY_OCT = buildOctahedron();
   var POLY_ICO = buildApexIcosahedron(false);
   var POLY_GEO = buildApexIcosahedron(true);
-
   var LIGHT_DIR = vNorm([-0.48, -0.64, 0.60]);
 
-  /* Draw a 3D copperplate orbital group with bottom tip cleanly locked to bottomY */
   function drawOrbital3D(ctx, parts, cx, bottomY, scale, yaw, pitch, opts){
     var alpha = opts.alpha !== undefined ? opts.alpha : 1;
     var ghost = !!opts.ghost;
@@ -1355,7 +1557,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
     var silEdges = [];
     var gridLines = [];
 
-    // Pre-rotate all parts to measure exact lowest projected Y so bottom tip kisses caliper cleanly
     var preParts = [];
     var maxProjY = -Infinity;
     for (var p = 0; p < parts.length; p++){
@@ -1385,7 +1586,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
         for (var j = 0; j < nv; j++){ rGrid[i][j][1] += cy; }
       }
 
-      // Compute face front/back status for exact silhouette edge extraction
       var frontMat = [];
       for (var i = 0; i < nu; i++){
         var fRow = [];
@@ -1417,7 +1617,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
         frontMat.push(fRow);
       }
 
-      // Exact silhouette edges where adjacent quads flip front <-> back (wrapping closed torus!)
       var wrapU = (part.kind === 'torus');
       for (var i = 0; i < nu; i++){
         for (var j = 0; j < nv; j++){
@@ -1460,7 +1659,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
       return;
     }
 
-    // Painter's algorithm back-to-front translucent etched-glass copperplate shading
     allFaces.sort(function(a, b){ return a.z - b.z; });
     for (var k = 0; k < allFaces.length; k++){
       var f = allFaces[k];
@@ -1476,7 +1674,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
       ctx.closePath();
       ctx.fill();
 
-      // Delicate copperplate latitude & longitude engraving lines
       if (f.uStep || f.vStep){
         ctx.lineWidth = f.front ? 0.58 : 0.36;
         ctx.strokeStyle = f.front ? 'rgba(21,23,28,0.28)' : 'rgba(21,23,28,0.11)';
@@ -1487,7 +1684,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
       }
     }
 
-    // Crisp hand-inked copperplate silhouette rims
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 1.28;
@@ -1501,15 +1697,12 @@ verdict  : REJECTED   (score = 0.00)</pre>
     ctx.restore();
   }
 
-  /* Draw a 3D faceted dual polytope whose top apex stays locked cleanly to apexY */
   function drawPolytope3D(ctx, mesh, cx, apexY, scale, yaw, pitch, opts){
     var alpha = opts.alpha !== undefined ? opts.alpha : 1;
     var ghost = !!opts.ghost;
     var drawStar = !!opts.star;
-    // Rotate vertices around Y (pure azimuthal spin keeps top apex pointing UP!) + slight pitch
     var pitchC = pitch * 0.42;
     var rVerts = mesh.V.map(function(v){ return rotVec(v, yaw, pitchC); });
-    // Anchor highest vertex cleanly at apexY so caliper always kisses exact top vertex
     var minY = Infinity;
     for (var i = 0; i < rVerts.length; i++){ if (rVerts[i][1] < minY) minY = rVerts[i][1]; }
     var cy = apexY - minY * scale;
@@ -1550,7 +1743,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
       return;
     }
 
-    // Back wireframe hints first for crystal-glass translucency
     for (var k = 0; k < faces.length; k++){
       var f = faces[k];
       if (f.front) continue;
@@ -1565,7 +1757,6 @@ verdict  : REJECTED   (score = 0.00)</pre>
       ctx.stroke();
     }
 
-    // Front shaded crystal facets + subtle dual-star cutting lines + crisp ink creases
     for (var k = 0; k < faces.length; k++){
       var f = faces[k];
       if (!f.front) continue;
@@ -1604,46 +1795,76 @@ verdict  : REJECTED   (score = 0.00)</pre>
     ctx.restore();
   }
 
-  function gapFromScore(s){ return H3D_TARGET * Math.pow(H3D_RATIO, 1 - s); }
-  function halfGapPx(gap){ return Math.max(3.6, 100.0 * (gap / H3D_BASE)); }
+  function resolveHeroState(s){
+    for (var i = 0; i < HERO_SNAPS.length; i++){
+      if (Math.abs(s - HERO_SNAPS[i].s) <= HERO_SNAP_TOL){
+        return { snap: HERO_SNAPS[i], gap: HERO_SNAPS[i].gap, sEff: HERO_SNAPS[i].s };
+      }
+    }
+    var g = H3D_TARGET * Math.pow(H3D_RATIO, 1 - s);
+    return { snap: null, gap: g, sEff: s };
+  }
+  function halfGapPx(gap){ return 100.0 * (gap / H3D_BASE); }
 
   /* Razor-sharp vector SVG overlay synchronized at 60fps */
   function updateHeroSvg(s){
     var L = curLang();
-    var gap = gapFromScore(s);
+    var isNarrow = !!(heroBox && heroBox.clientWidth > 0 && heroBox.clientWidth < 520);
+    var st = resolveHeroState(s);
+    var gap = st.gap;
+    var snap = st.snap;
     var hgBase = halfGapPx(H3D_BASE);
     var hgMid = halfGapPx(gap);
     var hgTgt = halfGapPx(H3D_TARGET);
-    var y0 = 204;
+    var y0 = 212;
     var x1 = 186, x2 = 486, x3 = 768;
-    var key = L + '|' + gap.toFixed(2) + '|' + s.toFixed(3);
+    var key = L + '|' + (isNarrow ? 'n' : 'w') + '|' + gap.toFixed(3) + '|' + (snap ? snap.id : 'hyp');
     if (key === h3dLastSvgKey) return;
     h3dLastSvgKey = key;
 
     var ratioDone = H3D_BASE / gap;
     var ratioLeft = gap / H3D_TARGET;
-    var atTarget = gap <= 1.66;
+    var atTarget = gap <= H3D_TARGET + 1e-6;
     var midGapStr = gap < 10 ? gap.toFixed(2) : gap.toFixed(1);
     var doneStr = ratioDone >= 10 ? ratioDone.toFixed(0) + '×' : ratioDone.toFixed(1) + '×';
     var leftStr = L === 'zh'
       ? (atTarget ? '已达目标' : '还差 ' + (ratioLeft >= 10 ? ratioLeft.toFixed(1) : ratioLeft.toFixed(2)) + '×')
       : (atTarget ? 'reached' : (ratioLeft >= 10 ? ratioLeft.toFixed(1) : ratioLeft.toFixed(2)) + '× left');
+    var upperGloss = L === 'zh' ? '变分波函数' : (isNarrow ? 'variational' : 'wavefunction');
+    var lowerGloss = L === 'zh' ? (isNarrow ? 'SOS 对偶' : '平方和对偶') : 'SOS dual';
+
+    var fSym = isNarrow ? 34 : 29;
+    var fSub = isNarrow ? 25 : 18;
+    var fGloss = isNarrow ? 25 : 19;
+    var fNum = isNarrow ? 32 : 28;
+    var fUnit = isNarrow ? 25 : 18;
+    var fDone = isNarrow ? 30 : 27;
+    var lx = isNarrow ? 10 : 22;
 
     var svg = '';
     // Single razor-sharp scarlet horizon E_0
-    svg += '<line x1="18" y1="' + y0 + '" x2="946" y2="' + y0 + '" stroke="#d92d20" stroke-width="1.8"/>';
+    svg += '<line x1="' + (isNarrow ? 8 : 18) + '" y1="' + y0 + '" x2="952" y2="' + y0 + '" stroke="#d92d20" stroke-width="1.8"/>';
 
-    // Left margin math symbols (crisp serif italic variables, upright Roman digit 0!)
-    svg += '<text x="26" y="' + (y0 - hgBase + 8) + '" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="29" fill="#15171c">E<tspan font-size="18" dy="6">U</tspan></text>';
-    svg += '<text x="26" y="' + (y0 - 9) + '" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="29" fill="#d92d20">E<tspan font-family="IBM Plex Sans, Segoe UI, sans-serif" font-style="normal" font-weight="500" font-size="16.5" dy="6">0</tspan></text>';
-    svg += '<text x="26" y="' + (y0 + hgBase + 8) + '" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="29" fill="#15171c">E<tspan font-size="18" dy="6">L</tspan></text>';
-    svg += '<line x1="74" y1="' + (y0 - hgBase) + '" x2="112" y2="' + (y0 - hgBase) + '" stroke="#7b818c" stroke-width="1"/>';
-    svg += '<line x1="74" y1="' + (y0 + hgBase) + '" x2="174" y2="' + (y0 + hgBase) + '" stroke="#7b818c" stroke-width="1"/>';
+    // Left margin math symbols + legible sans micro-glosses + symmetric leader lines (both x2=174)
+    svg += '<text x="' + lx + '" y="' + (y0 - hgBase + 8) + '" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="' + fSym + '" fill="#15171c">E<tspan font-style="normal" font-size="' + fSub + '" dy="6">U</tspan></text>';
+    svg += '<text x="' + lx + '" y="' + (y0 - hgBase + (isNarrow ? 45 : 42)) + '" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="' + fGloss + '" font-weight="500" fill="#0b6b6f">' + upperGloss + '</text>';
+    svg += '<text x="' + lx + '" y="' + (y0 - 9) + '" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="' + fSym + '" fill="#d92d20">E<tspan font-family="Newsreader, Georgia, serif" font-style="normal" font-size="' + fSub + '" dy="6" style="font-variant-numeric:lining-nums">0</tspan></text>';
+    svg += '<text x="' + lx + '" y="' + (y0 + hgBase + 8) + '" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="' + fSym + '" fill="#15171c">E<tspan font-style="normal" font-size="' + fSub + '" dy="6">L</tspan></text>';
+    svg += '<text x="' + lx + '" y="' + (y0 + hgBase + (isNarrow ? 45 : 42)) + '" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-size="' + fGloss + '" font-weight="500" fill="#4a505a">' + lowerGloss + '</text>';
+    svg += '<line x1="' + (isNarrow ? 70 : 72) + '" y1="' + (y0 - hgBase) + '" x2="174" y2="' + (y0 - hgBase) + '" stroke="#7b818c" stroke-width="1"/>';
+    svg += '<line x1="' + (isNarrow ? 70 : 72) + '" y1="' + (y0 + hgBase) + '" x2="174" y2="' + (y0 + hgBase) + '" stroke="#7b818c" stroke-width="1"/>';
 
-    // Vertical tip-to-tip calipers for Stage 1 & Stage 2
+    // Vertical tip-to-tip calipers (switches cleanly to exact-apex outside pointers below 7px)
     var drawCal = function(x, hg, col){
-      if (hg < 7) return '';
       var o = '';
+      if (hg < 7){
+        var px = x + 64;
+        o += '<line x1="' + px + '" y1="' + (y0 - hg - 17) + '" x2="' + px + '" y2="' + (y0 - hg - 4) + '" stroke="' + col + '" stroke-width="1.2"/>';
+        o += '<polygon points="' + px + ',' + (y0 - hg) + ' ' + (px - 3.4) + ',' + (y0 - hg - 7) + ' ' + (px + 3.4) + ',' + (y0 - hg - 7) + '" fill="' + col + '"/>';
+        o += '<line x1="' + px + '" y1="' + (y0 + hg + 17) + '" x2="' + px + '" y2="' + (y0 + hg + 4) + '" stroke="' + col + '" stroke-width="1.2"/>';
+        o += '<polygon points="' + px + ',' + (y0 + hg) + ' ' + (px - 3.4) + ',' + (y0 + hg + 7) + ' ' + (px + 3.4) + ',' + (y0 + hg + 7) + '" fill="' + col + '"/>';
+        return o;
+      }
       o += '<line x1="' + x + '" y1="' + (y0 - hg) + '" x2="' + x + '" y2="' + (y0 - 2.5) + '" stroke="' + col + '" stroke-width="1.25"/>';
       o += '<line x1="' + (x - 6) + '" y1="' + (y0 - hg) + '" x2="' + (x + 6) + '" y2="' + (y0 - hg) + '" stroke="' + col + '" stroke-width="1.25"/>';
       o += '<line x1="' + x + '" y1="' + (y0 + 2.5) + '" x2="' + x + '" y2="' + (y0 + hg) + '" stroke="' + col + '" stroke-width="1.25"/>';
@@ -1653,67 +1874,65 @@ verdict  : REJECTED   (score = 0.00)</pre>
     svg += drawCal(x1, hgBase, '#15171c');
     svg += drawCal(x2, hgMid, atTarget ? '#d92d20' : '#0b6b6f');
 
-    // Outside scarlet pointers on Stage 3 (1.6 mHa)
+    // Outside scarlet pointers on Stage 3 with exact linear 1.60 mHa apex separation
     var gx = x3 + 74;
-    svg += '<line x1="' + gx + '" y1="' + (y0 - hgTgt - 17) + '" x2="' + gx + '" y2="' + (y0 - hgTgt - 4) + '" stroke="#d92d20" stroke-width="1.2"/>';
-    svg += '<polygon points="' + gx + ',' + (y0 - hgTgt - 1) + ' ' + (gx - 3.4) + ',' + (y0 - hgTgt - 8) + ' ' + (gx + 3.4) + ',' + (y0 - hgTgt - 8) + '" fill="#d92d20"/>';
-    svg += '<line x1="' + gx + '" y1="' + (y0 + hgTgt + 17) + '" x2="' + gx + '" y2="' + (y0 + hgTgt + 4) + '" stroke="#d92d20" stroke-width="1.2"/>';
-    svg += '<polygon points="' + gx + ',' + (y0 + hgTgt + 1) + ' ' + (gx - 3.4) + ',' + (y0 + hgTgt + 8) + ' ' + (gx + 3.4) + ',' + (y0 + hgTgt + 8) + '" fill="#d92d20"/>';
+    svg += '<line x1="' + gx + '" y1="' + (y0 - hgTgt - 18) + '" x2="' + gx + '" y2="' + (y0 - hgTgt - 4) + '" stroke="#d92d20" stroke-width="1.2"/>';
+    svg += '<polygon points="' + gx + ',' + (y0 - hgTgt) + ' ' + (gx - 3.4) + ',' + (y0 - hgTgt - 7) + ' ' + (gx + 3.4) + ',' + (y0 - hgTgt - 7) + '" fill="#d92d20"/>';
+    svg += '<line x1="' + gx + '" y1="' + (y0 + hgTgt + 18) + '" x2="' + gx + '" y2="' + (y0 + hgTgt + 4) + '" stroke="#d92d20" stroke-width="1.2"/>';
+    svg += '<polygon points="' + gx + ',' + (y0 + hgTgt) + ' ' + (gx - 3.4) + ',' + (y0 + hgTgt + 7) + ' ' + (gx + 3.4) + ',' + (y0 + hgTgt + 7) + '" fill="#d92d20"/>';
 
-    // Crisp vector numbers standing above scarlet E_0 (dynamic horizontal clearance when squeezed tight!)
-    var midNumX = x2 + (hgMid < 26 ? 62 : 28);
-    svg += '<text x="' + (x1 + 16) + '" y="' + (y0 - 9) + '" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="28" fill="#15171c">99.7<tspan font-size="18" font-weight="600" dx="4">mHa</tspan></text>';
-    svg += '<text x="' + midNumX + '" y="' + (y0 - 9) + '" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="28" fill="' + (atTarget ? '#d92d20' : '#0b6b6f') + '">' + midGapStr + '<tspan font-size="18" font-weight="600" dx="4">mHa</tspan></text>';
-    svg += '<text x="' + (x3 + 88) + '" y="' + (y0 - 9) + '" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="28" fill="#d92d20">1.6<tspan font-size="18" font-weight="600" dx="4">mHa</tspan></text>';
+    // Crisp vector numbers standing above scarlet E_0 (consistent offset + clearance)
+    var midNumX = x2 + (hgMid < 7 ? 78 : (hgMid < 22 ? 66 : (hgMid < 38 ? 36 : 24)));
+    svg += '<text x="' + (x1 + 18) + '" y="' + (y0 - 9) + '" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="' + fNum + '" fill="#15171c">99.7<tspan font-size="' + fUnit + '" font-weight="600" dx="4">mHa</tspan></text>';
+    svg += '<text x="' + midNumX + '" y="' + (y0 - 9) + '" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="' + fNum + '" fill="' + (atTarget ? '#d92d20' : '#0b6b6f') + '">' + midGapStr + '<tspan font-size="' + fUnit + '" font-weight="600" dx="4">mHa</tspan></text>';
+    svg += '<text x="' + (x3 + (isNarrow ? 85 : 88)) + '" y="' + (y0 - 9) + '" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="' + fNum + '" fill="#d92d20">1.6<tspan font-size="' + fUnit + '" font-weight="600" dx="' + (isNarrow ? 3 : 4) + '">mHa</tspan></text>';
 
-    // Progression arrows below E_0 with exact geometric clearance around the rising center polytope
+    // Progression arrows below E_0 with generous geometric clearance around the center dual hull
     var yA = y0 + 27;
     var dyPoly = Math.max(0, yA - (y0 + hgMid + 2));
-    var polyR = h3dS < 0.24 ? 54 : 68;
-    var polyHalfW = dyPoly > 0 ? Math.min(polyR + 10, Math.sqrt(Math.max(0, 2 * polyR * dyPoly - dyPoly * dyPoly)) + 16) : 24;
-    var midClear = Math.max(24, Math.min(84, polyHalfW));
+    var polyR = 54 + 14 * Math.min(1, st.sEff / 0.65);
+    var polyHalfW = dyPoly > 0 ? Math.min(polyR + 14, Math.sqrt(Math.max(0, 2 * polyR * dyPoly - dyPoly * dyPoly)) + 20) : 26;
+    var midClear = Math.max(26, Math.min(90, polyHalfW));
 
     var lStart = x1 + 16, lEnd = x2 - midClear;
     if (lEnd - lStart > 36){
       svg += '<line x1="' + lStart + '" y1="' + yA + '" x2="' + (lEnd - 12) + '" y2="' + yA + '" stroke="#15171c" stroke-width="2.4"/>';
       svg += '<polygon points="' + lEnd + ',' + yA + ' ' + (lEnd - 14) + ',' + (yA - 6.5) + ' ' + (lEnd - 14) + ',' + (yA + 6.5) + '" fill="#15171c"/>';
     }
-    svg += '<text x="' + ((lStart + lEnd) * 0.5) + '" y="' + (yA + 34) + '" text-anchor="middle" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="28" fill="#15171c">' + doneStr + '</text>';
+    svg += '<text x="' + ((lStart + lEnd) * 0.5) + '" y="' + (yA + (isNarrow ? 38 : 34)) + '" text-anchor="middle" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-weight="700" font-size="' + fDone + '" fill="#15171c">' + doneStr + '</text>';
 
-    var rStart = x2 + midClear + 4, rEnd = x3 - 76;
+    var rStart = x2 + midClear + 12, rEnd = x3 - 74;
     if (rEnd - rStart > 36){
       svg += '<line x1="' + rStart + '" y1="' + yA + '" x2="' + (rEnd - 12) + '" y2="' + yA + '" stroke="#d92d20" stroke-width="2.4" stroke-dasharray="8 5"/>';
       svg += '<polygon points="' + rEnd + ',' + yA + ' ' + (rEnd - 14) + ',' + (yA - 6.5) + ' ' + (rEnd - 14) + ',' + (yA + 6.5) + '" fill="#d92d20"/>';
     }
-    var rLblSize = (rEnd - rStart) < 140 ? (L === 'zh' ? '20' : '21') : (L === 'zh' ? '24' : '26');
-    svg += '<text x="' + ((rStart + rEnd) * 0.5) + '" y="' + (yA + 33) + '" text-anchor="middle" font-family="IBM Plex Sans, Noto Sans SC, Microsoft YaHei, sans-serif" font-weight="700" font-size="' + rLblSize + '" fill="#d92d20">' + leftStr + '</text>';
+    var rLblSize = isNarrow ? '26' : ((rEnd - rStart) < 140 ? (L === 'zh' ? '19' : '20') : (L === 'zh' ? '22' : '23'));
+    svg += '<text x="' + ((rStart + rEnd) * 0.5 + 4) + '" y="' + (yA + (isNarrow ? 38 : 33)) + '" text-anchor="middle" font-family="IBM Plex Sans, Noto Sans SC, sans-serif" font-weight="700" font-size="' + rLblSize + '" fill="#d92d20">' + leftStr + '</text>';
 
     heroSvg.innerHTML = svg;
 
-    // Sync center stage readout cleanly
-    if (Math.abs(s - 0.2663) < 0.015){
-      heroMidTitle.textContent = 'GPT-6.3 Astra';
-      heroMidSub.innerHTML = '<span class="en">0.45 overall · 33.2 mHa</span><span class="zh">综合 0.45 · 33.2 mHa</span>';
-    } else if (s < 0.015){
-      heroMidTitle.innerHTML = '<span class="en">Baseline (unimproved)</span><span class="zh">开源经典基线</span>';
-      heroMidSub.textContent = '0.00 · 99.7 mHa';
-    } else if (Math.abs(s - 0.062) < 0.018){
-      heroMidTitle.innerHTML = '<span class="en">SHCI + sparse SOS ref</span><span class="zh">SHCI + 稀疏 SOS 参考解</span>';
-      heroMidSub.innerHTML = '<span class="en">0.16 overall · 77.2 mHa</span><span class="zh">综合 0.16 · 77.2 mHa</span>';
-    } else if (atTarget){
-      heroMidTitle.innerHTML = '<span class="en">Chemical accuracy</span><span class="zh">化学精度目标</span>';
-      heroMidSub.textContent = '1.00 · 1.60 mHa';
+    // Continuous 30-orbital bracket readout (no premature undefined suite score or metric jump on drag)
+    var sep = '<span class="mob-dot"> · </span><br class="mob-brk">';
+    var tightEn = ratioDone < 1.05 ? '1.0×' : (doneStr + ' tighter');
+    var tightZh = ratioDone < 1.05 ? '1.0×' : ('收紧 ' + doneStr);
+    if (snap){
+      if (snap.id === 'astra' || snap.id === 'opus'){
+        heroMidTitle.textContent = snap.enT;
+      } else {
+        heroMidTitle.innerHTML = '<span class="en">' + snap.enT + '</span><span class="zh">' + snap.zhT + '</span>';
+      }
     } else {
       heroMidTitle.innerHTML = '<span class="en">Hypothetical solver</span><span class="zh">假设求解器位置</span>';
-      heroMidSub.innerHTML = '<span class="en">blind_07 score ' + s.toFixed(2) + ' · ' + midGapStr + ' mHa</span><span class="zh">30 轨道单题 ' + s.toFixed(2) + ' · ' + midGapStr + ' mHa</span>';
     }
+    heroMidSub.innerHTML = '<span class="en">' + midGapStr + '&nbsp;mHa (30o)' + sep + tightEn + '</span><span class="zh">' + midGapStr + '&nbsp;mHa（30 轨道）' + sep + tightZh + '</span>';
+    setHeroPresetActive(snap ? snap.hs : -999);
   }
 
   function renderHero3D(){
     if (!heroCanvas || !heroBox) return;
     var rect = heroBox.getBoundingClientRect();
     var w = Math.max(300, Math.round(rect.width));
-    var h = Math.max(150, Math.round(rect.height));
+    var h = Math.max(125, Math.round(rect.height));
     var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
     if (heroCanvas.width !== pw || heroCanvas.height !== ph){
@@ -1721,82 +1940,86 @@ verdict  : REJECTED   (score = 0.00)</pre>
       heroCanvas.height = ph;
     }
     var ctx = heroCanvas.getContext('2d');
-    ctx.setTransform(dpr * (w / 960), 0, 0, dpr * (h / 405), 0, 0);
-    ctx.clearRect(0, 0, 960, 405);
+    var sc = Math.min(w / 960, h / 415);
+    var ox = (w - 960 * sc) * 0.5;
+    var oy = (h - 415 * sc) * 0.5;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * ox, dpr * oy);
 
     var breath = reducedMotion ? 0 : Math.sin(h3dTime * 0.75) * 0.055;
     var yaw = h3dYaw + h3dHoverYaw + h3dScrollYaw + breath;
     var pitch = h3dPitch + h3dHoverPitch;
 
-    var y0 = 204;
+    var y0 = 212;
     var x1 = 186, x2 = 486, x3 = 768;
     var hgBase = halfGapPx(H3D_BASE);
-    var gapMid = gapFromScore(h3dS);
+    var stMid = resolveHeroState(h3dS);
+    var gapMid = stMid.gap;
+    var sEff = stMid.sEff;
     var hgMid = halfGapPx(gapMid);
     var hgTgt = halfGapPx(H3D_TARGET);
 
-    // Stage 1 (Left): Classical Baseline 4-lobe d orbital + coarse 8-face octahedron (tips locked to caliper!)
-    drawOrbital3D(ctx, ORB_BASE, x1, y0 - hgBase - 5, 52, yaw - 0.12, pitch, { alpha: 1 });
-    drawPolytope3D(ctx, POLY_OCT, x1, y0 + hgBase + 4, 46, yaw + 0.18, pitch, { alpha: 1, star: false });
+    // Stage 1 (Left): Classical Baseline 4-lobe d orbital + coarse 8-face octahedron (headroom safe at max drag!)
+    drawOrbital3D(ctx, ORB_BASE, x1, y0 - hgBase - 5, 48, yaw - 0.12, pitch, { alpha: 1 });
+    drawPolytope3D(ctx, POLY_OCT, x1, y0 + hgBase + 4, 44, yaw + 0.18, pitch, { alpha: 1, star: false });
 
-    // Stage 2 (Center): Live morphing 3D copperplate sculpture driven by h3dS (tips locked to caliper!)
+    // Stage 2 (Center): Live morphing 3D copperplate sculpture driven by sEff (tips locked to caliper!)
     var orbBotY = y0 - hgMid - 5;
     var polyApexY = y0 + hgMid + 4;
-    if (h3dS < 0.24){
-      var t01 = Math.max(0, Math.min(1, h3dS / 0.24));
-      drawOrbital3D(ctx, ORB_BASE, x2, orbBotY, 54 + 6 * t01, yaw, pitch, { alpha: 1 - t01 * 0.85 });
+    if (sEff < 0.24){
+      var t01 = Math.max(0, Math.min(1, sEff / 0.24));
+      drawOrbital3D(ctx, ORB_BASE, x2, orbBotY, 49 + 8 * t01, yaw, pitch, { alpha: 1 - t01 * 0.85 });
       if (t01 > 0.08){
-        drawOrbital3D(ctx, ORB_ASTRA, x2, orbBotY, 62, yaw, pitch + 0.08, { alpha: t01 });
+        drawOrbital3D(ctx, ORB_ASTRA, x2, orbBotY, 60, yaw, pitch + 0.08, { alpha: t01 });
       }
-      drawPolytope3D(ctx, POLY_OCT, x2, polyApexY, 50 + 10 * t01, yaw, pitch, { alpha: 1 - t01 * 0.85, star: false });
+      drawPolytope3D(ctx, POLY_OCT, x2, polyApexY, 48 + 10 * t01, yaw, pitch, { alpha: 1 - t01 * 0.85, star: false });
       if (t01 > 0.08){
-        drawPolytope3D(ctx, POLY_ICO, x2, polyApexY, 62, yaw, pitch, { alpha: t01, star: true });
+        drawPolytope3D(ctx, POLY_ICO, x2, polyApexY, 60, yaw, pitch, { alpha: t01, star: true });
       }
-    } else if (h3dS <= 0.65){
-      var t12 = (h3dS - 0.24) / 0.41;
-      drawOrbital3D(ctx, ORB_ASTRA, x2, orbBotY, 63 + 4 * t12, yaw, pitch + 0.08, { alpha: 1 });
+    } else if (sEff <= 0.65){
+      var t12 = (sEff - 0.24) / 0.41;
+      drawOrbital3D(ctx, ORB_ASTRA, x2, orbBotY, 62 + 4 * t12, yaw, pitch + 0.08, { alpha: 1 });
       if (t12 > 0.15){
-        drawOrbital3D(ctx, ORB_TARGET, x2, orbBotY, 65, yaw, pitch + 0.06, { alpha: (t12 - 0.15) * 0.6, ghost: true });
+        drawOrbital3D(ctx, ORB_TARGET, x2, orbBotY, 64, yaw, pitch + 0.06, { alpha: (t12 - 0.15) * 0.6, ghost: true });
       }
-      drawPolytope3D(ctx, POLY_ICO, x2, polyApexY, 62 + 4 * t12, yaw, pitch, { alpha: 1 - t12 * 0.45, star: true });
+      drawPolytope3D(ctx, POLY_ICO, x2, polyApexY, 61 + 4 * t12, yaw, pitch, { alpha: 1 - t12 * 0.45, star: true });
       if (t12 > 0.15){
-        drawPolytope3D(ctx, POLY_GEO, x2, polyApexY, 66, yaw, pitch, { alpha: (t12 - 0.15) * 0.9, star: false });
+        drawPolytope3D(ctx, POLY_GEO, x2, polyApexY, 65, yaw, pitch, { alpha: (t12 - 0.15) * 0.9, star: false });
       }
     } else {
-      var t23 = (h3dS - 0.65) / 0.35;
-      drawOrbital3D(ctx, ORB_ASTRA, x2, orbBotY, 66, yaw, pitch + 0.08, { alpha: 0.72 - 0.22 * t23 });
-      drawOrbital3D(ctx, ORB_TARGET, x2, orbBotY, 68, yaw, pitch + 0.06, { alpha: 0.55 + 0.45 * t23, ghost: false });
-      drawPolytope3D(ctx, POLY_GEO, x2, polyApexY, 68, yaw, pitch, { alpha: 1, star: false });
+      var t23 = (sEff - 0.65) / 0.35;
+      drawOrbital3D(ctx, ORB_ASTRA, x2, orbBotY, 65, yaw, pitch + 0.08, { alpha: 0.72 - 0.22 * t23 });
+      drawOrbital3D(ctx, ORB_TARGET, x2, orbBotY, 67, yaw, pitch + 0.06, { alpha: 0.55 + 0.45 * t23, ghost: false });
+      drawPolytope3D(ctx, POLY_GEO, x2, polyApexY, 67, yaw, pitch, { alpha: 1, star: false });
     }
 
     // Stage 3 (Right): Chemical accuracy 1.6 mHa gossamer dashed 3D ghost target
-    drawOrbital3D(ctx, ORB_TARGET, x3, y0 - hgTgt - 4, 66, yaw + 0.15, pitch + 0.05, { alpha: 0.88, ghost: true });
-    drawPolytope3D(ctx, POLY_GEO, x3, y0 + hgTgt + 4, 66, yaw - 0.10, pitch, { alpha: 0.86, ghost: true });
+    drawOrbital3D(ctx, ORB_TARGET, x3, y0 - hgTgt - 4, 65, yaw + 0.15, pitch + 0.05, { alpha: 0.88, ghost: true });
+    drawPolytope3D(ctx, POLY_GEO, x3, y0 + hgTgt + 4, 65, yaw - 0.10, pitch, { alpha: 0.86, ghost: true });
 
     updateHeroSvg(h3dS);
   }
 
-  function setHeroPresetActive(val){
+  function setHeroPresetActive(hsVal){
     heroPresets.forEach(function(b){
-      var bv = parseInt(b.getAttribute('data-hs'), 10);
-      b.classList.toggle('on', Math.abs(bv - val) <= 12);
+      var bv = parseFloat(b.getAttribute('data-hs'));
+      b.classList.toggle('on', Math.abs(bv - hsVal) < 0.01);
     });
   }
 
   if (heroSlider){
     heroSlider.addEventListener('input', function(){
-      var v = parseInt(heroSlider.value, 10);
+      var v = parseFloat(heroSlider.value);
       h3dS = v / 1000;
-      setHeroPresetActive(v);
       renderHero3D();
     });
   }
   heroPresets.forEach(function(b){
     b.addEventListener('click', function(){
-      var v = parseInt(b.getAttribute('data-hs'), 10);
+      var v = parseFloat(b.getAttribute('data-hs'));
       heroSlider.value = String(v);
       h3dS = v / 1000;
-      setHeroPresetActive(v);
       renderHero3D();
     });
   });
@@ -1809,7 +2032,7 @@ verdict  : REJECTED   (score = 0.00)</pre>
       heroBox.classList.add('is-dragging');
       if (!h3dTouched){
         h3dTouched = true;
-        if (heroHint) heroHint.style.opacity = '0.45';
+        if (heroHint) heroHint.style.opacity = '0.82';
       }
       if (heroBox.setPointerCapture) heroBox.setPointerCapture(e.pointerId);
     });
@@ -1821,6 +2044,11 @@ verdict  : REJECTED   (score = 0.00)</pre>
         h3dLastY = e.clientY;
         h3dTargetYaw += dx * 0.0085;
         h3dTargetPitch = Math.max(-0.55, Math.min(0.62, h3dTargetPitch + dy * 0.0065));
+        if (reducedMotion){
+          h3dYaw = h3dTargetYaw;
+          h3dPitch = h3dTargetPitch;
+          renderHero3D();
+        }
       } else {
         var r = heroBox.getBoundingClientRect();
         var nx = ((e.clientX - r.left) / Math.max(1, r.width)) - 0.5;
